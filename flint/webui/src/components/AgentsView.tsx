@@ -160,8 +160,8 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
                 </div>
                 <p className="text-muted truncate text-xs">
                   {state.t3code.configured
-                    ? "~/.t3/userdata/settings.json"
-                    : "Configure Flint provider & text generator for T3 Code"}
+                    ? "Connected via OpenCode & Pi in ~/.t3/userdata/settings.json"
+                    : "Syncs Flint into T3 Code via OpenCode & Pi"}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">

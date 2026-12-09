@@ -259,7 +259,6 @@ def setup_t3code(
     backup = _backup_file(path)
     cfg = _load_json(path)
     model_list = models or discover_models()
-    primary_model = model_list[0]["id"] if model_list else DEFAULT_MODELS[0]["id"]
 
     # 1. Native OpenAI-compatible text generator for T3 Code (titles, commits, review)
     text_gens = cfg.setdefault("textGenerators", {})
@@ -274,42 +273,25 @@ def setup_t3code(
         "enabled": True,
     }
 
-    # 2. Dedicated Flint provider instance (uses Flint's native Anthropic Messages API /v1/messages)
+    # 2. Wire Flint cleanly through T3 Code's native OpenCode & Pi providers
+    # (avoid adding a claudeAgent "flint" instance, which duplicates the Claude icon & Claude models).
     instances = cfg.setdefault("providerInstances", {})
     if not isinstance(instances, dict):
         instances = {}
         cfg["providerInstances"] = instances
 
-    custom_models = [
-        {"slug": m["id"], "name": m["name"]}
-        for m in model_list
-    ]
-    existing_flint = instances.get("flint") if isinstance(instances.get("flint"), dict) else {}
-    existing_cfg = existing_flint.get("config") if isinstance(existing_flint.get("config"), dict) else {}
-    flint_cfg = dict(existing_cfg)
-    flint_cfg["customModels"] = custom_models
+    if isinstance(instances.get("flint"), dict) and instances["flint"].get("driver") == "claudeAgent":
+        instances.pop("flint", None)
 
-    instances["flint"] = {
-        **existing_flint,
-        "driver": "claudeAgent",
-        "displayName": "Flint (local)",
-        "enabled": True,
-        "environment": [
-            {"name": "ANTHROPIC_BASE_URL", "value": f"http://127.0.0.1:{port}", "sensitive": False},
-            {"name": "ANTHROPIC_AUTH_TOKEN", "value": api_key, "sensitive": False},
-            {"name": "ANTHROPIC_API_KEY", "value": api_key, "sensitive": False},
-            {"name": "ANTHROPIC_MODEL", "value": primary_model, "sensitive": False},
-        ],
-        "config": flint_cfg,
-    }
+    has_oc = _has_bin("opencode", [Path.home() / ".opencode/bin/opencode", Path("/opt/homebrew/bin/opencode")])
+    has_pi = _has_bin("pi", [Path.home() / ".local/bin/pi", Path("/opt/homebrew/bin/pi")])
 
-    # 3. Also bridge OpenCode and Pi providers inside T3 Code if installed locally
-    if _has_bin("opencode", [Path.home() / ".opencode/bin/opencode", Path("/opt/homebrew/bin/opencode")]):
+    if has_oc or not has_pi:
         setup_opencode(port=port, api_key=api_key, models=model_list)
         oc_inst = instances.get("opencode") if isinstance(instances.get("opencode"), dict) else {}
         instances["opencode"] = {**oc_inst, "driver": "opencode", "enabled": True}
 
-    if _has_bin("pi", [Path.home() / ".local/bin/pi", Path("/opt/homebrew/bin/pi")]):
+    if has_pi:
         setup_pi(port=port, api_key=api_key, models=model_list)
         pi_inst = instances.get("pi") if isinstance(instances.get("pi"), dict) else {}
         instances["pi"] = {**pi_inst, "driver": "pi", "enabled": True}
