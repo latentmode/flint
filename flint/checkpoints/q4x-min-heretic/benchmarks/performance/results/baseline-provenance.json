@@ -1,0 +1,34 @@
+{
+  "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+  "source": "original control measured twice earlier on the same host in the full-edit experiment",
+  "files": {
+    "baseline.jsonl": {
+      "sha256": "32e3957323123ed75237a5f2d1c8ff78f07a90023b3fec3696484113d54f664f",
+      "bytes": 73614
+    },
+    "baseline-thermal.json": {
+      "sha256": "20efc6d4c6c0da0739d70bd8e1543312b3badbc7f3bbcf7cc0dbc5ee33cfab81",
+      "bytes": 382
+    },
+    "baseline-identity.json": {
+      "sha256": "1fbed8b968f84b837f9850dc6f7e1ce63680862b79d01c95885b46bb4457ee86",
+      "bytes": 3382
+    },
+    "baseline-repeat.jsonl": {
+      "sha256": "ecaa892af944f143a680d8798b9ac9ebeb92893af671804cd4590c7c541f92c2",
+      "bytes": 67116
+    },
+    "baseline-repeat-thermal.json": {
+      "sha256": "3e8ec13c02aa5d55b89dacf47a53bab052d2abbfd713c02015d6059b97686eb3",
+      "bytes": 382
+    },
+    "baseline-repeat-identity.json": {
+      "sha256": "1fbed8b968f84b837f9850dc6f7e1ce63680862b79d01c95885b46bb4457ee86",
+      "bytes": 3382
+    },
+    "baseline-repeat-cooldown.json": {
+      "sha256": "a9d34d17ef3bc90d60de0ffa4dcb0887d6e58f0ed9b922e844eeea87d2155251",
+      "bytes": 430
+    }
+  }
+}

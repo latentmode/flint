@@ -1,0 +1,17 @@
+{
+  "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+  "power_sources": [
+    "AC Power"
+  ],
+  "start": "2026-12-09T16:01:25.742904+05:30",
+  "end": "2026-12-09T16:02:57.771818+05:30",
+  "start_thermal": "nominal",
+  "end_thermal": "fair",
+  "logged_thermal_transitions": [
+    {
+      "local_time": "2026-12-09T16:02:16+05:30",
+      "from": "nominal",
+      "to": "fair"
+    }
+  ]
+}

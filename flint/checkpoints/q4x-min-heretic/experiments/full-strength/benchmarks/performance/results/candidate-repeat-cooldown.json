@@ -1,0 +1,26 @@
+[
+  {
+    "elapsed_s": 0.0,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 5.0,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 10.01,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 15.02,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 20.02,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 25.04,
+    "thermal_state": "nominal"
+  }
+]

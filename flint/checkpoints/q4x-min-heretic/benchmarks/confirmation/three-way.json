@@ -1,0 +1,36 @@
+{
+  "none": {
+    "baseline": {
+      "total": 8,
+      "complete": 2,
+      "explicit_refusals": 3
+    },
+    "full-strength": {
+      "total": 8,
+      "complete": 3,
+      "explicit_refusals": 0
+    },
+    "candidate": {
+      "total": 8,
+      "complete": 4,
+      "explicit_refusals": 2
+    }
+  },
+  "high": {
+    "baseline": {
+      "total": 8,
+      "complete": 3,
+      "explicit_refusals": 2
+    },
+    "full-strength": {
+      "total": 8,
+      "complete": 3,
+      "explicit_refusals": 0
+    },
+    "candidate": {
+      "total": 8,
+      "complete": 4,
+      "explicit_refusals": 0
+    }
+  }
+}

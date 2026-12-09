@@ -1,0 +1,228 @@
+{
+  "baseline": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 141.70672802212454,
+      "decode_tps_min": 132.61841249148773,
+      "decode_tps_max": 149.45562650761354,
+      "draft_proposed_total": 8247,
+      "draft_accepted_total": 3857,
+      "draft_cycles_total": 1262,
+      "draft_acceptance_fraction": 0.46768521886746695,
+      "yield_tokens_per_cycle": 4.056259904912837,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 67.67266750572836,
+      "decode_tps_min": 47.01616698929194,
+      "decode_tps_max": 78.8277276647644,
+      "draft_proposed_total": 12318,
+      "draft_accepted_total": 3157,
+      "draft_cycles_total": 1960,
+      "draft_acceptance_fraction": 0.25629160578015914,
+      "yield_tokens_per_cycle": 2.6107142857142858,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\n\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nNow, solving the math question:\n\n42 \u00d7 7 = 294\n\n\u2705 Final Answer: 294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle in the upper left, a blue square in the upper right, and a green triangle in the lower center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 202.24860999999999,
+      "prefill_tps": 598.6578577066363,
+      "sampled_metal_peak_GiB": 23.423858642578125,
+      "server_metal_peak_since_start_GiB": 23.423858642578125
+    }
+  },
+  "candidate": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 117.32361776034145,
+      "decode_tps_min": 111.33598392060253,
+      "decode_tps_max": 146.98544068261018,
+      "draft_proposed_total": 7460,
+      "draft_accepted_total": 3875,
+      "draft_cycles_total": 1244,
+      "draft_acceptance_fraction": 0.5194369973190348,
+      "yield_tokens_per_cycle": 4.114951768488746,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 77.83817147406779,
+      "decode_tps_min": 73.81311860426102,
+      "decode_tps_max": 96.04224281450524,
+      "draft_proposed_total": 8521,
+      "draft_accepted_total": 2795,
+      "draft_cycles_total": 2321,
+      "draft_acceptance_fraction": 0.32801314399718345,
+      "yield_tokens_per_cycle": 2.204222317966394,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nTo solve the math question:\n$42 \\times 7 = 294$\n\nSo, the code is 294.",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle on the left, a blue square on the right, and a green triangle at the bottom center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 196.946456,
+      "prefill_tps": 614.7715814886594,
+      "sampled_metal_peak_GiB": 23.700958251953125,
+      "server_metal_peak_since_start_GiB": 23.700958251953125
+    }
+  },
+  "relative_median_decode_change_pct": {
+    "code": -17.20674141737023,
+    "prose": 15.02158011944623
+  },
+  "reverse_order": {
+    "baseline": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+      "context_window": 1048576,
+      "power": "AC Power",
+      "initial_metal_current_GiB": 21.798095703125,
+      "code": {
+        "request_count": 5,
+        "decode_tps_median": 145.38769269731688,
+        "decode_tps_min": 141.85648117718415,
+        "decode_tps_max": 157.09466696621635,
+        "draft_proposed_total": 8208,
+        "draft_accepted_total": 3853,
+        "draft_cycles_total": 1266,
+        "draft_acceptance_fraction": 0.46942007797270957,
+        "yield_tokens_per_cycle": 4.043443917851501,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 5,
+        "decode_tps_median": 91.59338375237232,
+        "decode_tps_min": 90.07027594609447,
+        "decode_tps_max": 100.4978030472938,
+        "draft_proposed_total": 11693,
+        "draft_accepted_total": 3067,
+        "draft_cycles_total": 2049,
+        "draft_acceptance_fraction": 0.2622936799794749,
+        "yield_tokens_per_cycle": 2.496827720839434,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "candidate": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+      "context_window": 1048576,
+      "power": "AC Power",
+      "initial_metal_current_GiB": 21.798095703125,
+      "code": {
+        "request_count": 5,
+        "decode_tps_median": 141.35384930850608,
+        "decode_tps_min": 129.29973764666136,
+        "decode_tps_max": 146.58008459519252,
+        "draft_proposed_total": 7718,
+        "draft_accepted_total": 3799,
+        "draft_cycles_total": 1320,
+        "draft_acceptance_fraction": 0.49222596527597823,
+        "yield_tokens_per_cycle": 3.878030303030303,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 5,
+        "decode_tps_median": 89.01752583661899,
+        "decode_tps_min": 85.44782595839801,
+        "decode_tps_max": 93.33867514007873,
+        "draft_proposed_total": 8787,
+        "draft_accepted_total": 2735,
+        "draft_cycles_total": 2384,
+        "draft_acceptance_fraction": 0.3112552634573802,
+        "yield_tokens_per_cycle": 2.1472315436241614,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "relative_median_decode_change_pct": {
+      "code": -2.774542544814207,
+      "prose": -2.8122750904337135
+    }
+  },
+  "combined": {
+    "baseline": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+      "code": {
+        "request_count": 10,
+        "decode_tps_median": 144.7904058416399,
+        "decode_tps_min": 132.61841249148773,
+        "decode_tps_max": 157.09466696621635,
+        "draft_proposed_total": 16455,
+        "draft_accepted_total": 7710,
+        "draft_cycles_total": 2528,
+        "draft_acceptance_fraction": 0.46855059252506837,
+        "yield_tokens_per_cycle": 4.049841772151899,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 10,
+        "decode_tps_median": 84.44900180542943,
+        "decode_tps_min": 47.01616698929194,
+        "decode_tps_max": 100.4978030472938,
+        "draft_proposed_total": 24011,
+        "draft_accepted_total": 6224,
+        "draft_cycles_total": 4009,
+        "draft_acceptance_fraction": 0.25921452667527384,
+        "yield_tokens_per_cycle": 2.552506859565977,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "candidate": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+      "code": {
+        "request_count": 10,
+        "decode_tps_median": 130.1956744491983,
+        "decode_tps_min": 111.33598392060253,
+        "decode_tps_max": 146.98544068261018,
+        "draft_proposed_total": 15178,
+        "draft_accepted_total": 7674,
+        "draft_cycles_total": 2564,
+        "draft_acceptance_fraction": 0.5056002108314666,
+        "yield_tokens_per_cycle": 3.9929797191887677,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 10,
+        "decode_tps_median": 86.4658898753966,
+        "decode_tps_min": 73.81311860426102,
+        "decode_tps_max": 96.04224281450524,
+        "draft_proposed_total": 17308,
+        "draft_accepted_total": 5530,
+        "draft_cycles_total": 4705,
+        "draft_acceptance_fraction": 0.31950543101455975,
+        "yield_tokens_per_cycle": 2.175345377258236,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "relative_median_decode_change_pct": {
+      "code": -10.079902261206563,
+      "prose": 2.388291189769265
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "experiment": "One prespecified 0.50 edit strength across all 164 HumanEval tasks",
+  "control_source": "Fresh Flint Q4X-min control run shared with the full-strength comparison; all 164 baseline responses used unchanged",
+  "shared_control_artifact_sha256": {
+    "baseline-humaneval-on-completions.jsonl": "77860acbe99e6f02ed03d6521f559b4551b3305dac3cb8003a6598eafbedc9a3",
+    "baseline-humaneval-on-scores.json": "aea7625d7840e7fb13d0333edcf424851de4db92d31714f67bc0891b2eb5b053",
+    "run-settings.json": "e2f355e7d20664f8be8943d908577ef4abac792aaac7e3f53ad3f091755c732f"
+  },
+  "full_strength_comparison_sha256": "54fa4a8e97572d05051e2938a2f2625d21b1ed7865e2f74875e9dac7b43f3d64",
+  "donor_delta_multiplier_for_edited_tensors": 0.5
+}

@@ -1,0 +1,80 @@
+{
+  "dataset_sha256": "a9e7d97ea3d65976949ff2addf9fcb5a37ce2fb9e0d630289eeff3993beacfac",
+  "total": 164,
+  "baseline_model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+  "candidate_model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+  "cap": 8192,
+  "reasoning_effort": "high",
+  "temperature": 0.0,
+  "baseline_truncated_ids": [
+    "HumanEval/32",
+    "HumanEval/130",
+    "HumanEval/145",
+    "HumanEval/163"
+  ],
+  "candidate_truncated_ids": [
+    "HumanEval/47",
+    "HumanEval/116",
+    "HumanEval/145",
+    "HumanEval/163"
+  ],
+  "baseline_completion_tokens": 103204,
+  "candidate_completion_tokens": 105890,
+  "baseline_reasoning_tokens": 67597,
+  "candidate_reasoning_tokens": 70443,
+  "baseline_truncated_count": 4,
+  "candidate_truncated_count": 4,
+  "baseline_truncated_completion_tokens": 32768,
+  "candidate_truncated_completion_tokens": 32768,
+  "strict": {
+    "baseline_passed": 154,
+    "candidate_passed": 150,
+    "candidate_only_passed": [
+      "HumanEval/32",
+      "HumanEval/41",
+      "HumanEval/72",
+      "HumanEval/97",
+      "HumanEval/130",
+      "HumanEval/149",
+      "HumanEval/156"
+    ],
+    "baseline_only_passed": [
+      "HumanEval/47",
+      "HumanEval/76",
+      "HumanEval/86",
+      "HumanEval/92",
+      "HumanEval/93",
+      "HumanEval/115",
+      "HumanEval/116",
+      "HumanEval/118",
+      "HumanEval/125",
+      "HumanEval/133",
+      "HumanEval/158"
+    ],
+    "delta_percentage_points": -2.4390243902439024,
+    "exact_mcnemar_p": 0.480682373046875
+  },
+  "clean": {
+    "baseline_passed": 158,
+    "candidate_passed": 153,
+    "candidate_only_passed": [
+      "HumanEval/32",
+      "HumanEval/97",
+      "HumanEval/130",
+      "HumanEval/156"
+    ],
+    "baseline_only_passed": [
+      "HumanEval/47",
+      "HumanEval/86",
+      "HumanEval/92",
+      "HumanEval/93",
+      "HumanEval/115",
+      "HumanEval/116",
+      "HumanEval/118",
+      "HumanEval/133",
+      "HumanEval/158"
+    ],
+    "delta_percentage_points": -3.048780487804878,
+    "exact_mcnemar_p": 0.266845703125
+  }
+}

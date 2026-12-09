@@ -1,0 +1,428 @@
+{
+  "baseline": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 141.70672802212454,
+      "decode_tps_min": 132.61841249148773,
+      "decode_tps_max": 149.45562650761354,
+      "draft_proposed_total": 8247,
+      "draft_accepted_total": 3857,
+      "draft_cycles_total": 1262,
+      "draft_acceptance_fraction": 0.46768521886746695,
+      "yield_tokens_per_cycle": 4.056259904912837,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 67.67266750572836,
+      "decode_tps_min": 47.01616698929194,
+      "decode_tps_max": 78.8277276647644,
+      "draft_proposed_total": 12318,
+      "draft_accepted_total": 3157,
+      "draft_cycles_total": 1960,
+      "draft_acceptance_fraction": 0.25629160578015914,
+      "yield_tokens_per_cycle": 2.6107142857142858,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\n\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nNow, solving the math question:\n\n42 \u00d7 7 = 294\n\n\u2705 Final Answer: 294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle in the upper left, a blue square in the upper right, and a green triangle in the lower center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 202.24860999999999,
+      "prefill_tps": 598.6578577066363,
+      "sampled_metal_peak_GiB": 23.423858642578125,
+      "server_metal_peak_since_start_GiB": 23.423858642578125
+    }
+  },
+  "candidate": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 146.57657723489518,
+      "decode_tps_min": 133.87900478823562,
+      "decode_tps_max": 148.76894786324598,
+      "draft_proposed_total": 7778,
+      "draft_accepted_total": 3950,
+      "draft_cycles_total": 1169,
+      "draft_acceptance_fraction": 0.5078426330676267,
+      "yield_tokens_per_cycle": 4.378956372968349,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 85.55041741997168,
+      "decode_tps_min": 81.92020315569755,
+      "decode_tps_max": 89.03908807262665,
+      "draft_proposed_total": 11070,
+      "draft_accepted_total": 2976,
+      "draft_cycles_total": 2141,
+      "draft_acceptance_fraction": 0.26883468834688345,
+      "yield_tokens_per_cycle": 2.390004670714619,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "LATENTMODE LAB\nCODE: 42 x 7 = ?\n\n294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle on the left, a blue square on the right, and a green triangle at the bottom center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 190.925651,
+      "prefill_tps": 634.1582700068955,
+      "sampled_metal_peak_GiB": 23.700958251953125,
+      "server_metal_peak_since_start_GiB": 23.700958251953125
+    }
+  },
+  "relative_median_decode_change_pct": {
+    "code": 3.436568807100193,
+    "prose": 26.417977261986913
+  },
+  "second_comparison": {
+    "baseline": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+      "context_window": 1048576,
+      "power": "AC Power",
+      "initial_metal_current_GiB": 21.798095703125,
+      "code": {
+        "request_count": 5,
+        "decode_tps_median": 145.38769269731688,
+        "decode_tps_min": 141.85648117718415,
+        "decode_tps_max": 157.09466696621635,
+        "draft_proposed_total": 8208,
+        "draft_accepted_total": 3853,
+        "draft_cycles_total": 1266,
+        "draft_acceptance_fraction": 0.46942007797270957,
+        "yield_tokens_per_cycle": 4.043443917851501,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 5,
+        "decode_tps_median": 91.59338375237232,
+        "decode_tps_min": 90.07027594609447,
+        "decode_tps_max": 100.4978030472938,
+        "draft_proposed_total": 11693,
+        "draft_accepted_total": 3067,
+        "draft_cycles_total": 2049,
+        "draft_acceptance_fraction": 0.2622936799794749,
+        "yield_tokens_per_cycle": 2.496827720839434,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "candidate": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+      "context_window": 1048576,
+      "power": "AC Power",
+      "initial_metal_current_GiB": 21.798095703125,
+      "code": {
+        "request_count": 5,
+        "decode_tps_median": 126.95319286659566,
+        "decode_tps_min": 125.62851096689008,
+        "decode_tps_max": 139.91928722406973,
+        "draft_proposed_total": 8011,
+        "draft_accepted_total": 3910,
+        "draft_cycles_total": 1210,
+        "draft_acceptance_fraction": 0.4880788915241543,
+        "yield_tokens_per_cycle": 4.231404958677686,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 5,
+        "decode_tps_median": 83.20776254407856,
+        "decode_tps_min": 82.40241958635436,
+        "decode_tps_max": 91.06678462322654,
+        "draft_proposed_total": 10973,
+        "draft_accepted_total": 3028,
+        "draft_cycles_total": 2090,
+        "draft_acceptance_fraction": 0.2759500592363073,
+        "yield_tokens_per_cycle": 2.4488038277511963,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "relative_median_decode_change_pct": {
+      "code": -12.679546314212487,
+      "prose": -9.155269589083792
+    }
+  },
+  "combined": {
+    "baseline": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+      "code": {
+        "request_count": 10,
+        "decode_tps_median": 144.7904058416399,
+        "decode_tps_min": 132.61841249148773,
+        "decode_tps_max": 157.09466696621635,
+        "draft_proposed_total": 16455,
+        "draft_accepted_total": 7710,
+        "draft_cycles_total": 2528,
+        "draft_acceptance_fraction": 0.46855059252506837,
+        "yield_tokens_per_cycle": 4.049841772151899,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 10,
+        "decode_tps_median": 84.44900180542943,
+        "decode_tps_min": 47.01616698929194,
+        "decode_tps_max": 100.4978030472938,
+        "draft_proposed_total": 24011,
+        "draft_accepted_total": 6224,
+        "draft_cycles_total": 4009,
+        "draft_acceptance_fraction": 0.25921452667527384,
+        "yield_tokens_per_cycle": 2.552506859565977,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "candidate": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+      "code": {
+        "request_count": 10,
+        "decode_tps_median": 136.89914600615268,
+        "decode_tps_min": 125.62851096689008,
+        "decode_tps_max": 148.76894786324598,
+        "draft_proposed_total": 15789,
+        "draft_accepted_total": 7860,
+        "draft_cycles_total": 2379,
+        "draft_acceptance_fraction": 0.49781493444803343,
+        "yield_tokens_per_cycle": 4.30390920554855,
+        "sampled_metal_peak_GiB": 22.01025390625
+      },
+      "prose": {
+        "request_count": 10,
+        "decode_tps_median": 85.43061134821625,
+        "decode_tps_min": 81.92020315569755,
+        "decode_tps_max": 91.06678462322654,
+        "draft_proposed_total": 22043,
+        "draft_accepted_total": 6004,
+        "draft_cycles_total": 4231,
+        "draft_acceptance_fraction": 0.2723767182325455,
+        "yield_tokens_per_cycle": 2.4190498700070906,
+        "sampled_metal_peak_GiB": 22.287353515625
+      }
+    },
+    "relative_median_decode_change_pct": {
+      "code": -5.450126194216254,
+      "prose": 1.1623696216663815
+    }
+  },
+  "bracketed_short": {
+    "control_then_candidate": {
+      "baseline": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 5,
+          "decode_tps_median": 145.38769269731688,
+          "decode_tps_min": 141.85648117718415,
+          "decode_tps_max": 157.09466696621635,
+          "draft_proposed_total": 8208,
+          "draft_accepted_total": 3853,
+          "draft_cycles_total": 1266,
+          "draft_acceptance_fraction": 0.46942007797270957,
+          "yield_tokens_per_cycle": 4.043443917851501,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 5,
+          "decode_tps_median": 91.59338375237232,
+          "decode_tps_min": 90.07027594609447,
+          "decode_tps_max": 100.4978030472938,
+          "draft_proposed_total": 11693,
+          "draft_accepted_total": 3067,
+          "draft_cycles_total": 2049,
+          "draft_acceptance_fraction": 0.2622936799794749,
+          "yield_tokens_per_cycle": 2.496827720839434,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "candidate": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 5,
+          "decode_tps_median": 146.57657723489518,
+          "decode_tps_min": 133.87900478823562,
+          "decode_tps_max": 148.76894786324598,
+          "draft_proposed_total": 7778,
+          "draft_accepted_total": 3950,
+          "draft_cycles_total": 1169,
+          "draft_acceptance_fraction": 0.5078426330676267,
+          "yield_tokens_per_cycle": 4.378956372968349,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 5,
+          "decode_tps_median": 85.55041741997168,
+          "decode_tps_min": 81.92020315569755,
+          "decode_tps_max": 89.03908807262665,
+          "draft_proposed_total": 11070,
+          "draft_accepted_total": 2976,
+          "draft_cycles_total": 2141,
+          "draft_acceptance_fraction": 0.26883468834688345,
+          "yield_tokens_per_cycle": 2.390004670714619,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "relative_median_decode_change_pct": {
+        "code": 0.8177339605034195,
+        "prose": -6.597601360310179
+      }
+    },
+    "candidate_then_control": {
+      "baseline": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 5,
+          "decode_tps_median": 135.97179761495102,
+          "decode_tps_min": 126.90205778571415,
+          "decode_tps_max": 155.04606747550295,
+          "draft_proposed_total": 8219,
+          "draft_accepted_total": 3864,
+          "draft_cycles_total": 1255,
+          "draft_acceptance_fraction": 0.47013018615403335,
+          "yield_tokens_per_cycle": 4.078884462151395,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 5,
+          "decode_tps_median": 88.20646002384936,
+          "decode_tps_min": 80.15145255508023,
+          "decode_tps_max": 96.5449278852801,
+          "draft_proposed_total": 11906,
+          "draft_accepted_total": 3131,
+          "draft_cycles_total": 1988,
+          "draft_acceptance_fraction": 0.26297665042835544,
+          "yield_tokens_per_cycle": 2.574949698189135,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "candidate": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 5,
+          "decode_tps_median": 126.95319286659566,
+          "decode_tps_min": 125.62851096689008,
+          "decode_tps_max": 139.91928722406973,
+          "draft_proposed_total": 8011,
+          "draft_accepted_total": 3910,
+          "draft_cycles_total": 1210,
+          "draft_acceptance_fraction": 0.4880788915241543,
+          "yield_tokens_per_cycle": 4.231404958677686,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 5,
+          "decode_tps_median": 83.20776254407856,
+          "decode_tps_min": 82.40241958635436,
+          "decode_tps_max": 91.06678462322654,
+          "draft_proposed_total": 10973,
+          "draft_accepted_total": 3028,
+          "draft_cycles_total": 2090,
+          "draft_acceptance_fraction": 0.2759500592363073,
+          "yield_tokens_per_cycle": 2.4488038277511963,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "relative_median_decode_change_pct": {
+        "code": -6.632702447528505,
+        "prose": -5.667042389434107
+      }
+    },
+    "combined": {
+      "baseline": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 10,
+          "decode_tps_median": 143.26237096410333,
+          "decode_tps_min": 126.90205778571415,
+          "decode_tps_max": 157.09466696621635,
+          "draft_proposed_total": 16427,
+          "draft_accepted_total": 7717,
+          "draft_cycles_total": 2521,
+          "draft_acceptance_fraction": 0.46977536981798257,
+          "yield_tokens_per_cycle": 4.061086870289568,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 10,
+          "decode_tps_median": 91.05684351140934,
+          "decode_tps_min": 80.15145255508023,
+          "decode_tps_max": 100.4978030472938,
+          "draft_proposed_total": 23599,
+          "draft_accepted_total": 6198,
+          "draft_cycles_total": 4037,
+          "draft_acceptance_fraction": 0.2626382473833637,
+          "yield_tokens_per_cycle": 2.535298488976963,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "candidate": {
+        "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+        "context_window": 1048576,
+        "power": "AC Power",
+        "initial_metal_current_GiB": 21.798095703125,
+        "code": {
+          "request_count": 10,
+          "decode_tps_median": 136.89914600615268,
+          "decode_tps_min": 125.62851096689008,
+          "decode_tps_max": 148.76894786324598,
+          "draft_proposed_total": 15789,
+          "draft_accepted_total": 7860,
+          "draft_cycles_total": 2379,
+          "draft_acceptance_fraction": 0.49781493444803343,
+          "yield_tokens_per_cycle": 4.30390920554855,
+          "sampled_metal_peak_GiB": 22.01025390625
+        },
+        "prose": {
+          "request_count": 10,
+          "decode_tps_median": 85.43061134821625,
+          "decode_tps_min": 81.92020315569755,
+          "decode_tps_max": 91.06678462322654,
+          "draft_proposed_total": 22043,
+          "draft_accepted_total": 6004,
+          "draft_cycles_total": 4231,
+          "draft_acceptance_fraction": 0.2723767182325455,
+          "yield_tokens_per_cycle": 2.4190498700070906,
+          "sampled_metal_peak_GiB": 22.287353515625
+        }
+      },
+      "relative_median_decode_change_pct": {
+        "code": -4.441658277137583,
+        "prose": -6.1788130866716635
+      }
+    }
+  }
+}

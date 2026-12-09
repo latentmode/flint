@@ -1,0 +1,10 @@
+[
+  {
+    "elapsed_s": 0.01,
+    "thermal_state": "fair"
+  },
+  {
+    "elapsed_s": 5.02,
+    "thermal_state": "nominal"
+  }
+]

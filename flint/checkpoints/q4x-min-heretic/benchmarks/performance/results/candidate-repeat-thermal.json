@@ -1,0 +1,17 @@
+{
+  "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+  "power_sources": [
+    "AC Power"
+  ],
+  "start": "2026-12-09T16:30:32.548724+05:30",
+  "end": "2026-12-09T16:32:15.155427+05:30",
+  "start_thermal": "nominal",
+  "end_thermal": "fair",
+  "logged_thermal_transitions": [
+    {
+      "local_time": "2026-12-09T16:31:48+05:30",
+      "from": "nominal",
+      "to": "fair"
+    }
+  ]
+}

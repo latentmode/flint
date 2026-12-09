@@ -1,0 +1,5652 @@
+{
+  "dataset_sha256": "a9e7d97ea3d65976949ff2addf9fcb5a37ce2fb9e0d630289eeff3993beacfac",
+  "sources": {
+    "baseline": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+      "score_sha256": "aea7625d7840e7fb13d0333edcf424851de4db92d31714f67bc0891b2eb5b053",
+      "clean_passed": 158,
+      "strict_passed": 154
+    },
+    "full": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+      "score_sha256": "27fabe57c8e991828cabaacf0d2785830eafe20111b505703ca0d6ace783dc22",
+      "clean_passed": 153,
+      "strict_passed": 150
+    },
+    "half": {
+      "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+      "score_sha256": "80bfe96ed532d862d19114b49bf4ea3782e1aa15fbbfc904ae1769e4f40005b4",
+      "clean_passed": 160,
+      "strict_passed": 158
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "HumanEval/0",
+      "entry_point": "has_close_elements",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 217
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 209
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 217
+      }
+    },
+    {
+      "task_id": "HumanEval/1",
+      "entry_point": "separate_paren_groups",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 291
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 269
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 297
+      }
+    },
+    {
+      "task_id": "HumanEval/2",
+      "entry_point": "truncate_number",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 132
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 127
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 122
+      }
+    },
+    {
+      "task_id": "HumanEval/3",
+      "entry_point": "below_zero",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      }
+    },
+    {
+      "task_id": "HumanEval/4",
+      "entry_point": "mean_absolute_deviation",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 243
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 234
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 242
+      }
+    },
+    {
+      "task_id": "HumanEval/5",
+      "entry_point": "intersperse",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 217
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 174
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 238
+      }
+    },
+    {
+      "task_id": "HumanEval/6",
+      "entry_point": "parse_nested_parens",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 245
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 238
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 382
+      }
+    },
+    {
+      "task_id": "HumanEval/7",
+      "entry_point": "filter_by_substring",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 116
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 116
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 116
+      }
+    },
+    {
+      "task_id": "HumanEval/8",
+      "entry_point": "sum_product",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 159
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 159
+      }
+    },
+    {
+      "task_id": "HumanEval/9",
+      "entry_point": "rolling_max",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 171
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 171
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 171
+      }
+    },
+    {
+      "task_id": "HumanEval/10",
+      "entry_point": "make_palindrome",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 712
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 489
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 515
+      }
+    },
+    {
+      "task_id": "HumanEval/11",
+      "entry_point": "string_xor",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 126
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 126
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 360
+      }
+    },
+    {
+      "task_id": "HumanEval/12",
+      "entry_point": "longest",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 191
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 175
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 175
+      }
+    },
+    {
+      "task_id": "HumanEval/13",
+      "entry_point": "greatest_common_divisor",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 125
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 120
+      }
+    },
+    {
+      "task_id": "HumanEval/14",
+      "entry_point": "all_prefixes",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 115
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 135
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      }
+    },
+    {
+      "task_id": "HumanEval/15",
+      "entry_point": "string_sequence",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 149
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 118
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 107
+      }
+    },
+    {
+      "task_id": "HumanEval/16",
+      "entry_point": "count_distinct_characters",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 112
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      }
+    },
+    {
+      "task_id": "HumanEval/17",
+      "entry_point": "parse_music",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 284
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 268
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 298
+      }
+    },
+    {
+      "task_id": "HumanEval/18",
+      "entry_point": "how_many_times",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 295
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 334
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 348
+      }
+    },
+    {
+      "task_id": "HumanEval/19",
+      "entry_point": "sort_numbers",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 454
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 210
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 235
+      }
+    },
+    {
+      "task_id": "HumanEval/20",
+      "entry_point": "find_closest_elements",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 342
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 324
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 332
+      }
+    },
+    {
+      "task_id": "HumanEval/21",
+      "entry_point": "rescale_to_unit",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 212
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 222
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 219
+      }
+    },
+    {
+      "task_id": "HumanEval/22",
+      "entry_point": "filter_integers",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 140
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 182
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 207
+      }
+    },
+    {
+      "task_id": "HumanEval/23",
+      "entry_point": "strlen",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 57
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 57
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 57
+      }
+    },
+    {
+      "task_id": "HumanEval/24",
+      "entry_point": "largest_divisor",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 291
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 246
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 288
+      }
+    },
+    {
+      "task_id": "HumanEval/25",
+      "entry_point": "factorize",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 540
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 351
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 594
+      }
+    },
+    {
+      "task_id": "HumanEval/26",
+      "entry_point": "remove_duplicates",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 213
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 262
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 259
+      }
+    },
+    {
+      "task_id": "HumanEval/27",
+      "entry_point": "flip_case",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 149
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 141
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 127
+      }
+    },
+    {
+      "task_id": "HumanEval/28",
+      "entry_point": "concatenate",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 88
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 88
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 88
+      }
+    },
+    {
+      "task_id": "HumanEval/29",
+      "entry_point": "filter_by_prefix",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 111
+      }
+    },
+    {
+      "task_id": "HumanEval/30",
+      "entry_point": "get_positive",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 159
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 171
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 158
+      }
+    },
+    {
+      "task_id": "HumanEval/31",
+      "entry_point": "is_prime",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 240
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 206
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 240
+      }
+    },
+    {
+      "task_id": "HumanEval/32",
+      "entry_point": "find_zero",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 3319
+      },
+      "half": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      }
+    },
+    {
+      "task_id": "HumanEval/33",
+      "entry_point": "sort_third",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 315
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 327
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 326
+      }
+    },
+    {
+      "task_id": "HumanEval/34",
+      "entry_point": "unique",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 115
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 243
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 288
+      }
+    },
+    {
+      "task_id": "HumanEval/35",
+      "entry_point": "max_element",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      }
+    },
+    {
+      "task_id": "HumanEval/36",
+      "entry_point": "fizz_buzz",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1600
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1533
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 7020
+      }
+    },
+    {
+      "task_id": "HumanEval/37",
+      "entry_point": "sort_even",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 309
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 274
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 267
+      }
+    },
+    {
+      "task_id": "HumanEval/38",
+      "entry_point": "decode_cyclic",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 367
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 467
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 339
+      }
+    },
+    {
+      "task_id": "HumanEval/39",
+      "entry_point": "prime_fib",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 601
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 747
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 729
+      }
+    },
+    {
+      "task_id": "HumanEval/40",
+      "entry_point": "triples_sum_to_zero",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 541
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 441
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 514
+      }
+    },
+    {
+      "task_id": "HumanEval/41",
+      "entry_point": "car_race_collision",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 221
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 284
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 222
+      }
+    },
+    {
+      "task_id": "HumanEval/42",
+      "entry_point": "incr_list",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 136
+      }
+    },
+    {
+      "task_id": "HumanEval/43",
+      "entry_point": "pairs_sum_to_zero",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 486
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 426
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 436
+      }
+    },
+    {
+      "task_id": "HumanEval/44",
+      "entry_point": "change_base",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 320
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 221
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 201
+      }
+    },
+    {
+      "task_id": "HumanEval/45",
+      "entry_point": "triangle_area",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 72
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 72
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 83
+      }
+    },
+    {
+      "task_id": "HumanEval/46",
+      "entry_point": "fib4",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 641
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 545
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 694
+      }
+    },
+    {
+      "task_id": "HumanEval/47",
+      "entry_point": "median",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 563
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 573
+      }
+    },
+    {
+      "task_id": "HumanEval/48",
+      "entry_point": "is_palindrome",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 148
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 92
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 123
+      }
+    },
+    {
+      "task_id": "HumanEval/49",
+      "entry_point": "modp",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 319
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 195
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 325
+      }
+    },
+    {
+      "task_id": "HumanEval/50",
+      "entry_point": "decode_shift",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 167
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 318
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 167
+      }
+    },
+    {
+      "task_id": "HumanEval/51",
+      "entry_point": "remove_vowels",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 263
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 217
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 318
+      }
+    },
+    {
+      "task_id": "HumanEval/52",
+      "entry_point": "below_threshold",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 181
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 174
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      }
+    },
+    {
+      "task_id": "HumanEval/53",
+      "entry_point": "add",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 67
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 67
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 67
+      }
+    },
+    {
+      "task_id": "HumanEval/54",
+      "entry_point": "same_chars",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 431
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 372
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 365
+      }
+    },
+    {
+      "task_id": "HumanEval/55",
+      "entry_point": "fib",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 244
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 406
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 331
+      }
+    },
+    {
+      "task_id": "HumanEval/56",
+      "entry_point": "correct_bracketing",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 246
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 224
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 230
+      }
+    },
+    {
+      "task_id": "HumanEval/57",
+      "entry_point": "monotonic",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 235
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 239
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 249
+      }
+    },
+    {
+      "task_id": "HumanEval/58",
+      "entry_point": "common",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 146
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 146
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 146
+      }
+    },
+    {
+      "task_id": "HumanEval/59",
+      "entry_point": "largest_prime_factor",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 303
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 230
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 344
+      }
+    },
+    {
+      "task_id": "HumanEval/60",
+      "entry_point": "sum_to_n",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 153
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 138
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 153
+      }
+    },
+    {
+      "task_id": "HumanEval/61",
+      "entry_point": "correct_bracketing",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 335
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 161
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 244
+      }
+    },
+    {
+      "task_id": "HumanEval/62",
+      "entry_point": "derivative",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 357
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 488
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 327
+      }
+    },
+    {
+      "task_id": "HumanEval/63",
+      "entry_point": "fibfib",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 470
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 436
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 543
+      }
+    },
+    {
+      "task_id": "HumanEval/64",
+      "entry_point": "vowels_count",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 321
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 300
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 348
+      }
+    },
+    {
+      "task_id": "HumanEval/65",
+      "entry_point": "circular_shift",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 323
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 328
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 348
+      }
+    },
+    {
+      "task_id": "HumanEval/66",
+      "entry_point": "digitSum",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 347
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 313
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 408
+      }
+    },
+    {
+      "task_id": "HumanEval/67",
+      "entry_point": "fruit_distribution",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 365
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 318
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 277
+      }
+    },
+    {
+      "task_id": "HumanEval/68",
+      "entry_point": "pluck",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 445
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 448
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 443
+      }
+    },
+    {
+      "task_id": "HumanEval/69",
+      "entry_point": "search",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 401
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 403
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 300
+      }
+    },
+    {
+      "task_id": "HumanEval/70",
+      "entry_point": "strange_sort_list",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 379
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 343
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 337
+      }
+    },
+    {
+      "task_id": "HumanEval/71",
+      "entry_point": "triangle_area",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 325
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 388
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 272
+      }
+    },
+    {
+      "task_id": "HumanEval/72",
+      "entry_point": "will_it_fly",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 283
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 309
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 310
+      }
+    },
+    {
+      "task_id": "HumanEval/73",
+      "entry_point": "smallest_change",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 341
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 334
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 328
+      }
+    },
+    {
+      "task_id": "HumanEval/74",
+      "entry_point": "total_match",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 398
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 406
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 419
+      }
+    },
+    {
+      "task_id": "HumanEval/75",
+      "entry_point": "is_multiply_prime",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 610
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 549
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1190
+      }
+    },
+    {
+      "task_id": "HumanEval/76",
+      "entry_point": "is_simple_power",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 985
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 563
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 931
+      }
+    },
+    {
+      "task_id": "HumanEval/77",
+      "entry_point": "iscube",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 394
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 348
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 402
+      }
+    },
+    {
+      "task_id": "HumanEval/78",
+      "entry_point": "hex_key",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 512
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 510
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 556
+      }
+    },
+    {
+      "task_id": "HumanEval/79",
+      "entry_point": "decimal_to_binary",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 310
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 313
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 313
+      }
+    },
+    {
+      "task_id": "HumanEval/80",
+      "entry_point": "is_happy",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 385
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 297
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 459
+      }
+    },
+    {
+      "task_id": "HumanEval/81",
+      "entry_point": "numerical_letter_grade",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1030
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1559
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1240
+      }
+    },
+    {
+      "task_id": "HumanEval/82",
+      "entry_point": "prime_length",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 236
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 215
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 241
+      }
+    },
+    {
+      "task_id": "HumanEval/83",
+      "entry_point": "starts_one_ends",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 676
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 458
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 594
+      }
+    },
+    {
+      "task_id": "HumanEval/84",
+      "entry_point": "solve",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 281
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 284
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 261
+      }
+    },
+    {
+      "task_id": "HumanEval/85",
+      "entry_point": "add",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 143
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 146
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 187
+      }
+    },
+    {
+      "task_id": "HumanEval/86",
+      "entry_point": "anti_shuffle",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 391
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "TypeError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "TypeError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 374
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 421
+      }
+    },
+    {
+      "task_id": "HumanEval/87",
+      "entry_point": "get_row",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 561
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 607
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 684
+      }
+    },
+    {
+      "task_id": "HumanEval/88",
+      "entry_point": "sort_array",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 385
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 413
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 363
+      }
+    },
+    {
+      "task_id": "HumanEval/89",
+      "entry_point": "encrypt",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 491
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 474
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 528
+      }
+    },
+    {
+      "task_id": "HumanEval/90",
+      "entry_point": "next_smallest",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 180
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 179
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 179
+      }
+    },
+    {
+      "task_id": "HumanEval/91",
+      "entry_point": "is_bored",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 614
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 442
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 712
+      }
+    },
+    {
+      "task_id": "HumanEval/92",
+      "entry_point": "any_int",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 594
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 622
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 625
+      }
+    },
+    {
+      "task_id": "HumanEval/93",
+      "entry_point": "encode",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 646
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 709
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 932
+      }
+    },
+    {
+      "task_id": "HumanEval/94",
+      "entry_point": "skjkasdkd",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1675
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1556
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1804
+      }
+    },
+    {
+      "task_id": "HumanEval/95",
+      "entry_point": "check_dict_case",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 442
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 454
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 432
+      }
+    },
+    {
+      "task_id": "HumanEval/96",
+      "entry_point": "count_up_to",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 409
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 442
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 675
+      }
+    },
+    {
+      "task_id": "HumanEval/97",
+      "entry_point": "multiply",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 256
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 235
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 325
+      }
+    },
+    {
+      "task_id": "HumanEval/98",
+      "entry_point": "count_upper",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 237
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 325
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 292
+      }
+    },
+    {
+      "task_id": "HumanEval/99",
+      "entry_point": "closest_integer",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1031
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 661
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1055
+      }
+    },
+    {
+      "task_id": "HumanEval/100",
+      "entry_point": "make_a_pile",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 251
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 368
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 248
+      }
+    },
+    {
+      "task_id": "HumanEval/101",
+      "entry_point": "words_string",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 192
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 165
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 193
+      }
+    },
+    {
+      "task_id": "HumanEval/102",
+      "entry_point": "choose_num",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 390
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 224
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 430
+      }
+    },
+    {
+      "task_id": "HumanEval/103",
+      "entry_point": "rounded_avg",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1053
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 852
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 3085
+      }
+    },
+    {
+      "task_id": "HumanEval/104",
+      "entry_point": "unique_digits",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 190
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 275
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 190
+      }
+    },
+    {
+      "task_id": "HumanEval/105",
+      "entry_point": "by_length",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 598
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 497
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 540
+      }
+    },
+    {
+      "task_id": "HumanEval/106",
+      "entry_point": "f",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 370
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 369
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 398
+      }
+    },
+    {
+      "task_id": "HumanEval/107",
+      "entry_point": "even_odd_palindrome",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 399
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 401
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 400
+      }
+    },
+    {
+      "task_id": "HumanEval/108",
+      "entry_point": "count_nums",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 530
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 495
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 477
+      }
+    },
+    {
+      "task_id": "HumanEval/109",
+      "entry_point": "move_one_ball",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 944
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 910
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 670
+      }
+    },
+    {
+      "task_id": "HumanEval/110",
+      "entry_point": "exchange",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 501
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 750
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 419
+      }
+    },
+    {
+      "task_id": "HumanEval/111",
+      "entry_point": "histogram",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 253
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 289
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 384
+      }
+    },
+    {
+      "task_id": "HumanEval/112",
+      "entry_point": "reverse_delete",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 309
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 303
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 223
+      }
+    },
+    {
+      "task_id": "HumanEval/113",
+      "entry_point": "odd_count",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 812
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 408
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 517
+      }
+    },
+    {
+      "task_id": "HumanEval/114",
+      "entry_point": "minSubArraySum",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 522
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 404
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 293
+      }
+    },
+    {
+      "task_id": "HumanEval/115",
+      "entry_point": "max_fill",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 476
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 536
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 472
+      }
+    },
+    {
+      "task_id": "HumanEval/116",
+      "entry_point": "sort_array",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 3524
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 3390
+      }
+    },
+    {
+      "task_id": "HumanEval/117",
+      "entry_point": "select_words",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 527
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 459
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 571
+      }
+    },
+    {
+      "task_id": "HumanEval/118",
+      "entry_point": "get_closest_vowel",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 715
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "IndexError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "IndexError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 719
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 760
+      }
+    },
+    {
+      "task_id": "HumanEval/119",
+      "entry_point": "match_parens",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 419
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 409
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 412
+      }
+    },
+    {
+      "task_id": "HumanEval/120",
+      "entry_point": "maximum",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 289
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 446
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 344
+      }
+    },
+    {
+      "task_id": "HumanEval/121",
+      "entry_point": "solution",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 252
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 282
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 300
+      }
+    },
+    {
+      "task_id": "HumanEval/122",
+      "entry_point": "add_elements",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 327
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 303
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 311
+      }
+    },
+    {
+      "task_id": "HumanEval/123",
+      "entry_point": "get_odd_collatz",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 478
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 540
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 660
+      }
+    },
+    {
+      "task_id": "HumanEval/124",
+      "entry_point": "valid_date",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1270
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1306
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1019
+      }
+    },
+    {
+      "task_id": "HumanEval/125",
+      "entry_point": "split_words",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 517
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 675
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 548
+      }
+    },
+    {
+      "task_id": "HumanEval/126",
+      "entry_point": "is_sorted",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 493
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 476
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 491
+      }
+    },
+    {
+      "task_id": "HumanEval/127",
+      "entry_point": "intersection",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 963
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 963
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1099
+      }
+    },
+    {
+      "task_id": "HumanEval/128",
+      "entry_point": "prod_signs",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 329
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 487
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 468
+      }
+    },
+    {
+      "task_id": "HumanEval/129",
+      "entry_point": "minPath",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1968
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1307
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1192
+      }
+    },
+    {
+      "task_id": "HumanEval/130",
+      "entry_point": "tri",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 2359
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1845
+      }
+    },
+    {
+      "task_id": "HumanEval/131",
+      "entry_point": "digits",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 239
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 265
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 240
+      }
+    },
+    {
+      "task_id": "HumanEval/132",
+      "entry_point": "is_nested",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 2763
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 5755
+      },
+      "half": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 2314
+      }
+    },
+    {
+      "task_id": "HumanEval/133",
+      "entry_point": "sum_squares",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 354
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "NameError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "NameError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 362
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 314
+      }
+    },
+    {
+      "task_id": "HumanEval/134",
+      "entry_point": "check_if_last_char_is_a_letter",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 908
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 952
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1011
+      }
+    },
+    {
+      "task_id": "HumanEval/135",
+      "entry_point": "can_arrange",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 274
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 341
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 369
+      }
+    },
+    {
+      "task_id": "HumanEval/136",
+      "entry_point": "largest_smallest_integers",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 357
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 336
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 361
+      }
+    },
+    {
+      "task_id": "HumanEval/137",
+      "entry_point": "compare_one",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 336
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 339
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 339
+      }
+    },
+    {
+      "task_id": "HumanEval/138",
+      "entry_point": "is_equal_to_sum_even",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 280
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 252
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 272
+      }
+    },
+    {
+      "task_id": "HumanEval/139",
+      "entry_point": "special_factorial",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 315
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 206
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 206
+      }
+    },
+    {
+      "task_id": "HumanEval/140",
+      "entry_point": "fix_spaces",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 752
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 553
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 683
+      }
+    },
+    {
+      "task_id": "HumanEval/141",
+      "entry_point": "file_name_check",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 617
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 650
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 754
+      }
+    },
+    {
+      "task_id": "HumanEval/142",
+      "entry_point": "sum_squares",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 464
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 511
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 461
+      }
+    },
+    {
+      "task_id": "HumanEval/143",
+      "entry_point": "words_in_sentence",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 391
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 397
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 386
+      }
+    },
+    {
+      "task_id": "HumanEval/144",
+      "entry_point": "simplify",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 384
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 435
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 427
+      }
+    },
+    {
+      "task_id": "HumanEval/145",
+      "entry_point": "order_by_points",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "half": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      }
+    },
+    {
+      "task_id": "HumanEval/146",
+      "entry_point": "specialFilter",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 467
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 505
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 491
+      }
+    },
+    {
+      "task_id": "HumanEval/147",
+      "entry_point": "get_max_triples",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1038
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1740
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1106
+      }
+    },
+    {
+      "task_id": "HumanEval/148",
+      "entry_point": "bf",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 502
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 685
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 481
+      }
+    },
+    {
+      "task_id": "HumanEval/149",
+      "entry_point": "sorted_list_sum",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 313
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 324
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 278
+      }
+    },
+    {
+      "task_id": "HumanEval/150",
+      "entry_point": "x_or_y",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 226
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 203
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 202
+      }
+    },
+    {
+      "task_id": "HumanEval/151",
+      "entry_point": "double_the_difference",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 359
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 674
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 681
+      }
+    },
+    {
+      "task_id": "HumanEval/152",
+      "entry_point": "compare",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 261
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 261
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 261
+      }
+    },
+    {
+      "task_id": "HumanEval/153",
+      "entry_point": "Strongest_Extension",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 668
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 637
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1020
+      }
+    },
+    {
+      "task_id": "HumanEval/154",
+      "entry_point": "cycpattern_check",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 490
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 405
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 419
+      }
+    },
+    {
+      "task_id": "HumanEval/155",
+      "entry_point": "even_odd_count",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 219
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 219
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 241
+      }
+    },
+    {
+      "task_id": "HumanEval/156",
+      "entry_point": "int_to_mini_roman",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 445
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 374
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 371
+      }
+    },
+    {
+      "task_id": "HumanEval/157",
+      "entry_point": "right_angle_triangle",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 396
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 222
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": false,
+          "reason": "SyntaxError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 338
+      }
+    },
+    {
+      "task_id": "HumanEval/158",
+      "entry_point": "find_max",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 395
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 333
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1936
+      }
+    },
+    {
+      "task_id": "HumanEval/159",
+      "entry_point": "eat",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 496
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 451
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 511
+      }
+    },
+    {
+      "task_id": "HumanEval/160",
+      "entry_point": "do_algebra",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 400
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 280
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 286
+      }
+    },
+    {
+      "task_id": "HumanEval/161",
+      "entry_point": "solve",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 307
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 286
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 288
+      }
+    },
+    {
+      "task_id": "HumanEval/162",
+      "entry_point": "string_to_md5",
+      "baseline": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 201
+      },
+      "full": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 181
+      },
+      "half": {
+        "clean": {
+          "passed": true
+        },
+        "strict": {
+          "passed": true
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 179
+      }
+    },
+    {
+      "task_id": "HumanEval/163",
+      "entry_point": "generate_integers",
+      "baseline": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "full": {
+        "clean": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "empty final answer"
+        },
+        "finish_reason": "length",
+        "completion_tokens": 8192
+      },
+      "half": {
+        "clean": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "strict": {
+          "passed": false,
+          "reason": "AssertionError"
+        },
+        "finish_reason": "stop",
+        "completion_tokens": 1743
+      }
+    }
+  ]
+}

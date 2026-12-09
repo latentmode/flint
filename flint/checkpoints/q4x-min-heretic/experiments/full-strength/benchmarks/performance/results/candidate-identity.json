@@ -1,0 +1,91 @@
+{
+  "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+  "ready": true,
+  "assembly_id": "646b68cb901be0baff6951a4717a4a286dffb828d7242729754663da40505f7b",
+  "source_name": "Qwen4-35B-A3B-Q4X-min-heretic",
+  "family": "Qwen4-35B-A3B",
+  "vision_format": "safetensors",
+  "target_format": "mlx-affine",
+  "server_identity": {
+    "cache": {
+      "loaded_model_layout_sha256": "6b4bd5b2c21e13141fa078447fe5a5b558c76e45290afe7599ed1b190404843c",
+      "build_id": "src-e50d2e8c2bcc5fe809e49e4fb0f6771c959fbec005232fa3a38dc44c16e1f070",
+      "dtype": "q8s8_f32_scale_per_token_head_k_token_major_v_token_major",
+      "block_tokens": 32,
+      "cached_states": "int8",
+      "activations": "bf16",
+      "rope_scaling": null
+    },
+    "kv": {
+      "target_model_sha256": "b542a74118720559a28d7f24f92e8ddd276260ff049331b0b8700292c486accc",
+      "format": "int8",
+      "quantization": "symmetric_int8",
+      "scale_type": "float32",
+      "key_layout": "token_major",
+      "value_layout": "token_major"
+    }
+  },
+  "context_tokens": 1048576,
+  "weights": {
+    "draft/model.safetensors": {
+      "bytes": 790326352,
+      "digest": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d"
+    },
+    "target/experts4-00001.safetensors": {
+      "bytes": 4529860942,
+      "digest": "819cb9d2fd7b29679f1044301f0de05afdbe79a67513d5f77674269643aa9785"
+    },
+    "target/experts4-00002.safetensors": {
+      "bytes": 4529861008,
+      "digest": "515a1e5e6de832c15689978581c532855413f20fa10924d4dd315b8576a9069e"
+    },
+    "target/experts4-00003.safetensors": {
+      "bytes": 4529861026,
+      "digest": "81fff0c693dce33b3ac3b756de9b12fd18c04cf5c825b22360465b155ee8813d"
+    },
+    "target/experts4-00004.safetensors": {
+      "bytes": 4529861012,
+      "digest": "c5f6acf6bfa1000f20d18d43d81f6b0ed2b99b1d3edd00c802c8cbb3c97d44db"
+    },
+    "target/static-00001.safetensors": {
+      "bytes": 4163297727,
+      "digest": "c4c19285ad76c1cab826f0df18707cec8cd4610754ba70a56c2decf62d5e9a2b"
+    },
+    "target/static-00002.safetensors": {
+      "bytes": 4190113679,
+      "digest": "055a554eb41db598f37675ab34ed9b222a67edd8fb37f6e15c6d0b4d591c58c0"
+    },
+    "target/static-00003.safetensors": {
+      "bytes": 4190113691,
+      "digest": "7cf5fe3a73f3bf15989be441d16d2a10653d08edf8e9474e6e77e71811af9039"
+    },
+    "target/static-00004.safetensors": {
+      "bytes": 2266891489,
+      "digest": "826dfe20be3eefde9886229e1c4af6b1f1949d046daee248aace171a36b32252"
+    },
+    "target/trunk-min.safetensors": {
+      "bytes": 1421719171,
+      "digest": "f8e2f10011891fc316c88680099e61fd58758abf395da66ba80129d4dcef83ad"
+    },
+    "vision/static-00004.safetensors": {
+      "bytes": 2266891489,
+      "digest": "826dfe20be3eefde9886229e1c4af6b1f1949d046daee248aace171a36b32252"
+    }
+  },
+  "independent_trunk_sha256_verified": true,
+  "compiled_assets_sha256": {
+    "splash": "66541651299d2f7bf34c358d6f7b585fe75a97a9bfd8343139a28e0d3ec682dd",
+    "splash.metallib": "14f13a8f55af7c86e57cc698c6d7bcc425ac9489b66bb5115b8a54e335658b98",
+    "host-step.metallib": "dc7d6916fbae274bdcff3f3dcf16838a777ae6772f2457c926d839f13833967d"
+  },
+  "macos": "27.0",
+  "hardware": "Apple M4 Pro",
+  "unified_memory_bytes": 51539607552,
+  "execution": {
+    "max_memory": "35G",
+    "weights": "original",
+    "vision": true,
+    "reasoning_effort": "none",
+    "per_request_cache_salts": true
+  }
+}

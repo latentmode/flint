@@ -1,0 +1,102 @@
+{
+  "baseline": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 141.70672802212454,
+      "decode_tps_min": 132.61841249148773,
+      "decode_tps_max": 149.45562650761354,
+      "draft_proposed_total": 8247,
+      "draft_accepted_total": 3857,
+      "draft_cycles_total": 1262,
+      "draft_acceptance_fraction": 0.46768521886746695,
+      "yield_tokens_per_cycle": 4.056259904912837,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 67.67266750572836,
+      "decode_tps_min": 47.01616698929194,
+      "decode_tps_max": 78.8277276647644,
+      "draft_proposed_total": 12318,
+      "draft_accepted_total": 3157,
+      "draft_cycles_total": 1960,
+      "draft_acceptance_fraction": 0.25629160578015914,
+      "yield_tokens_per_cycle": 2.6107142857142858,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\n\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nNow, solving the math question:\n\n42 \u00d7 7 = 294\n\n\u2705 Final Answer: 294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle in the upper left, a blue square in the upper right, and a green triangle in the lower center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 202.24860999999999,
+      "prefill_tps": 598.6578577066363,
+      "sampled_metal_peak_GiB": 23.423858642578125,
+      "server_metal_peak_since_start_GiB": 23.423858642578125
+    }
+  },
+  "candidate": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-0.5",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 146.57657723489518,
+      "decode_tps_min": 133.87900478823562,
+      "decode_tps_max": 148.76894786324598,
+      "draft_proposed_total": 7778,
+      "draft_accepted_total": 3950,
+      "draft_cycles_total": 1169,
+      "draft_acceptance_fraction": 0.5078426330676267,
+      "yield_tokens_per_cycle": 4.378956372968349,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 85.55041741997168,
+      "decode_tps_min": 81.92020315569755,
+      "decode_tps_max": 89.03908807262665,
+      "draft_proposed_total": 11070,
+      "draft_accepted_total": 2976,
+      "draft_cycles_total": 2141,
+      "draft_acceptance_fraction": 0.26883468834688345,
+      "yield_tokens_per_cycle": 2.390004670714619,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "LATENTMODE LAB\nCODE: 42 x 7 = ?\n\n294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle on the left, a blue square on the right, and a green triangle at the bottom center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 190.925651,
+      "prefill_tps": 634.1582700068955,
+      "sampled_metal_peak_GiB": 23.700958251953125,
+      "server_metal_peak_since_start_GiB": 23.700958251953125
+    }
+  },
+  "relative_median_decode_change_pct": {
+    "code": 3.436568807100193,
+    "prose": 26.417977261986913
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "language_model.model.layers.20.linear_attn.out_proj": {
+    "biases": "21a97c302bb01cde250b78c6a08bf622d9187cdf5779f4f4607bb3b8bbf63167",
+    "scales": "bfdaa9e72c4091797e13617af0caefc0e31f722452dc972c8c8026d73ac1239a",
+    "weight": "8e587d80d534f269eb886e5663ecfada506147d441716992c0e60f3028edfdc7"
+  },
+  "language_model.model.layers.20.mlp.shared_expert.down_proj": {
+    "biases": "6e9691dfc02ee39c8775f1a82055c52bca0fc4d5572056025545ed9000393c51",
+    "scales": "d558d24bdca33f3e579e91ab61ee96fa59ad11457fc1134726a65b24adc49122",
+    "weight": "cf87500a9f72fb297612d911016d6d27872774fc933c25f7830ba2230ea4cc84"
+  },
+  "language_model.model.layers.21.mlp.shared_expert.down_proj": {
+    "biases": "3b7745e938d255e6d11472a2c2bd6a56a634fcb1241a136f135075079de4ca5a",
+    "scales": "e49e285a458bd23669491712eb42f100d4961efd9327fd6d76610d6eef69250b",
+    "weight": "70d42c1d4cd58a4c8bcafb91f8dd92146dee6332ff5e9d88e922040dcc7a075e"
+  },
+  "language_model.model.layers.22.linear_attn.out_proj": {
+    "biases": "09ef30c9543763af33046470f18ca99185a0a61557bfd7acf9a73a309bfab7d6",
+    "scales": "2f76c6ff3ee11be235f3eece00ea36b040ba5cd29f7c9127ac365f42910aba7c",
+    "weight": "825fc307b31bfe36361ca5be05f9257f8ec9b7031b45b4068196152a4454e38f"
+  },
+  "language_model.model.layers.22.mlp.shared_expert.down_proj": {
+    "biases": "6786dab60cb9ceff04f8ec7b68261848dce05a270be8879cead89fbf9e348ed4",
+    "scales": "003bfbe76e564718bc3294cdebe6431833447759123191bdc8ac1ed817eb8113",
+    "weight": "c38b71f38b1c45ef5cf55e7219495887aa2f4e31f55e83631f3db7ee0c5f334d"
+  },
+  "language_model.model.layers.23.mlp.shared_expert.down_proj": {
+    "biases": "3801bd4a636111c5fb417f1934235b74aa15540257c7ef31427952995165f509",
+    "scales": "ba7f0f3737bb9b70599a083f6b5039791af26fee8b8fe8e79152bc739c3f5b50",
+    "weight": "a5205f7e81f9079f2f5776eb81a1658739d9c6906158ba6a2733dbf15fcb315d"
+  },
+  "language_model.model.layers.23.self_attn.o_proj": {
+    "biases": "703729e8a48b1fc0fe12308564bb5c664c1029439c3b0ccb274198fae8e61866",
+    "scales": "0ad4b60d6ba65ce0613a1073005a64ee4170a331c63c2bb9f83a0905503ecd3a",
+    "weight": "f9c33e38b9955908421280c1756773607b65cb3e1f2e373065e9dcd0b0f21374"
+  },
+  "language_model.model.layers.24.linear_attn.out_proj": {
+    "biases": "a61d7f0718a0a026f884fe8f204acdecdd8d4d872670924530551e5a7211bf92",
+    "scales": "75c747232d9b6e6f30382399236a8816fe6adc86332e0b1e2b3b6eca437fe69a",
+    "weight": "af35ca0ee108886e11e664224903d3cc8f41a38f797f55ce9885c064424e9b57"
+  },
+  "language_model.model.layers.24.mlp.shared_expert.down_proj": {
+    "biases": "372fe150e3f8ad195484fd35127bfeb0f1c4559f66b639b85c44ad7f772f60ef",
+    "scales": "378619c06849d16f29a7dc16321b5a03effab3440c52090f5edecedee3da1ce6",
+    "weight": "d595bd1158d7174c6047f2059c722fecc92ecd1a483009b1851e41f9cc10a80a"
+  },
+  "language_model.model.layers.25.linear_attn.out_proj": {
+    "biases": "5f1ba9daef92455ef39107d1767b875d9fab1b793014d0d73bebabeb832ca269",
+    "scales": "8cb55676c2f824f01f0814319e7a3c97aba6e0a908e930caca1c79daf7983872",
+    "weight": "8c429fdec78f57358cbf1d80c67d2dfd743a81c585234d4202b99e0d5181859d"
+  },
+  "language_model.model.layers.25.mlp.shared_expert.down_proj": {
+    "biases": "23f0d177fbbac38e0639c983438221190ad268e06c70a22434362685418643a8",
+    "scales": "fa22c4dd9ea141d6a7c3357b21f00280b12e49ff26722ad3122ad2f59cb45e2b",
+    "weight": "28601e933c6b7bbecde8c6567d98b007bcca682ddc71ca3d5687a409d6478f08"
+  },
+  "language_model.model.layers.26.mlp.shared_expert.down_proj": {
+    "biases": "0c04f84b1dcbe1d0b03839556abc80de428e3b3d1976bfa9618a300ab33810a3",
+    "scales": "69d8f41c7736e86f45e5169376a6ba5b8c98a1a01dbb097bbfc9215922ba6283",
+    "weight": "ae235431c928f1edc5447e52fede733cdd4b8967fbbbba8982e5d53f9c6b3f80"
+  },
+  "language_model.model.layers.27.mlp.shared_expert.down_proj": {
+    "biases": "aac649b7afe6a8b776456768cc9f5a3d2f3cf4c19174b7fab7164d21707e46ca",
+    "scales": "d87c6aea168f4136f61181712af45a1d66303a22e46b1064c88b4d18d6dd30cf",
+    "weight": "39c7649c973464e5ce7444370ac3265326d5e6f36215e2058533482f9c907d17"
+  },
+  "language_model.model.layers.28.mlp.shared_expert.down_proj": {
+    "biases": "0c54104445a4db9ea2f67e878457fbe57d959ae2e62d27ffea8c3a5afb607d14",
+    "scales": "bc3ab78d136a52f529eb67a4e6bfa47c8ba99e3a2ca18afa3708f2264152c592",
+    "weight": "2656818955d87a71223febaa4af097610839ef18f13cdc54215389f111cc9002"
+  },
+  "language_model.model.layers.29.linear_attn.out_proj": {
+    "biases": "70764ca89e8d9f9fc47cbcb6cbe24efa53103d8e26a93dca29b7ba8187f34802",
+    "scales": "321168583bde179528e0e5548d1fb2ad2eac1ed0a4e0ce3b782620de64c3258c",
+    "weight": "b416adab027e958929b67a9acf647752cae25134ef61e7850f5c787f07a5aff5"
+  },
+  "language_model.model.layers.29.mlp.shared_expert.down_proj": {
+    "biases": "de8902f3d590b9b189cb479c8668f0c9a57e35f1ee65a42d489b6f6e627fcf67",
+    "scales": "de44c916a30dd3902cfffd772ad303892177240b3cfd707e354a64ee7cba90f4",
+    "weight": "19852610c8c083c62720dc870c47a418c9bca19339c62121ea0126ddce969be3"
+  },
+  "language_model.model.layers.30.linear_attn.out_proj": {
+    "biases": "9c8d7304f6c164ef2219f4b73abf03904b91293336e45a4dcd96b0bc9b95daec",
+    "scales": "2240f38c3103960fccee449e80c390283c32d1e9717f53bd6fcfb83906463831",
+    "weight": "de2894186c34a3531b5afde3d16d489004362a239ef78c56b74ba46f1dcfefe5"
+  },
+  "language_model.model.layers.30.mlp.shared_expert.down_proj": {
+    "biases": "db4205704bf670a0643d147f19d2347db5c0b4ba1752e997f40e9c3805170ca3",
+    "scales": "6406231318291f380eb7fee1bddf210018debfb0b3d10ad6bd75c1037c51f1ea",
+    "weight": "c7c9735aa532c49ded7974920f0a067326bc4a3cd242a9e6b645a715c0479cd5"
+  },
+  "language_model.model.layers.31.mlp.shared_expert.down_proj": {
+    "biases": "a09ef9e268f4b3915310cf42da48d7e9fe487476b60a9c026d57b365a84d5ea1",
+    "scales": "8300c8b371c2cc27f2fa33bf2f6a7df0b51bb761028adc697aa6ec135745e44b",
+    "weight": "c89081ee38d194ed281e0746a6e4df395440135dd6ed9f090f4486a5a919c7ad"
+  },
+  "language_model.model.layers.31.self_attn.o_proj": {
+    "biases": "7f154b14e8f26f8f31c0b30456959a3a1e4e8b48d73b881925a8ac684b4de02e",
+    "scales": "dc53401eb8485a6cf720e2b1648322a3ea8d4614939ff79cba6edcf3245c810a",
+    "weight": "f1558487e688460e30f22ed2d87051cdd4432401ae2e81e2a099a9ac567cd205"
+  },
+  "language_model.model.layers.32.mlp.shared_expert.down_proj": {
+    "biases": "6f08a46227d6d0214af116b6fb18edfbfab3ffbe4980ee9b5a7d0700628fc59a",
+    "scales": "72abbb8fc9d9a505f6ad8efb6cadff943ac6c54f9a2adc8ff4e27a7660564def",
+    "weight": "66d4315bc93bf2519cafdf411bbe5f1e647b5526a49daa8bfe469b11c0109d2b"
+  },
+  "language_model.model.layers.33.linear_attn.out_proj": {
+    "biases": "072e0f2cfecacfd8a807722f14c78680a09e83538efcbeab1aa89498cc8ceee6",
+    "scales": "f5dbfa134c8ef193e7037c5e387de6eb9606f95b1c103de66150299f4d5748e2",
+    "weight": "7a83683a506d404b5515886a0929825e3bc939913dbb61bfe15bbfd5ece3fc8a"
+  },
+  "language_model.model.layers.33.mlp.shared_expert.down_proj": {
+    "biases": "d9e48bc42394221a7f9f9c8b0d4f8e21626e2eb4e816f7d1a8f554c72bf30551",
+    "scales": "ccca00af3f081f26d377353462cf9aa6a278a44e5e1fe601a2acb18edc78c81e",
+    "weight": "fa59466a22aacbfa2724f997f453570fd6727ada3d0590932161e15da705c303"
+  },
+  "language_model.model.layers.34.mlp.shared_expert.down_proj": {
+    "biases": "738a2f82ceee8017acfca8d75553e0b9215ffc4ae74a62003bae6ec9c8bff8a8",
+    "scales": "a94e410a3f6533c11dcbae9385781a461a18efe4daf9fd1f4a08e0c3a61551cc",
+    "weight": "8f4e6630d671a5f6729fa88f302e7d48c65f51e48e4297f0989c58b53d4c5095"
+  },
+  "language_model.model.layers.35.mlp.shared_expert.down_proj": {
+    "biases": "b87f6e53cece83031f2877671590c72f30464ddb39abdd1c7cbc3a9f969b5d57",
+    "scales": "4ae69b5a5b63f336dc07fede22a973c89579abdd10c6ba016aa70e9494c803a1",
+    "weight": "c52bae469bf110ba7e1ce1ce8b58db15cc3f5569e911fcb063b2f7efe50d9482"
+  },
+  "language_model.model.layers.36.linear_attn.out_proj": {
+    "biases": "95cf026a188dc203c94ac66b3ba43c16d3362779e318005a7e0728798d0e5a64",
+    "scales": "e16d83653d8a4de38da7372d2e061963666c4425df3714d0d3b0cdb8a7413081",
+    "weight": "60a01fd05692d08ffa8f798ba14036b2d2990cc7e4ec9625587a01dc4d3a9a7d"
+  },
+  "language_model.model.layers.36.mlp.shared_expert.down_proj": {
+    "biases": "ce96c5174bf9761e6c672de1e19783ab25f0b09e1d1205f432ce2cf1b250e046",
+    "scales": "3c85d7011940fd5f6b9c278083adf5fdaf2910d85f37691f53d31b8e253aec1f",
+    "weight": "b7f4b97c8c7aa6a28e0dd077879bf016404f41b4a32fac5354355aca7c78c13c"
+  },
+  "language_model.model.layers.37.linear_attn.out_proj": {
+    "biases": "94b583dd44ce5d162d843cacc0e17595b8e80473c84c4526e4264e8cc971efc5",
+    "scales": "b803e372380071c16b1513c7a66ac43764fd600c166381e19c1ddfbe4d7b7b8b",
+    "weight": "3b2d6ed87477b79e9281f2ce1a23c6f8c3dd2d8d65a785d2cc74d48dfdd032bf"
+  },
+  "language_model.model.layers.37.mlp.shared_expert.down_proj": {
+    "biases": "eb36835b9c93e414b3850eb40fd3ef86f9caca0b468f49ab2c31f3e660189483",
+    "scales": "bd5f9ad786088b6e5b5e2c38fa37df130e0f9027777d3a0e39b33d84f81bce57",
+    "weight": "18880c69f16744b60d7590df9c0a1b8c482ba5016760d0587239b8e931178db6"
+  },
+  "language_model.model.layers.38.linear_attn.out_proj": {
+    "biases": "8d5fc7ebd745c1546f9206e3f389333c39354e6f14882ec194f1edbd8c5f998b",
+    "scales": "c9b6afacf7783c27e247e02d702cb239f469631af9cb8e0f8374861675b74854",
+    "weight": "6b3b61decc898eb4a924056f8654ba1efb7e60cedcf79efdd5eec98fb32a781a"
+  },
+  "language_model.model.layers.38.mlp.shared_expert.down_proj": {
+    "biases": "5fceae128bf40ee952b8a0281f8c96653524f9c073472a5cdc20ff8727a7fba2",
+    "scales": "0c3955c52c83820fb1e8813c9ffd1acae8153a31fcad24160d18df4ca14b86b6",
+    "weight": "972840e885db7a5033a2c0b36a4cb99c96001c8361d564c77003c2a743cae5e2"
+  }
+}

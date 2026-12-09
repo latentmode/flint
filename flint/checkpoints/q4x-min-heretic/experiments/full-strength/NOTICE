@@ -1,0 +1,27 @@
+Qwen4-35B-A3B-Q4X-min-heretic
+
+Original Qwen4 weights, tokenizer, processor and optional SGLang tool-call
+detector
+Copyright 2026 Alibaba Cloud. The original Apache License, Version 2.0, is
+included in LICENSE. The original BF16 control tensors come from this release.
+https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/849378c8db0d4537b7c6731738147378729d8920
+
+latentmode built the Q4X-min checkpoint using the Flint quantizer. This
+derivative retains the routed experts, vision, MTP, per-layer embeddings,
+runtime configuration and tokenizer from that checkpoint.
+https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min/tree/f530f7ab735fe1be80f03941e972682e55a00af2
+
+aimeri published the edited BF16 weights derived from Qwen4 using Heretic
+2.1.0. This derivative incorporates 31 edited projections from that release.
+https://huggingface.co/aimeri/Qwen4-35B-A3B-heretic/tree/589cbbc5b9ca330aaed92a76742048c4614c4059
+
+latentmode encoded the 31 projections using the original per-projection 4-bit
+or 5-bit affine format and calibration, and replaced the corresponding packed
+weights, scales and biases in trunk-min.safetensors. edit_manifest.json
+records the source and replacement digests for each projection.
+
+The rebuild uses Apple MLX and latentmode's Flint quantizer. Flint builds on
+Splash by Inco and contributors. Consult each project's license for its code.
+https://github.com/ml-explore/mlx
+https://github.com/latentmode/flint/tree/0058240effd7b29ae939bc6656917f7e3896e261
+https://github.com/incoai/splash

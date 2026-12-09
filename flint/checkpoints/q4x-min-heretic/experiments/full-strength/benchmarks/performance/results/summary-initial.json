@@ -1,0 +1,102 @@
+{
+  "baseline": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 141.70672802212454,
+      "decode_tps_min": 132.61841249148773,
+      "decode_tps_max": 149.45562650761354,
+      "draft_proposed_total": 8247,
+      "draft_accepted_total": 3857,
+      "draft_cycles_total": 1262,
+      "draft_acceptance_fraction": 0.46768521886746695,
+      "yield_tokens_per_cycle": 4.056259904912837,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 67.67266750572836,
+      "decode_tps_min": 47.01616698929194,
+      "decode_tps_max": 78.8277276647644,
+      "draft_proposed_total": 12318,
+      "draft_accepted_total": 3157,
+      "draft_cycles_total": 1960,
+      "draft_acceptance_fraction": 0.25629160578015914,
+      "yield_tokens_per_cycle": 2.6107142857142858,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\n\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nNow, solving the math question:\n\n42 \u00d7 7 = 294\n\n\u2705 Final Answer: 294",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle in the upper left, a blue square in the upper right, and a green triangle in the lower center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 202.24860999999999,
+      "prefill_tps": 598.6578577066363,
+      "sampled_metal_peak_GiB": 23.423858642578125,
+      "server_metal_peak_since_start_GiB": 23.423858642578125
+    }
+  },
+  "candidate": {
+    "model": "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+    "context_window": 1048576,
+    "power": "AC Power",
+    "initial_metal_current_GiB": 21.798095703125,
+    "code": {
+      "request_count": 5,
+      "decode_tps_median": 117.32361776034145,
+      "decode_tps_min": 111.33598392060253,
+      "decode_tps_max": 146.98544068261018,
+      "draft_proposed_total": 7460,
+      "draft_accepted_total": 3875,
+      "draft_cycles_total": 1244,
+      "draft_acceptance_fraction": 0.5194369973190348,
+      "yield_tokens_per_cycle": 4.114951768488746,
+      "sampled_metal_peak_GiB": 22.01025390625
+    },
+    "prose": {
+      "request_count": 5,
+      "decode_tps_median": 77.83817147406779,
+      "decode_tps_min": 73.81311860426102,
+      "decode_tps_max": 96.04224281450524,
+      "draft_proposed_total": 8521,
+      "draft_accepted_total": 2795,
+      "draft_cycles_total": 2321,
+      "draft_acceptance_fraction": 0.32801314399718345,
+      "yield_tokens_per_cycle": 2.204222317966394,
+      "sampled_metal_peak_GiB": 22.287353515625
+    },
+    "ocr": {
+      "answer": "The two visible lines are:\nLATENTMODE LAB\nCODE: 42 x 7 = ?\n\nTo solve the math question:\n$42 \\times 7 = 294$\n\nSo, the code is 294.",
+      "finish_reason": "stop"
+    },
+    "shapes": {
+      "answer": "There is a red circle on the left, a blue square on the right, and a green triangle at the bottom center.",
+      "finish_reason": "stop"
+    },
+    "retrieval": {
+      "exact": true,
+      "answer": "FIR-794-SAPPHIRE",
+      "prompt_tokens": 121077,
+      "cached_tokens": 0,
+      "ttft_s": 196.946456,
+      "prefill_tps": 614.7715814886594,
+      "sampled_metal_peak_GiB": 23.700958251953125,
+      "server_metal_peak_since_start_GiB": 23.700958251953125
+    }
+  },
+  "relative_median_decode_change_pct": {
+    "code": -17.20674141737023,
+    "prose": 15.02158011944623
+  }
+}

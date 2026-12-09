@@ -1,0 +1,18 @@
+{
+  "runtime": "Flint 0.2.0",
+  "runtime_engine_sha256": {
+    "host-step.metallib": "dc7d6916fbae274bdcff3f3dcf16838a777ae6772f2457c926d839f13833967d",
+    "splash.metallib": "14f13a8f55af7c86e57cc698c6d7bcc425ac9489b66bb5115b8a54e335658b98",
+    "splash": "66541651299d2f7bf34c358d6f7b585fe75a97a9bfd8343139a28e0d3ec682dd"
+  },
+  "max_memory": "35G",
+  "temperature": 0.0,
+  "reasoning_effort": "high",
+  "completion_cap_tokens": 8192,
+  "macOS": "27.0",
+  "python_version": "3.14.7",
+  "dataset": "oMLX bundled HumanEval, 164 items",
+  "dataset_sha256": "a9e7d97ea3d65976949ff2addf9fcb5a37ce2fb9e0d630289eeff3993beacfac",
+  "system_prompt": "none supplied by the evaluation client",
+  "drafter": "RadixArk/Qwen4-35B-A3B-Dflash2"
+}
