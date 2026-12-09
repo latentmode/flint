@@ -685,10 +685,22 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                       {draftPartial.totalBytes > 0 ? "Paused" : "Incomplete"}
                     </Chip>
                   )}
+                  {!state.draftInstalled && !draftDownloading && !draftPartial && (
+                    <Chip color="warning" size="sm" variant="soft">
+                      Required
+                    </Chip>
+                  )}
                 </div>
                 <span className="text-muted font-mono-data truncate text-xs">
                   {state.defaultDraftRepo}
                 </span>
+                {!state.draftInstalled && (
+                  <span className="text-muted text-xs">
+                    Qwen4-35B-A3B models need this 790 MB drafter to start. It
+                    downloads automatically after a model, or when you start
+                    the server.
+                  </span>
+                )}
               </div>
 
               <div className="flex shrink-0 items-center gap-2">

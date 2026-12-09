@@ -122,6 +122,8 @@ final class FlintController {
     var isLoadingCatalog: Bool = false
     var modelSizes: [String: String] = [:]
     var draftLocalPath: URL? = nil
+    /// Start the server as soon as the speculative drafter finishes downloading.
+    private var startAfterDraftDownload = false
     private var importedModels: [LocalModelEntry] = []
 
     // Downloads
@@ -729,8 +731,37 @@ final class FlintController {
         }
     }
 
+    /// Qwen4-35B-A3B models load with the RadixArk DFlash2 drafter, and a
+    /// local model starts offline, so the drafter must be on disk first.
+    private func needsDefaultDraft(_ modelId: String) -> Bool {
+        draftLocalPath == nil
+            && modelEntry(for: modelId) != nil
+            && modelId.localizedCaseInsensitiveContains("Qwen4-35B-A3B")
+    }
+
+    /// Fetch the drafter, then start the server once it lands.
+    private func downloadDraftThenStart() {
+        if activeDownload?.repoId == Self.defaultDraftRepo {
+            startAfterDraftDownload = true
+            showToast("Server starts once the speculative drafter finishes downloading")
+        } else if activeDownload == nil {
+            startAfterDraftDownload = true
+            downloadModel(Self.defaultDraftRepo)
+            showToast("Downloading the speculative drafter (790 MB) — server starts when it's done")
+        } else {
+            serverState = .error(
+                "This model needs the speculative drafter (\(Self.defaultDraftRepo)). "
+                    + "Finish or pause the current download, then start again."
+            )
+        }
+    }
+
     func startServer() {
         guard !serverState.isActive else { return }
+        if needsDefaultDraft(selectedModelId) {
+            downloadDraftThenStart()
+            return
+        }
         logLines.removeAll()
         liveTps = 0
         sessionTps = 0
@@ -1002,6 +1033,11 @@ final class FlintController {
                 self.discardingRepoId = nil
                 self.activeDownload = nil
 
+                let startAfterDraft = self.startAfterDraftDownload && completedRepo == Self.defaultDraftRepo
+                if completedRepo == Self.defaultDraftRepo {
+                    self.startAfterDraftDownload = false
+                }
+
                 if wasDiscard {
                     self.removePartialDirectory(for: completedRepo)
                     self.refreshLocalModels()
@@ -1017,7 +1053,16 @@ final class FlintController {
                     let shortName = completedRepo.split(separator: "/").last.map(String.init) ?? completedRepo
                     if completedRepo != Self.defaultDraftRepo {
                         self.selectedModelId = completedRepo
-                        self.showToast("Downloaded \(shortName) — ready to start")
+                        if self.needsDefaultDraft(completedRepo) {
+                            // The model can't start without its drafter: fetch it now.
+                            self.downloadModel(Self.defaultDraftRepo)
+                            self.showToast("Downloaded \(shortName) — now fetching the speculative drafter (790 MB)")
+                        } else {
+                            self.showToast("Downloaded \(shortName) — ready to start")
+                        }
+                    } else if startAfterDraft {
+                        self.showToast("Downloaded \(shortName) — starting server")
+                        self.startServer()
                     } else {
                         self.showToast("Downloaded \(shortName)")
                     }
