@@ -11,6 +11,8 @@ let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("flin
 try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: tmpDir) }
 
+// Exact Flint logo mark: black macOS squircle, crisp white outlined triangle,
+// and three rounded warm-orange spark rays fanning above the apex.
 func renderIcon(px: Int) -> Data {
     let s = CGFloat(px)
     let rep = NSBitmapImageRep(
@@ -28,84 +30,75 @@ func renderIcon(px: Int) -> Data {
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
     let ctx = NSGraphicsContext.current!.cgContext
+    ctx.setAllowsAntialiasing(true)
+    ctx.setShouldAntialias(true)
 
-    // Standard macOS icon padding (~10% margin)
-    let inset = s * 0.095
+    // macOS app icon squircle bounds
+    let inset = s * 0.088
     let box = CGRect(x: inset, y: inset, width: s - 2 * inset, height: s - 2 * inset)
     let radius = box.width * 0.225
     let squircle = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
-    // Subtle drop shadow
+    // Pure black squircle with subtle edge separation
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.018), blur: s * 0.032, color: NSColor.black.withAlphaComponent(0.35).cgColor)
+    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.014), blur: s * 0.028, color: NSColor.black.withAlphaComponent(0.35).cgColor)
     ctx.addPath(squircle)
-    ctx.setFillColor(NSColor(red: 0.09, green: 0.09, blue: 0.10, alpha: 1.0).cgColor)
+    ctx.setFillColor(NSColor(red: 0.02, green: 0.02, blue: 0.025, alpha: 1.0).cgColor)
     ctx.fillPath()
     ctx.restoreGState()
 
-    // Clip to squircle for interior gradients
     ctx.saveGState()
     ctx.addPath(squircle)
     ctx.clip()
 
-    // Deep obsidian linear gradient
-    let cs = CGColorSpaceCreateDeviceRGB()
-    let bgGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [
-            NSColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1.0).cgColor,
-            NSColor(red: 0.07, green: 0.07, blue: 0.08, alpha: 1.0).cgColor,
-        ] as CFArray,
-        locations: [0.0, 1.0]
-    )!
-    ctx.drawLinearGradient(bgGrad, start: CGPoint(x: s * 0.5, y: box.maxY), end: CGPoint(x: s * 0.5, y: box.minY), options: [])
+    let cx = box.midX
+    let strokeW = box.width * 0.056
 
-    // Subtle warm ember ambient glow behind spark
-    let glowGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [
-            NSColor(red: 0.98, green: 0.58, blue: 0.12, alpha: 0.28).cgColor,
-            NSColor(red: 0.98, green: 0.58, blue: 0.12, alpha: 0.0).cgColor,
-        ] as CFArray,
-        locations: [0.0, 1.0]
-    )!
-    let center = CGPoint(x: s * 0.5, y: s * 0.5)
-    ctx.drawRadialGradient(glowGrad, startCenter: center, startRadius: 0, endCenter: center, endRadius: box.width * 0.48, options: [])
+    // White hollow triangle (lower center, matching uploaded logo proportions)
+    let triBaseY = box.minY + box.height * 0.275
+    let triTopY = box.minY + box.height * 0.545
+    let triHalfW = box.width * 0.165
 
-    // Faceted Flint spark geometry
-    let sw = box.width * 0.56
-    let sh = box.height * 0.62
-    let ox = box.midX - sw * 0.5
-    let oy = box.midY - sh * 0.5
-    let spark = CGMutablePath()
-    spark.move(to: CGPoint(x: ox + sw * 0.54, y: oy + sh * 0.98))
-    spark.addLine(to: CGPoint(x: ox + sw * 0.90, y: oy + sh * 0.56))
-    spark.addLine(to: CGPoint(x: ox + sw * 0.59, y: oy + sh * 0.51))
-    spark.addLine(to: CGPoint(x: ox + sw * 0.46, y: oy + sh * 0.02))
-    spark.addLine(to: CGPoint(x: ox + sw * 0.10, y: oy + sh * 0.44))
-    spark.addLine(to: CGPoint(x: ox + sw * 0.41, y: oy + sh * 0.49))
-    spark.closeSubpath()
+    let tri = CGMutablePath()
+    tri.move(to: CGPoint(x: cx, y: triTopY))
+    tri.addLine(to: CGPoint(x: cx + triHalfW, y: triBaseY))
+    tri.addLine(to: CGPoint(x: cx - triHalfW, y: triBaseY))
+    tri.closeSubpath()
 
-    ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.01), blur: s * 0.04, color: NSColor(red: 1.0, green: 0.55, blue: 0.08, alpha: 0.45).cgColor)
-    ctx.addPath(spark)
-    ctx.clip()
-    let sparkGrad = CGGradient(
-        colorsSpace: cs,
-        colors: [
-            NSColor(red: 1.00, green: 0.86, blue: 0.42, alpha: 1.0).cgColor,
-            NSColor(red: 0.97, green: 0.58, blue: 0.14, alpha: 1.0).cgColor,
-            NSColor(red: 0.88, green: 0.36, blue: 0.08, alpha: 1.0).cgColor,
-        ] as CFArray,
-        locations: [0.0, 0.55, 1.0]
-    )!
-    ctx.drawLinearGradient(sparkGrad, start: CGPoint(x: ox + sw * 0.5, y: oy + sh), end: CGPoint(x: ox + sw * 0.5, y: oy), options: [])
-    ctx.restoreGState()
+    ctx.setStrokeColor(NSColor.white.cgColor)
+    ctx.setLineWidth(strokeW)
+    ctx.setLineJoin(.round)
+    ctx.setLineCap(.round)
+    ctx.addPath(tri)
+    ctx.strokePath()
 
-    // Crisp specular inner rim
+    // Three warm-orange rounded spark rays above the triangle apex (#F99E26)
+    let sparkColor = NSColor(red: 0.98, green: 0.62, blue: 0.15, alpha: 1.0).cgColor
+    ctx.setStrokeColor(sparkColor)
+    ctx.setLineWidth(strokeW * 0.88)
+    ctx.setLineCap(.round)
+
+    // Center vertical ray
+    let cBotY = box.minY + box.height * 0.635
+    let cTopY = box.minY + box.height * 0.745
+    ctx.move(to: CGPoint(x: cx, y: cBotY))
+    ctx.addLine(to: CGPoint(x: cx, y: cTopY))
+    ctx.strokePath()
+
+    // Left angled ray
+    ctx.move(to: CGPoint(x: cx - box.width * 0.068, y: box.minY + box.height * 0.615))
+    ctx.addLine(to: CGPoint(x: cx - box.width * 0.125, y: box.minY + box.height * 0.680))
+    ctx.strokePath()
+
+    // Right angled ray
+    ctx.move(to: CGPoint(x: cx + box.width * 0.068, y: box.minY + box.height * 0.615))
+    ctx.addLine(to: CGPoint(x: cx + box.width * 0.125, y: box.minY + box.height * 0.680))
+    ctx.strokePath()
+
+    // Hairline subtle border on squircle
     ctx.addPath(squircle)
-    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.14).cgColor)
-    ctx.setLineWidth(max(1.0, s * 0.008))
+    ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.10).cgColor)
+    ctx.setLineWidth(max(1.0, s * 0.006))
     ctx.strokePath()
     ctx.restoreGState()
 
