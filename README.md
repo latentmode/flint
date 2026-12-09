@@ -54,9 +54,9 @@
 
 ### Option A — Homebrew (Recommended — installs `Flint.app` + `flint` CLI)
 ```bash
-brew install --cask --no-quarantine latentmode/tap/flint
+brew install --cask latentmode/tap/flint
 ```
-*(Installs **`Flint.app`** into `/Applications` and puts the **`flint`** CLI on your `PATH`. `--no-quarantine` is needed because the app is currently ad-hoc signed rather than Apple-notarized.)*
+*(Installs **`Flint.app`** into `/Applications` and links **`flint`** onto your `PATH`. Because the app is currently ad-hoc signed, if macOS Gatekeeper prompts on first launch, run `xattr -dr com.apple.quarantine /Applications/Flint.app` once.)*
 
 ### Option B — Direct `.dmg` Download
 1. Download **`Flint-0.2.0-arm64.dmg`** from [GitHub Releases](https://github.com/latentmode/flint/releases/latest).
