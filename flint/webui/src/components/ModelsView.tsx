@@ -102,7 +102,12 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
       ? state.activeDownload
       : null;
 
-  const anyDownloading = state.activeDownload !== null;
+  const anyDownloading = Boolean(state.activeDownload);
+  const isFirstRun = state.installedModels.length === 0;
+  const preferCompact = state.physicalMemoryGB > 0 && state.physicalMemoryGB <= 24;
+  const recommendedId = preferCompact
+    ? "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent"
+    : state.featuredModelId;
 
   const triggerDownload = () => {
     const trimmed = hfInput.trim();
@@ -220,13 +225,30 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
       <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
         <div className="flex flex-col gap-5">
+          {/* Concise first-run guidance — disappears automatically once a model is installed */}
+          {isFirstRun && !anyDownloading && (
+            <div className="bg-surface-secondary/70 text-muted flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs leading-relaxed">
+              <span>
+                <strong className="text-foreground font-medium">Get started:</strong>{" "}
+                Download a model below (or click <strong className="text-foreground font-medium">Import local</strong> for an existing folder or .gguf file), then click <strong className="text-foreground font-medium">Start server</strong>.
+              </span>
+            </div>
+          )}
+
           {/* Curated Default Model */}
           <div className="bg-surface-secondary flex flex-col gap-2 rounded-2xl px-4 py-3.5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-foreground truncate text-sm font-medium">
-                  {state.featuredModelName}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-foreground truncate text-sm font-medium">
+                    {state.featuredModelName}
+                  </span>
+                  {isFirstRun && recommendedId === state.featuredModelId && (
+                    <Chip color="accent" size="sm" variant="soft">
+                      Recommended
+                    </Chip>
+                  )}
+                </div>
                 <Description className="text-muted flex items-center gap-2 text-xs">
                   <span className="font-mono-data truncate">
                     {state.featuredModelId}
@@ -245,6 +267,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                   <Button
                     isDisabled={anyDownloading}
                     size="sm"
+                    variant={recommendedId === state.featuredModelId ? "primary" : "tertiary"}
                     onPress={() =>
                       sendAction({
                         type: "downloadModel",
@@ -305,9 +328,16 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="text-foreground truncate text-[13px] font-medium">
-                              {item.name}
-                            </span>
+                            <div className="flex items-center gap-2">
+                              <span className="text-foreground truncate text-[13px] font-medium">
+                                {item.name}
+                              </span>
+                              {isFirstRun && recommendedId === item.id && (
+                                <Chip color="accent" size="sm" variant="soft">
+                                  Best for {state.physicalMemoryGB} GB
+                                </Chip>
+                              )}
+                            </div>
                             <div className="text-muted flex items-center gap-2 text-xs">
                               <span className="font-mono-data truncate">
                                 {item.id}
@@ -330,7 +360,11 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                               <Button
                                 isDisabled={anyDownloading}
                                 size="sm"
-                                variant="tertiary"
+                                variant={
+                                  isFirstRun && recommendedId === item.id
+                                    ? "primary"
+                                    : "tertiary"
+                                }
                                 onPress={() =>
                                   sendAction({
                                     type: "downloadModel",

@@ -786,10 +786,13 @@ final class FlintController {
                 self.activeDownload = nil
                 self.refreshLocalModels()
                 if p.terminationStatus == 0, let repo = completedRepo {
+                    let shortName = repo.split(separator: "/").last.map(String.init) ?? repo
                     if repo != Self.defaultDraftRepo {
                         self.selectedModelId = repo
+                        self.showToast("Downloaded \(shortName) — ready to start")
+                    } else {
+                        self.showToast("Downloaded \(shortName)")
                     }
-                    self.showToast("Downloaded \(repo.split(separator: "/").last ?? Substring(repo))")
                 } else if p.terminationStatus != 130 && p.terminationReason != .uncaughtSignal {
                     if self.downloadError == nil {
                         self.downloadError = errText ?? "Download failed (exit \(p.terminationStatus))"

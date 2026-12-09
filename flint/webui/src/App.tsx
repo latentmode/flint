@@ -68,7 +68,15 @@ export function App() {
 
   useEffect(() => {
     window.__FLINT_STATE__ = (next: FlintState) => {
-      setState(next);
+      // Merge over DEFAULT_STATE so any omitted Swift nil optionals stay null, never undefined.
+      setState({
+        ...DEFAULT_STATE,
+        ...next,
+        serverError: next.serverError ?? null,
+        activeDownload: next.activeDownload ?? null,
+        downloadError: next.downloadError ?? null,
+        toastMessage: next.toastMessage ?? null,
+      });
     };
     sendAction({ type: "ready" });
     return () => {
@@ -251,7 +259,9 @@ export function App() {
             )}
 
             <div className="text-muted truncate text-xs">
-              {state.selectedModelName}
+              {state.installedModels.length > 0 || isActive
+                ? state.selectedModelName
+                : "Download a model to start"}
             </div>
 
             {state.serverError && state.serverStatus === "error" && (
@@ -266,6 +276,7 @@ export function App() {
         <div className="p-3">
           <Button
             fullWidth
+            isDisabled={!isActive && state.installedModels.length === 0}
             size="sm"
             variant={isActive ? "tertiary" : "primary"}
             onPress={() => sendAction({ type: "toggleServer" })}

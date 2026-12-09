@@ -57,6 +57,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
     let featuredModelName: String
     let featuredModelSizeHint: String
     let defaultDraftRepo: String
+    let physicalMemoryGB: Int
 
     let serverStatus: String
     let serverError: String?
@@ -155,6 +156,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
             featuredModelName: FlintController.featuredModelName,
             featuredModelSizeHint: FlintController.featuredModelSizeHint,
             defaultDraftRepo: FlintController.defaultDraftRepo,
+            physicalMemoryGB: Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024 * 1024)),
             serverStatus: status,
             serverError: err,
             selectedModelId: ctrl.selectedModelId,

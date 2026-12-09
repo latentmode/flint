@@ -36,6 +36,7 @@ export interface FlintState {
   featuredModelName: string;
   featuredModelSizeHint: string;
   defaultDraftRepo: string;
+  physicalMemoryGB: number;
 
   serverStatus: ServerStatus;
   serverError: string | null;
@@ -119,6 +120,7 @@ export const DEFAULT_STATE: FlintState = {
   featuredModelName: "Qwen4-35B-A3B-Q4X-min",
   featuredModelSizeHint: "34.4 GB",
   defaultDraftRepo: "RadixArk/Qwen4-35B-A3B-Dflash2",
+  physicalMemoryGB: 48,
 
   serverStatus: "stopped",
   serverError: null,
