@@ -479,6 +479,7 @@ inline constexpr ProjectionCalibration kApple9Projection{
     .prefillInt8 = false,
     .matrixSplits = kMatrixLaw,
     .matrixStage = true,
+    .narrowPrefillWaves = 2,
 };
 inline constexpr ProjectionCalibration kApple9ProProjection = [] {
   ProjectionCalibration row = kApple9Projection;
@@ -507,6 +508,7 @@ inline constexpr ProjectionCalibration kApple10Projection{
     // (16-core M5 Pro, measured).
     .prefillInt8 = true,
     .matrixSplits = kMatrixLaw,
+    .narrowPrefillWaves = 2,
 };
 
 // From 32 cores (the 32-core M5 Max) the staged tile's first wave of a unit of

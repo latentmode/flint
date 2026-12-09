@@ -993,7 +993,7 @@ def main_args(**overrides):
             "port": 0,
             "binary": "splash",
             "ple_memory": None,
-            "ple_file_cache": "off",
+            "ple_file_cache": "on",
             "expert_memory": None,
             "sparse_kv_memory": None,
             "weights": "original",

@@ -664,13 +664,13 @@ SERVE_OPTIONS = (
         "memory",
         dict(
             choices=("on", "off"),
-            default="off",
+            default="on",
             help="read the scales and biases of an MLX checkpoint's streamed "
             "PLE table through the macOS file cache while the Mac has room "
             "for their pages (1.28 GB of Qwen4-35B-A3B's), so that a row the "
             "row cache lacks is one SSD read instead of three; the pages are "
             "outside --max-memory and are dropped under memory pressure or "
-            "near the file cache's floor (default: off, every row read "
+            "near the file cache's floor (default: on; pass off to read "
             "uncached; a GGUF's rows read uncached either way)",
         ),
         engine=EngineArgument("--ple-file-cache"),

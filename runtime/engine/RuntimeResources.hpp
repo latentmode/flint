@@ -158,7 +158,7 @@ struct RuntimeResourcesConfig {
   // --ple-file-cache on: a streamed MLX table reads its rows' scales and
   // biases through the file cache while the host has room for their pages
   // (model::SparseRowStoreOptions::fileCache); off, the default, uncached.
-  bool pleFileCache = false;
+  bool pleFileCache = true;
   // --expert-memory: a MoE target's routed experts stream from their files
   // through a store of exactly a size (its slots, staging and tables), all
   // of it its floor, so it neither grows nor gives memory back; or load with
