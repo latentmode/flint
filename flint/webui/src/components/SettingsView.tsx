@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Input, Separator, Surface, Switch, Tabs } from "@heroui/react";
-import { Copy, FolderOpen, Trash2, X } from "lucide-react";
+import {
+  Button,
+  Card,
+  Input,
+  ScrollShadow,
+  Separator,
+  Switch,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+} from "@heroui/react";
+import { Copy, Trash2 } from "lucide-react";
 import { type AppearanceMode, type FlintState, sendAction } from "../bridge";
 
 interface SettingsViewProps {
@@ -59,61 +69,52 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[660px] flex-col gap-6 pb-8">
-      <h1 className="text-[19px] font-semibold tracking-[-0.02em] text-foreground">
+    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-7">
+      <h1 className="text-[20px] font-semibold tracking-[-0.025em] text-foreground">
         Settings
       </h1>
 
-      {/* General & Runtime */}
-      <Surface
-        variant="default"
-        className="overflow-hidden rounded-xl border border-border bg-surface"
-      >
-        {/* Appearance */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+      {/* General & Runtime Preferences */}
+      <Card className="gap-0 p-0">
+        {/* Appearance — detached ToggleButtonGroup for clean ternary switch */}
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">Appearance</div>
+            <div className="text-[13.5px] font-medium text-foreground">
+              Appearance
+            </div>
             <div className="text-xs text-muted">Window and menu bar theme</div>
           </div>
-          <Tabs
-            selectedKey={state.appearance}
-            onSelectionChange={(key) => {
-              const mode = String(key) as AppearanceMode;
-              if (mode === "dark" || mode === "system" || mode === "light") {
-                sendAction({ type: "setAppearance", value: mode });
+          <ToggleButtonGroup
+            aria-label="Appearance"
+            isDetached
+            disallowEmptySelection
+            selectionMode="single"
+            size="sm"
+            selectedKeys={new Set([state.appearance])}
+            onSelectionChange={(keys) => {
+              const first = Array.from(keys)[0];
+              if (first === "dark" || first === "system" || first === "light") {
+                sendAction({
+                  type: "setAppearance",
+                  value: first as AppearanceMode,
+                });
               }
             }}
           >
-            <Tabs.ListContainer>
-              <Tabs.List
-                aria-label="Appearance"
-                className="rounded-lg bg-surface-secondary p-0.5"
-              >
-                <Tabs.Tab id="dark" className="h-7 px-2.5 text-xs">
-                  Dark
-                  <Tabs.Indicator className="rounded-md bg-segment shadow-none" />
-                </Tabs.Tab>
-                <Tabs.Tab id="system" className="h-7 px-2.5 text-xs">
-                  System
-                  <Tabs.Indicator className="rounded-md bg-segment shadow-none" />
-                </Tabs.Tab>
-                <Tabs.Tab id="light" className="h-7 px-2.5 text-xs">
-                  Light
-                  <Tabs.Indicator className="rounded-md bg-segment shadow-none" />
-                </Tabs.Tab>
-              </Tabs.List>
-            </Tabs.ListContainer>
-          </Tabs>
+            <ToggleButton id="dark">Dark</ToggleButton>
+            <ToggleButton id="system">System</ToggleButton>
+            <ToggleButton id="light">Light</ToggleButton>
+          </ToggleButtonGroup>
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
         {/* Vision */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">Vision</div>
+            <div className="text-[13.5px] font-medium text-foreground">Vision</div>
             <div className="text-xs text-muted">
-              Allow image inputs (turn off to save memory)
+              Enable multimodal image inputs
             </div>
           </div>
           <Switch
@@ -128,16 +129,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
           </Switch>
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
         {/* Speculative decoding */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">
-              Speculative decoding
+            <div className="text-[13.5px] font-medium text-foreground">
+              Speculative Decoding
             </div>
             <div className="text-xs text-muted">
-              Use DFlash2 drafter when installed
+              Accelerate generation with DFlash2 when installed
             </div>
           </div>
           <Switch
@@ -152,94 +153,99 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
           </Switch>
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
-        {/* Port */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        {/* Port — subdued secondary input inside elevated surface */}
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">Port</div>
+            <div className="text-[13.5px] font-medium text-foreground">Port</div>
             <div className="text-xs text-muted">Local HTTP server port</div>
           </div>
           <Input
             aria-label="Port"
+            variant="secondary"
             value={portText}
             onChange={(e) => setPortText(e.target.value)}
             onBlur={commitPort}
             onKeyDown={(e) => {
               if (e.key === "Enter") commitPort();
             }}
-            className="h-8 w-24 rounded-lg border border-border bg-field-background px-2.5 text-right font-mono-data text-xs text-foreground"
+            className="min-w-[88px] max-w-[104px] text-right font-mono-data text-xs"
           />
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
         {/* Memory limit */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">Memory limit</div>
+            <div className="text-[13.5px] font-medium text-foreground">
+              Memory Limit
+            </div>
             <div className="text-xs text-muted">Unified memory cap (e.g. 32G)</div>
           </div>
           <Input
             aria-label="Memory limit"
+            variant="secondary"
             value={memoryText}
             onChange={(e) => setMemoryText(e.target.value)}
             onBlur={commitMemory}
             onKeyDown={(e) => {
               if (e.key === "Enter") commitMemory();
             }}
-            className="h-8 w-24 rounded-lg border border-border bg-field-background px-2.5 text-right font-mono-data text-xs text-foreground"
+            className="min-w-[88px] max-w-[104px] text-right font-mono-data text-xs"
           />
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
         {/* API Key */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
           <div>
-            <div className="text-[13px] font-medium text-foreground">API key</div>
+            <div className="text-[13.5px] font-medium text-foreground">API Key</div>
             <div className="text-xs text-muted">Bearer token for local requests</div>
           </div>
           <Input
             aria-label="API key"
+            variant="secondary"
             value={apiKeyText}
             onChange={(e) => setApiKeyText(e.target.value)}
             onBlur={commitApiKey}
             onKeyDown={(e) => {
               if (e.key === "Enter") commitApiKey();
             }}
-            className="h-8 w-36 rounded-lg border border-border bg-field-background px-2.5 text-right font-mono-data text-xs text-foreground"
+            className="min-w-[116px] max-w-[152px] text-right font-mono-data text-xs"
           />
         </div>
 
-        <Separator className="bg-separator" />
+        <Separator />
 
         {/* Models folder */}
-        <div className="flex items-center justify-between gap-4 px-4 py-3">
-          <div className="min-w-0">
-            <div className="text-[13px] font-medium text-foreground">Models folder</div>
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[13.5px] font-medium text-foreground">
+              Models Folder
+            </div>
             <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
               {state.modelsRoot}
             </div>
           </div>
           <Button
             size="sm"
-            variant="secondary"
-            className="h-7 shrink-0 gap-1.5 rounded-md border border-border bg-surface-secondary px-2.5 text-xs font-medium"
+            variant="outline"
             onPress={() => sendAction({ type: "openModelsFolder" })}
           >
-            <FolderOpen className="size-3.5" />
             Open
           </Button>
         </div>
 
         {state.extraModelsDir && (
           <>
-            <Separator className="bg-separator" />
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
-              <div className="min-w-0">
-                <div className="text-[13px] font-medium text-foreground">
-                  Linked folder
+            <Separator />
+            <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+              <div className="min-w-0 flex-1">
+                <div className="text-[13.5px] font-medium text-foreground">
+                  Linked Folder
                 </div>
                 <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
                   {state.extraModelsDir}
@@ -248,73 +254,74 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-7 shrink-0 gap-1 rounded-md px-2 text-xs text-muted hover:text-foreground"
                 onPress={() => sendAction({ type: "clearExtraModelsDir" })}
               >
-                <X className="size-3.5" />
                 Unlink
               </Button>
             </div>
           </>
         )}
-      </Surface>
+      </Card>
 
-      {/* Server Logs */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted">Server Log</span>
+      {/* Server Logs with ScrollShadow */}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[13px] font-medium text-muted">Server Log</h2>
           <div className="flex items-center gap-1">
-            <Button
-              size="sm"
-              variant="ghost"
-              isDisabled={state.logLines.length === 0}
-              className="h-6 gap-1 rounded-md px-2 text-[11px] text-muted hover:text-foreground"
-              onPress={() =>
-                sendAction({
-                  type: "copyText",
-                  text: state.logLines.join("\n"),
-                  label: "Copied logs",
-                })
-              }
-            >
-              <Copy className="size-3" />
-              Copy
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              isDisabled={state.logLines.length === 0}
-              className="h-6 gap-1 rounded-md px-2 text-[11px] text-muted hover:text-foreground"
-              onPress={() => sendAction({ type: "clearLogs" })}
-            >
-              <Trash2 className="size-3" />
-              Clear
-            </Button>
+            <Tooltip delay={200}>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                isDisabled={state.logLines.length === 0}
+                aria-label="Copy server logs"
+                onPress={() =>
+                  sendAction({
+                    type: "copyText",
+                    text: state.logLines.join("\n"),
+                    label: "Copied logs",
+                  })
+                }
+              >
+                <Copy className="size-3.5 text-muted" />
+              </Button>
+              <Tooltip.Content>Copy logs</Tooltip.Content>
+            </Tooltip>
+
+            <Tooltip delay={200}>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                isDisabled={state.logLines.length === 0}
+                aria-label="Clear server logs"
+                onPress={() => sendAction({ type: "clearLogs" })}
+              >
+                <Trash2 className="size-3.5 text-muted" />
+              </Button>
+              <Tooltip.Content>Clear logs</Tooltip.Content>
+            </Tooltip>
           </div>
         </div>
 
-        <Surface
-          variant="default"
-          className="rounded-xl border border-border bg-surface p-3"
-        >
-          <div
-            ref={logRef}
-            className="selectable h-36 overflow-y-auto font-mono-data text-[11px] leading-relaxed text-muted"
-          >
-            {state.logLines.length === 0 ? (
-              <div className="flex h-full items-center justify-center text-muted/60">
-                No server output yet.
-              </div>
-            ) : (
-              state.logLines.map((line, i) => (
-                <div key={i} className="whitespace-pre-wrap break-all">
-                  {line}
+        <Card className="p-0">
+          <ScrollShadow ref={logRef} className="max-h-40 min-h-28 px-4 py-3">
+            <div className="selectable font-mono-data text-[11.5px] leading-relaxed text-muted">
+              {state.logLines.length === 0 ? (
+                <div className="flex h-20 items-center justify-center text-muted/60">
+                  No server output yet.
                 </div>
-              ))
-            )}
-          </div>
-        </Surface>
-      </div>
+              ) : (
+                state.logLines.map((line, i) => (
+                  <div key={i} className="whitespace-pre-wrap break-all">
+                    {line}
+                  </div>
+                ))
+              )}
+            </div>
+          </ScrollShadow>
+        </Card>
+      </section>
     </div>
   );
 };

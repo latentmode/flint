@@ -2,52 +2,53 @@
 @import "@heroui/styles";
 
 /* ==========================================================================
- * Flint Desktop Theme — HeroUI v3 OKLCH tokens, Linear-inspired restraint
+ * Flint Desktop Theme — HeroUI v3 OKLCH tokens + heroui-pro-design-taste
  * ========================================================================== */
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --field-radius: 0.5rem;
 
-  /* Light mode */
-  --background: oklch(0.985 0.002 260);
-  --foreground: oklch(0.145 0.006 260);
+  /* Light mode — clean neutral canvas with subtle elevated surfaces */
+  --background: oklch(0.978 0.002 260);
+  --foreground: oklch(0.155 0.006 260);
   --surface: oklch(1 0 0);
   --surface-foreground: var(--foreground);
-  --surface-secondary: oklch(0.962 0.003 260);
+  --surface-secondary: oklch(0.955 0.003 260);
   --surface-secondary-foreground: var(--foreground);
-  --surface-tertiary: oklch(0.935 0.004 260);
+  --surface-tertiary: oklch(0.925 0.004 260);
   --surface-tertiary-foreground: var(--foreground);
   --overlay: oklch(1 0 0);
   --overlay-foreground: var(--foreground);
   --muted: oklch(0.49 0.008 260);
-  --default: oklch(0.945 0.003 260);
+  --default: oklch(0.942 0.003 260);
   --default-foreground: var(--foreground);
-  --field-background: oklch(1 0 0);
+
+  --field-background: oklch(0.965 0.002 260);
   --field-foreground: var(--foreground);
-  --field-placeholder: oklch(0.56 0.006 260);
-  --field-border: oklch(0.88 0.004 260);
+  --field-placeholder: oklch(0.55 0.006 260);
+  --field-border: oklch(0.885 0.004 260);
   --field-border-width: 1px;
-  --field-shadow: none;
-  --surface-shadow: none;
+  --field-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --surface-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --overlay-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 24px -4px rgba(0, 0, 0, 0.12);
 
   /* Flint warm amber accent (high contrast on light) */
-  --accent: oklch(0.67 0.165 65);
+  --accent: oklch(0.665 0.165 64);
   --accent-foreground: oklch(0.99 0 0);
-  --success: oklch(0.62 0.165 152);
+  --success: oklch(0.61 0.165 152);
   --success-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.76 0.155 72);
+  --warning: oklch(0.75 0.155 72);
   --warning-foreground: oklch(0.16 0.01 60);
-  --danger: oklch(0.58 0.21 25);
+  --danger: oklch(0.575 0.21 25);
   --danger-foreground: oklch(0.99 0 0);
 
   --border: oklch(0.90 0.004 260);
-  --separator: oklch(0.91 0.004 260);
+  --separator: oklch(0.915 0.004 260);
   --segment: oklch(1 0 0);
   --segment-foreground: var(--foreground);
   --focus: var(--accent);
 
-  --sidebar-bg: oklch(0.962 0.003 260);
   --scrollbar-thumb: oklch(0.80 0.004 260);
   --scrollbar-thumb-hover: oklch(0.68 0.004 260);
 }
@@ -56,26 +57,29 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --background: oklch(0.135 0.005 270);
+  /* Deep obsidian canvas with HeroUI subtle surface depth */
+  --background: oklch(0.128 0.005 270);
   --foreground: oklch(0.955 0.004 270);
   --surface: oklch(0.172 0.006 270);
   --surface-foreground: var(--foreground);
-  --surface-secondary: oklch(0.208 0.006 270);
+  --surface-secondary: oklch(0.212 0.006 270);
   --surface-secondary-foreground: var(--foreground);
-  --surface-tertiary: oklch(0.242 0.007 270);
+  --surface-tertiary: oklch(0.25 0.007 270);
   --surface-tertiary-foreground: var(--foreground);
-  --overlay: oklch(0.195 0.006 270);
+  --overlay: oklch(0.20 0.006 270);
   --overlay-foreground: var(--foreground);
-  --muted: oklch(0.64 0.009 270);
+  --muted: oklch(0.645 0.009 270);
   --default: oklch(0.22 0.006 270);
   --default-foreground: var(--foreground);
-  --field-background: oklch(0.155 0.005 270);
+
+  --field-background: oklch(0.148 0.005 270);
   --field-foreground: var(--foreground);
   --field-placeholder: oklch(0.50 0.008 270);
-  --field-border: oklch(0.265 0.007 270);
+  --field-border: oklch(0.26 0.007 270);
   --field-border-width: 1px;
-  --field-shadow: none;
-  --surface-shadow: none;
+  --field-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.28);
+  --surface-shadow: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 2px 6px 0 rgba(0, 0, 0, 0.45);
+  --overlay-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 28px -6px rgba(0, 0, 0, 0.65);
 
   /* Exact warm amber spark from the Flint logo (#FA9E26) */
   --accent: oklch(0.775 0.162 68);
@@ -88,17 +92,16 @@
   --danger-foreground: oklch(0.98 0 0);
 
   --border: oklch(0.245 0.006 270);
-  --separator: oklch(0.225 0.006 270);
+  --separator: oklch(0.22 0.006 270);
   --segment: oklch(0.265 0.007 270);
   --segment-foreground: var(--foreground);
   --focus: var(--accent);
 
-  --sidebar-bg: oklch(0.118 0.005 270);
-  --scrollbar-thumb: oklch(0.28 0.006 270);
-  --scrollbar-thumb-hover: oklch(0.38 0.007 270);
+  --scrollbar-thumb: oklch(0.27 0.006 270);
+  --scrollbar-thumb-hover: oklch(0.37 0.007 270);
 }
 
-/* Desktop app ergonomics */
+/* Native macOS desktop ergonomics */
 html,
 body,
 #root {
@@ -129,15 +132,19 @@ pre,
   font-variant-numeric: tabular-nums;
 }
 
+.tabular-nums-ui {
+  font-variant-numeric: tabular-nums;
+}
+
 ::selection {
   background: color-mix(in oklch, var(--accent) 28%, transparent);
   color: var(--foreground);
 }
 
-/* Subtle native-feeling scrollbars */
+/* Subtle custom scrollbars themed from palette */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {

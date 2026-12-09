@@ -23,11 +23,11 @@ enum FlintTheme {
     static let danger = Color(red: 0.92, green: 0.32, blue: 0.30)
 
     static func canvas(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.067, green: 0.067, blue: 0.078) : Color(nsColor: .windowBackgroundColor)
+        scheme == .dark ? Color(red: 0.047, green: 0.047, blue: 0.055) : Color(nsColor: .windowBackgroundColor)
     }
 
     static func sidebar(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.051, green: 0.051, blue: 0.060) : Color(nsColor: .underPageBackgroundColor)
+        scheme == .dark ? Color(red: 0.047, green: 0.047, blue: 0.055) : Color(nsColor: .underPageBackgroundColor)
     }
 
     static func surface(_ scheme: ColorScheme) -> Color {

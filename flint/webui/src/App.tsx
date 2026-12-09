@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Button, Spinner } from "@heroui/react";
-import { Boxes, Play, Settings2, Square, Terminal } from "lucide-react";
-import {
-  DEFAULT_STATE,
-  type FlintState,
-  sendAction,
-} from "./bridge";
+import { Button, Card, Spinner, Tooltip } from "@heroui/react";
+import { Boxes, Settings2, Terminal } from "lucide-react";
+import { DEFAULT_STATE, type FlintState, sendAction } from "./bridge";
 import { FlintLogo } from "./components/FlintLogo";
 import { ModelsView } from "./components/ModelsView";
 import { AgentsView } from "./components/AgentsView";
@@ -13,17 +9,63 @@ import { SettingsView } from "./components/SettingsView";
 
 type Section = "models" | "agents" | "settings";
 
-const NAV_ITEMS: { id: Section; label: string; icon: React.FC<{ className?: string }> }[] = [
+const NAV_ITEMS: {
+  id: Section;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}[] = [
   { id: "models", label: "Models", icon: Boxes },
   { id: "agents", label: "Agents", icon: Terminal },
   { id: "settings", label: "Settings", icon: Settings2 },
 ];
 
+const MiniSparkline: React.FC<{ values: number[] }> = ({ values }) => {
+  if (values.length < 2) return null;
+  const w = 52;
+  const h = 20;
+  const minV = Math.min(...values) * 0.88;
+  const maxV = Math.max(...values, minV + 1);
+  const span = maxV - minV;
+
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - ((v - minV) / span) * (h - 4) - 2;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  const area = `0,${h} ${pts.join(" ")} ${w},${h}`;
+
+  return (
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      className="shrink-0 overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="flint-spark-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={area} fill="url(#flint-spark-fill)" />
+      <polyline
+        points={pts.join(" ")}
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
+
 export function App() {
   const [state, setState] = useState<FlintState>(DEFAULT_STATE);
   const [section, setSection] = useState<Section>("models");
 
-  // Subscribe to Swift state pushes
   useEffect(() => {
     window.__FLINT_STATE__ = (next: FlintState) => {
       setState(next);
@@ -34,7 +76,6 @@ export function App() {
     };
   }, []);
 
-  // Sync light / dark / system class on <html>
   useEffect(() => {
     const root = document.documentElement;
     const apply = (dark: boolean) => {
@@ -83,7 +124,7 @@ export function App() {
         ? "Generating"
         : "Running"
       : state.serverStatus === "starting"
-      ? "Starting…"
+      ? "Starting"
       : state.serverStatus === "error"
       ? "Error"
       : "Offline";
@@ -103,22 +144,19 @@ export function App() {
         aria-hidden="true"
       />
 
-      {/* Left Sidebar */}
-      <aside
-        className="flex w-[212px] shrink-0 flex-col justify-between border-r border-separator px-3 pb-3 pt-11"
-        style={{ background: "var(--sidebar-bg)" }}
-      >
-        <div>
-          {/* Brand mark */}
-          <div className="mb-5 flex items-center gap-2.5 px-2">
-            <FlintLogo size={19} raysLit={isActive} className="text-foreground" />
-            <span className="text-[14px] font-semibold tracking-[-0.015em] text-foreground">
+      {/* Sidebar: matches page background with subtle dividing edge */}
+      <aside className="flex w-[220px] shrink-0 flex-col justify-between border-r border-separator bg-background px-3.5 pb-4 pt-11">
+        <div className="flex flex-col gap-6">
+          {/* App Branding */}
+          <div className="flex items-center gap-2.5 px-2">
+            <FlintLogo size={20} raysLit={isActive} className="text-foreground" />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-foreground">
               Flint
             </span>
           </div>
 
-          {/* Primary Navigation */}
-          <nav className="flex flex-col gap-0.5" aria-label="Primary">
+          {/* Primary Navigation — static hover, elevated surface active state */}
+          <nav className="flex flex-col gap-1" aria-label="Primary">
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const active = section === id;
               return (
@@ -126,14 +164,16 @@ export function App() {
                   key={id}
                   type="button"
                   onClick={() => setSection(id)}
-                  className={`flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors ${
+                  className={`flex h-9 w-full cursor-[var(--cursor-interactive)] items-center gap-2.5 rounded-lg px-2.5 text-[13.5px] font-medium ${
                     active
-                      ? "bg-surface-secondary text-foreground"
-                      : "text-muted hover:bg-surface-secondary/50 hover:text-foreground"
+                      ? "bg-surface text-foreground shadow-[var(--surface-shadow)]"
+                      : "text-muted hover:bg-default/55 hover:text-foreground"
                   }`}
                 >
                   <Icon
-                    className={`size-4 ${active ? "text-foreground" : "text-muted"}`}
+                    className={`size-4 shrink-0 ${
+                      active ? "text-foreground" : "text-muted"
+                    }`}
                   />
                   <span>{label}</span>
                 </button>
@@ -142,42 +182,52 @@ export function App() {
           </nav>
         </div>
 
-        {/* Bottom Engine Dock */}
-        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3">
+        {/* Bottom Engine Dock (separated by spacing, never a divider) */}
+        <Card className="gap-3 p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <span className={`size-1.5 rounded-full ${statusDotClass}`} />
-              <span className="text-[11.5px] font-medium text-foreground">
+            <div className="flex items-center gap-2">
+              <span className={`size-2 shrink-0 rounded-full ${statusDotClass}`} />
+              <span className="text-xs font-medium text-foreground">
                 {statusText}
               </span>
             </div>
             {isRunning && (
-              <button
-                type="button"
-                onClick={() =>
-                  sendAction({
-                    type: "copyText",
-                    text: state.baseURL,
-                    label: "Copied endpoint",
-                  })
-                }
-                title={`Copy ${state.baseURL}`}
-                className="font-mono-data text-[11px] text-muted transition-colors hover:text-foreground"
-              >
-                :{state.port}
-              </button>
+              <Tooltip delay={200}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendAction({
+                      type: "copyText",
+                      text: state.baseURL,
+                      label: "Copied endpoint",
+                    })
+                  }
+                  className="cursor-[var(--cursor-interactive)] rounded px-1 py-0.5 font-mono-data text-[11px] text-muted hover:bg-default/60 hover:text-foreground"
+                >
+                  :{state.port}
+                </button>
+                <Tooltip.Content>Copy {state.baseURL}</Tooltip.Content>
+              </Tooltip>
             )}
           </div>
 
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-xs text-muted">
-              {state.selectedModelName}
-            </span>
-            {isRunning && displayTps > 0.1 && (
-              <span className="shrink-0 font-mono-data text-[11.5px] font-medium text-accent">
-                {displayTps.toFixed(1)} t/s
-              </span>
-            )}
+          {/* Optically aligned metric + opposite-end sparkline when running */}
+          {isRunning && displayTps > 0.1 && (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono-data text-[22px] font-semibold leading-none tracking-[-0.02em] text-foreground">
+                  {displayTps.toFixed(1)}
+                </span>
+                <span className="translate-y-[1px] text-[11px] font-medium text-muted">
+                  tok/s
+                </span>
+              </div>
+              <MiniSparkline values={state.tpsHistory} />
+            </div>
+          )}
+
+          <div className="truncate text-xs text-muted">
+            {state.selectedModelName}
           </div>
 
           {state.serverError && state.serverStatus === "error" && (
@@ -188,35 +238,28 @@ export function App() {
 
           <Button
             size="sm"
-            variant={isActive ? "secondary" : "primary"}
+            variant={isActive ? "outline" : "primary"}
             fullWidth
-            className="h-8 gap-1.5 rounded-lg text-xs font-medium"
             onPress={() => sendAction({ type: "toggleServer" })}
           >
-            {isStarting ? (
-              <Spinner size="sm" color="current" className="size-3.5" />
-            ) : isActive ? (
-              <Square className="size-3 fill-current" />
-            ) : (
-              <Play className="size-3 fill-current" />
-            )}
+            {isStarting && <Spinner size="sm" color="current" />}
             {isStarting ? "Starting" : isActive ? "Stop" : "Start"}
           </Button>
-        </div>
+        </Card>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-y-auto px-8 pb-6 pt-11">
+      {/* Main Content Area — generous pt-10 breathing room, stable scrollbar gutter */}
+      <main className="flex-1 overflow-y-auto px-8 pb-8 pt-10 [scrollbar-gutter:stable]">
         {section === "models" && <ModelsView state={state} />}
         {section === "agents" && <AgentsView state={state} />}
         {section === "settings" && <SettingsView state={state} />}
       </main>
 
-      {/* Subtle Toast */}
+      {/* Floating Toast — centered relative to main content area */}
       {state.toastMessage && (
         <div
           role="status"
-          className="pointer-events-none fixed bottom-4 right-5 z-30 rounded-lg border border-border bg-overlay px-3 py-1.5 text-xs font-medium text-foreground shadow-lg"
+          className="pointer-events-none fixed bottom-5 left-[calc(50%+110px)] z-30 -translate-x-1/2 rounded-full bg-overlay px-3.5 py-1.5 text-xs font-medium text-foreground shadow-[var(--overlay-shadow)]"
         >
           {state.toastMessage}
         </div>
