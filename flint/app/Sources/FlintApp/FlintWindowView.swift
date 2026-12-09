@@ -31,6 +31,13 @@ private struct BridgeModelEntry: Encodable, Equatable {
     let canDeleteFiles: Bool
 }
 
+private struct BridgeCatalogModel: Encodable, Equatable {
+    let id: String
+    let name: String
+    let sizeHint: String
+    let downloads: Int
+}
+
 private struct BridgeDownloadState: Encodable, Equatable {
     let repoId: String
     let downloadedBytes: Int64
@@ -74,6 +81,8 @@ private struct BridgeSnapshot: Encodable, Equatable {
     let totalOutputTokens: Int
 
     let installedModels: [BridgeModelEntry]
+    let catalogModels: [BridgeCatalogModel]
+    let isLoadingCatalog: Bool
     let draftInstalled: Bool
     let activeDownload: BridgeDownloadState?
     let downloadError: String?
@@ -120,6 +129,15 @@ private struct BridgeSnapshot: Encodable, Equatable {
             )
         }
 
+        let catalog = ctrl.catalogModels.map { c in
+            BridgeCatalogModel(
+                id: c.id,
+                name: c.name,
+                sizeHint: c.sizeHint,
+                downloads: c.downloads
+            )
+        }
+
         let dl = ctrl.activeDownload.map { d in
             BridgeDownloadState(
                 repoId: d.repoId,
@@ -156,6 +174,8 @@ private struct BridgeSnapshot: Encodable, Equatable {
             tpsHistory: ctrl.tpsHistory,
             totalOutputTokens: ctrl.totalOutputTokens,
             installedModels: models,
+            catalogModels: catalog,
+            isLoadingCatalog: ctrl.isLoadingCatalog,
             draftInstalled: ctrl.draftLocalPath != nil,
             activeDownload: dl,
             downloadError: ctrl.downloadError,
@@ -249,6 +269,30 @@ private final class FlintSchemeHandler: NSObject, WKURLSchemeHandler {
 // MARK: - NSViewRepresentable WKWebView Bridge
 
 private final class FlintNativeWebView: WKWebView {
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == .command, let key = event.charactersIgnoringModifiers?.lowercased() {
+            switch key {
+            case "v":
+                return NSApp.sendAction(#selector(NSText.paste(_:)), to: nil, from: self)
+            case "c":
+                return NSApp.sendAction(#selector(NSText.copy(_:)), to: nil, from: self)
+            case "x":
+                return NSApp.sendAction(#selector(NSText.cut(_:)), to: nil, from: self)
+            case "a":
+                return NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: self)
+            case "z":
+                return NSApp.sendAction(Selector(("undo:")), to: nil, from: self)
+            default:
+                break
+            }
+        } else if flags == [.command, .shift],
+                  event.charactersIgnoringModifiers?.lowercased() == "z" {
+            return NSApp.sendAction(Selector(("redo:")), to: nil, from: self)
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
     override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
         // Strip browser-only menu items (Reload, Back, Forward) for a crisp native desktop feel.
         let blocked: Set<String> = [
@@ -414,7 +458,11 @@ private struct FlintWebView: NSViewRepresentable {
 
             case "refresh":
                 ctrl.refreshLocalModels()
+                ctrl.refreshCatalog()
                 ctrl.refreshIntegrations()
+
+            case "refreshCatalog":
+                ctrl.refreshCatalog()
 
             case "configureIntegration":
                 if let target = body["target"] as? String {

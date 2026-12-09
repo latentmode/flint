@@ -92,6 +92,33 @@ def _cmd_models(argv: list[str]) -> int:
     return 0
 
 
+def _cmd_catalog(argv: list[str]) -> int:
+    import urllib.request
+
+    p = argparse.ArgumentParser(prog="flint catalog", description="List public LatentMode models on Hugging Face")
+    p.add_argument("--author", default="latentmode")
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args(argv)
+
+    url = f"https://huggingface.co/api/models?author={args.author}&sort=lastModified&direction=-1"
+    req = urllib.request.Request(url, headers={"User-Agent": "flint-cli"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    models = [
+        {"id": m["id"], "downloads": int(m.get("downloads") or 0)}
+        for m in raw
+        if m.get("id") and not m.get("private")
+    ]
+    if args.json:
+        print(json.dumps(models))
+    else:
+        for m in models:
+            print(f"  {m['id']}")
+        if models:
+            print(f"\nDownload any model with:\n  flint download {models[0]['id']}")
+    return 0
+
+
 def _cmd_app(_: list[str]) -> int:
     candidates = [
         Path("/Applications/Flint.app"),
@@ -111,6 +138,7 @@ def _print_help() -> None:
 Usage:
   flint serve [options]             Serve a model (auto-downloads from Hugging Face)
   flint download <owner/repo>       Fast hf-xet download into ~/.flint/models/
+  flint catalog                     List public LatentMode models on Hugging Face
   flint models                      List locally downloaded models
   flint setup [all|opencode|pi]     Configure OpenCode and/or Pi for Flint
   flint opencode [--port PORT]      Launch OpenCode connected to the running server
@@ -139,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
         return dl.main(rest)
     if cmd == "models":
         return _cmd_models(rest)
+    if cmd == "catalog":
+        return _cmd_catalog(rest)
     if cmd == "app":
         return _cmd_app(rest)
     if cmd == "serve":

@@ -42,8 +42,9 @@ struct FlintPopoverView: View {
                         Text(ctrl.serverState.isActive ? "Stop" : "Start")
                             .font(.system(size: 12, weight: .medium))
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 5)
+                    .fixedSize(horizontal: true, vertical: false)
                     .foregroundStyle(ctrl.serverState.isActive ? Color.primary : Color.white)
                     .background(
                         Capsule()
@@ -51,6 +52,7 @@ struct FlintPopoverView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .layoutPriority(1)
             }
             .padding(.horizontal, 12)
             .padding(.top, 12)
@@ -184,7 +186,7 @@ struct FlintPopoverView: View {
 
                 if ctrl.serverState == .running {
                     Button(action: { ctrl.copyBaseURL() }) {
-                        Text(":\(ctrl.port)")
+                        Text(":\(String(ctrl.port))")
                             .font(.system(size: 11, weight: .medium, design: .monospaced))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 5)

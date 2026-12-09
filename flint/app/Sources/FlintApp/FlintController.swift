@@ -10,6 +10,13 @@ struct LocalModelEntry: Identifiable, Hashable, Codable {
     let imported: Bool        // true if manually added via Import Local
 }
 
+struct CatalogModelEntry: Identifiable, Hashable, Encodable {
+    let id: String            // e.g. "latentmode/Qwen4-35B-A3B-Q4X-min-heretic"
+    let name: String          // e.g. "Qwen4-35B-A3B-Q4X-min-heretic"
+    let sizeHint: String      // e.g. "34.4 GB" or ""
+    let downloads: Int
+}
+
 struct DownloadProgress: Equatable {
     let repoId: String
     var downloadedBytes: Int64 = 0
@@ -96,6 +103,13 @@ final class FlintController {
 
     // Models
     var installedModels: [LocalModelEntry] = []
+    var catalogModels: [CatalogModelEntry] = [
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min", name: "Qwen4-35B-A3B-Q4X-min", sizeHint: "34.4 GB", downloads: 0),
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic", name: "Qwen4-35B-A3B-Q4X-min-heretic", sizeHint: "34.4 GB", downloads: 0),
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "24.2 GB", downloads: 0),
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "24.2 GB", downloads: 0),
+    ]
+    var isLoadingCatalog: Bool = false
     var modelSizes: [String: String] = [:]
     var draftLocalPath: URL? = nil
     private var importedModels: [LocalModelEntry] = []
@@ -145,6 +159,7 @@ final class FlintController {
         }
 
         refreshLocalModels()
+        refreshCatalog()
         refreshIntegrations()
         probeExistingServer()
     }
@@ -395,7 +410,66 @@ final class FlintController {
         }
     }
 
+    func refreshCatalog() {
+        guard !isLoadingCatalog else { return }
+        isLoadingCatalog = true
+        let fallbackSizes: [String: String] = [
+            "latentmode/Qwen4-35B-A3B-Q4X-min": "34.4 GB",
+            "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": "34.4 GB",
+            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": "24.2 GB",
+            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": "24.2 GB",
+        ]
+        Task { [weak self] in
+            defer {
+                Task { @MainActor [weak self] in
+                    self?.isLoadingCatalog = false
+                }
+            }
+            guard let url = URL(string: "https://huggingface.co/api/models?author=latentmode&sort=lastModified&direction=-1") else {
+                return
+            }
+            var req = URLRequest(url: url)
+            req.timeoutInterval = 8
+            guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                  let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                  let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+                return
+            }
+            var parsed: [CatalogModelEntry] = []
+            for item in arr {
+                guard let id = item["id"] as? String, !id.isEmpty else { continue }
+                if (item["private"] as? Bool) == true { continue }
+                let name = id.split(separator: "/").last.map(String.init) ?? id
+                let downloads = (item["downloads"] as? NSNumber)?.intValue ?? 0
+                let sizeHint = fallbackSizes[id] ?? ""
+                parsed.append(CatalogModelEntry(id: id, name: name, sizeHint: sizeHint, downloads: downloads))
+            }
+            guard !parsed.isEmpty else { return }
+            let priority: [String: Int] = [
+                "latentmode/Qwen4-35B-A3B-Q4X-min": 0,
+                "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": 1,
+                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": 2,
+                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": 3,
+            ]
+            parsed.sort { a, b in
+                let pa = priority[a.id] ?? 100
+                let pb = priority[b.id] ?? 100
+                if pa != pb { return pa < pb }
+                return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+            }
+            let finalList = parsed
+            await MainActor.run { [weak self] in
+                guard let self else { return }
+                self.catalogModels = finalList
+                self.refreshLocalModels()
+            }
+        }
+    }
+
     private func canonicalId(forFlatName name: String) -> String {
+        if let match = catalogModels.first(where: { $0.name == name }) {
+            return match.id
+        }
         switch name {
         case "Qwen4-35B-A3B-Q4X-min": return Self.featuredModelId
         case "Qwen4-35B-A3B-Q4X-min-heretic": return "latentmode/Qwen4-35B-A3B-Q4X-min-heretic"
