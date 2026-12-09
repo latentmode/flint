@@ -7,10 +7,10 @@ interface FlintLogoProps {
 }
 
 /**
- * Exact Flint logo mark: hollow rounded triangle with three warm-amber spark rays above apex.
+ * Crisp geometric Flint mark: hollow rounded triangle + three spark rays above apex.
  */
 export const FlintLogo: React.FC<FlintLogoProps> = ({
-  size = 20,
+  size = 18,
   raysLit = true,
   className = "",
 }) => {
@@ -24,22 +24,20 @@ export const FlintLogo: React.FC<FlintLogoProps> = ({
       className={className}
       aria-hidden="true"
     >
-      {/* Three rounded spark rays */}
       <g
         stroke="#FA9E26"
-        strokeWidth="8.6"
+        strokeWidth="9.5"
         strokeLinecap="round"
-        opacity={raysLit ? 1 : 0.65}
+        opacity={raysLit ? 1 : 0.85}
       >
-        <line x1="50" y1="12" x2="50" y2="29" />
-        <line x1="33" y1="22.5" x2="41.5" y2="33.5" />
-        <line x1="67" y1="22.5" x2="58.5" y2="33.5" />
+        <line x1="50" y1="11" x2="50" y2="29" />
+        <line x1="31.5" y1="22" x2="40.5" y2="33.5" />
+        <line x1="68.5" y1="22" x2="59.5" y2="33.5" />
       </g>
-      {/* Hollow rounded triangle */}
       <path
-        d="M50 45.5 L77.5 87.5 L22.5 87.5 Z"
+        d="M50 45 L79 88 L21 88 Z"
         stroke="currentColor"
-        strokeWidth="9"
+        strokeWidth="9.5"
         strokeLinejoin="round"
         strokeLinecap="round"
       />

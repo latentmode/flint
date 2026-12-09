@@ -39,7 +39,7 @@ const DownloadProgressBlock: React.FC<{ dl: DownloadState }> = ({ dl }) => {
       : dl.phase;
 
   return (
-    <div className="flex flex-col gap-2 pt-2">
+    <div className="flex flex-col gap-2 pt-1.5">
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted font-mono-data text-xs">
           {progressText}
@@ -121,9 +121,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
   return (
     <>
-      {/* Sheet Toolbar */}
-      <div className="flex min-h-[68px] items-center justify-between px-6 pt-5 pb-4">
-        <h1 className="text-foreground text-base leading-normal font-semibold">
+      {/* Sheet Header — consistent 56px height across all views */}
+      <div className="flex min-h-[56px] items-center justify-between px-5 py-3">
+        <h1 className="text-foreground text-[15px] leading-none font-semibold tracking-[-0.01em]">
           Models
         </h1>
         <Button
@@ -131,15 +131,15 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
           variant="tertiary"
           onPress={() => sendAction({ type: "importLocal" })}
         >
-          <FolderPlus className="size-4" />
+          <FolderPlus className="size-3.5" />
           Import local
         </Button>
       </div>
 
-      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-        <div className="flex flex-col gap-6">
-          {/* Curated Default Model — soft rounded-2xl surface-secondary highlight */}
-          <div className="bg-surface-secondary flex flex-col gap-2 rounded-2xl p-4">
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+        <div className="flex flex-col gap-5">
+          {/* Curated Default Model */}
+          <div className="bg-surface-secondary flex flex-col gap-2 rounded-2xl px-4 py-3.5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                       })
                     }
                   >
-                    <ArrowDownToLine className="size-4" />
+                    <ArrowDownToLine className="size-3.5" />
                     Download
                   </Button>
                 )}
@@ -265,8 +265,8 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
           <Separator />
 
           {/* Add from Hugging Face */}
-          <div className="flex flex-col gap-3">
-            <span className="text-foreground text-sm font-medium">
+          <div className="flex flex-col gap-2.5">
+            <span className="text-foreground text-[13px] font-medium">
               Add from Hugging Face
             </span>
             <form
@@ -299,7 +299,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
             {state.downloadError && (
               <div
-                className="bg-danger-soft text-danger-soft-foreground flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm"
+                className="bg-danger-soft text-danger-soft-foreground flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs"
                 role="alert"
               >
                 <span>{state.downloadError}</span>
@@ -310,13 +310,13 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                   variant="ghost"
                   onPress={() => sendAction({ type: "clearDownloadError" })}
                 >
-                  <Xmark className="size-4" />
+                  <Xmark className="size-3.5" />
                 </Button>
               </div>
             )}
 
             {customDownloading && (
-              <div className="bg-surface-secondary flex flex-col gap-1 rounded-2xl p-4">
+              <div className="bg-surface-secondary flex flex-col gap-1 rounded-2xl px-4 py-3">
                 <span className="text-foreground font-mono-data truncate text-xs font-medium">
                   {customDownloading.repoId}
                 </span>
@@ -331,7 +331,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
               <Separator />
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-foreground text-sm font-medium">
+                  <span className="text-foreground text-[13px] font-medium">
                     Library
                   </span>
                   <span className="text-muted font-mono-data text-xs">
@@ -339,7 +339,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1.5">
                   {otherModels.map((model) => {
                     const isSelected = model.id === state.selectedModelId;
                     const isConfirming = confirmRemoveId === model.id;
@@ -347,11 +347,11 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                     return (
                       <div
                         key={model.id}
-                        className="bg-surface-secondary/60 flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3"
+                        className="bg-surface-secondary/60 flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5"
                       >
                         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-foreground truncate text-sm font-medium">
+                            <span className="text-foreground truncate text-[13px] font-medium">
                               {model.name}
                             </span>
                             {model.imported && (
@@ -459,7 +459,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-foreground text-sm font-medium">
+                  <span className="text-foreground text-[13px] font-medium">
                     Speculative drafter
                   </span>
                   {state.draftInstalled && (

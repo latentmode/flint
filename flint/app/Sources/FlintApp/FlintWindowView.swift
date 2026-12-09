@@ -9,7 +9,8 @@ struct FlintWindowView: View {
 
     var body: some View {
         FlintWebView(ctrl: ctrl, snapshot: BridgeSnapshot.from(ctrl))
-            .frame(minWidth: 740, minHeight: 500)
+            .ignoresSafeArea(.all, edges: .top)
+            .frame(minWidth: 740, minHeight: 480)
             .background(FlintTheme.canvas(scheme))
             .preferredColorScheme(ctrl.appearance.colorScheme)
             .onAppear {
@@ -309,8 +310,13 @@ private struct FlintWebView: NSViewRepresentable {
         context.coordinator.pushSnapshotIfNeeded()
 
         if let window = webView.window {
+            if !window.styleMask.contains(.fullSizeContentView) {
+                window.styleMask.insert(.fullSizeContentView)
+            }
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
+            window.titlebarSeparatorStyle = .none
+            window.toolbar = nil
             window.isMovableByWindowBackground = false
         }
     }

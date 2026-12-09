@@ -18,9 +18,9 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
 
   return (
     <>
-      {/* Sheet Toolbar */}
-      <div className="flex min-h-[68px] items-center justify-between px-6 pt-5 pb-4">
-        <h1 className="text-foreground text-base leading-normal font-semibold">
+      {/* Sheet Header — consistent 56px height across all views */}
+      <div className="flex min-h-[56px] items-center justify-between px-5 py-3">
+        <h1 className="text-foreground text-[15px] leading-none font-semibold tracking-[-0.01em]">
           Agents
         </h1>
         <Tooltip delay={200}>
@@ -38,10 +38,10 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
         </Tooltip>
       </div>
 
-      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-        <div className="flex flex-col gap-6">
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+        <div className="flex flex-col gap-5">
           {/* Coding Agents & CLI */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3.5">
             {/* OpenCode */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -65,7 +65,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
                     : "Configure Flint as a local provider for OpenCode"}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {state.opencode.installed && (
                   <Button
                     size="sm"
@@ -115,7 +115,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
                     : "Configure Flint as a local provider for Pi"}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {state.pi.installed && (
                   <Button
                     size="sm"
@@ -175,13 +175,15 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
           <Separator />
 
           {/* Local API Endpoint */}
-          <div className="flex flex-col gap-3">
-            <span className="text-foreground text-sm font-medium">Local API</span>
-            <div className="bg-surface-secondary flex flex-col gap-3 rounded-2xl p-4">
+          <div className="flex flex-col gap-2.5">
+            <span className="text-foreground text-[13px] font-medium">
+              Local API
+            </span>
+            <div className="bg-surface-secondary flex flex-col gap-2.5 rounded-2xl px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-muted text-xs">Base URL</div>
-                  <div className="text-foreground selectable font-mono-data mt-0.5 truncate text-sm">
+                  <div className="text-muted text-[11px]">Base URL</div>
+                  <div className="text-foreground selectable font-mono-data mt-0.5 truncate text-[13px]">
                     {state.baseURL}
                   </div>
                 </div>
@@ -210,8 +212,8 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-muted text-xs">Model ID</div>
-                  <div className="text-foreground selectable font-mono-data mt-0.5 truncate text-sm">
+                  <div className="text-muted text-[11px]">Model ID</div>
+                  <div className="text-foreground selectable font-mono-data mt-0.5 truncate text-[13px]">
                     {state.selectedModelId}
                   </div>
                 </div>
@@ -240,7 +242,7 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-muted text-xs">Quick test</div>
+                  <div className="text-muted text-[11px]">Quick test</div>
                   <div className="text-foreground font-mono-data mt-0.5 truncate text-xs">
                     POST {state.baseURL}/chat/completions
                   </div>

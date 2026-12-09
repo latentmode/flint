@@ -69,15 +69,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
 
   return (
     <>
-      {/* Sheet Toolbar */}
-      <div className="flex min-h-[68px] items-center justify-between px-6 pt-5 pb-4">
-        <h1 className="text-foreground text-base leading-normal font-semibold">
+      {/* Sheet Header — consistent 56px height across all views */}
+      <div className="flex min-h-[56px] items-center justify-between px-5 py-3">
+        <h1 className="text-foreground text-[15px] leading-none font-semibold tracking-[-0.01em]">
           Settings
         </h1>
       </div>
 
-      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-        <div className="flex flex-col gap-5">
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
+        <div className="flex flex-col gap-3.5">
           {/* Appearance */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-col gap-0.5">
@@ -167,7 +167,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
             </div>
             <Input
               aria-label="Port"
-              className="font-mono-data min-w-[88px] max-w-[104px] text-right text-xs"
+              className="font-mono-data min-w-[96px] max-w-[116px] text-right text-xs"
               value={portText}
               variant="secondary"
               onBlur={commitPort}
@@ -192,7 +192,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
             </div>
             <Input
               aria-label="Memory limit"
-              className="font-mono-data min-w-[88px] max-w-[104px] text-right text-xs"
+              className="font-mono-data min-w-[96px] max-w-[116px] text-right text-xs"
               value={memoryText}
               variant="secondary"
               onBlur={commitMemory}
@@ -217,7 +217,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
             </div>
             <Input
               aria-label="API key"
-              className="font-mono-data min-w-[116px] max-w-[152px] text-right text-xs"
+              className="font-mono-data min-w-[116px] max-w-[144px] text-right text-xs"
               value={apiKeyText}
               variant="secondary"
               onBlur={commitApiKey}
@@ -277,7 +277,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
           {/* Server Logs */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-foreground text-sm font-medium">
+              <span className="text-foreground text-[13px] font-medium">
                 Server log
               </span>
               <div className="flex items-center gap-1">
@@ -323,11 +323,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
               <ScrollShadow
                 ref={logRef}
                 hideScrollBar
-                className="max-h-36 min-h-24 overflow-y-auto"
+                className="max-h-32 min-h-20 overflow-y-auto"
               >
                 <div className="text-muted selectable font-mono-data text-xs leading-relaxed">
                   {state.logLines.length === 0 ? (
-                    <div className="text-muted/60 flex h-20 items-center justify-center">
+                    <div className="text-muted/60 flex h-16 items-center justify-center">
                       No server output yet.
                     </div>
                   ) : (

@@ -41,7 +41,7 @@ struct FlintApp: App {
             FlintWindowView(ctrl: controller)
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 820, height: 560)
+        .defaultSize(width: 840, height: 540)
         .windowResizability(.contentMinSize)
     }
 }

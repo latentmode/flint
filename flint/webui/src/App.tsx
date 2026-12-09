@@ -21,8 +21,8 @@ const NAV_ITEMS: {
 
 const MiniSparkline: React.FC<{ values: number[] }> = ({ values }) => {
   if (values.length < 2) return null;
-  const w = 48;
-  const h = 18;
+  const w = 44;
+  const h = 16;
   const minV = Math.min(...values) * 0.88;
   const maxV = Math.max(...values, minV + 1);
   const span = maxV - minV;
@@ -116,7 +116,7 @@ export function App() {
       ? "bg-accent"
       : state.serverStatus === "error"
       ? "bg-danger"
-      : "bg-muted";
+      : "bg-muted/60";
 
   const statusText =
     state.serverStatus === "running"
@@ -130,41 +130,36 @@ export function App() {
       : "Offline";
 
   const handleTitlebarMouseDown = (e: React.MouseEvent) => {
-    if (e.button === 0) {
-      sendAction({ type: "startWindowDrag" });
-    }
+    if (e.button !== 0) return;
+    const el = e.target as HTMLElement | null;
+    if (el?.closest("button, input, a, [role='button']")) return;
+    sendAction({ type: "startWindowDrag" });
   };
 
   return (
     <div className="bg-background text-foreground relative flex h-screen w-screen overflow-hidden">
-      {/* Native window drag strip across top edge */}
+      {/* Slim top-edge native drag strip (never blocks sheet buttons or traffic lights) */}
       <div
         onMouseDown={handleTitlebarMouseDown}
-        className="fixed inset-x-0 top-0 z-20 h-9 cursor-default"
+        className="fixed left-[76px] right-0 top-0 z-20 h-3 cursor-default"
         aria-hidden="true"
       />
 
-      {/* Sidebar — faithful HeroUI Pro Sidebar geometry, radii, spacing & edge outline */}
-      <aside className="flint-sidebar bg-background flex h-full w-[240px] shrink-0 flex-col">
-        {/* Header (clears macOS traffic lights cleanly) */}
-        <div className="flex flex-col gap-2 px-4 pt-10 pb-2">
-          <div className="flex items-center gap-3 px-1 py-1">
-            <div className="bg-surface shadow-surface flex size-9 shrink-0 items-center justify-center rounded-xl">
-              <FlintLogo size={20} raysLit={isActive} className="text-foreground" />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-foreground text-sm leading-tight font-medium">
-                Flint
-              </span>
-              <span className="text-muted truncate text-xs leading-tight font-medium">
-                {isRunning ? `127.0.0.1:${state.port}` : statusText}
-              </span>
-            </div>
-          </div>
+      {/* Sidebar — tight 216px, seamless traffic-light inset, crisp logo lockup */}
+      <aside className="bg-background flex h-full w-[216px] shrink-0 flex-col">
+        {/* Top brand lockup positioned cleanly below embedded macOS traffic lights */}
+        <div
+          onMouseDown={handleTitlebarMouseDown}
+          className="flex items-center gap-2.5 px-4 pt-11 pb-3"
+        >
+          <FlintLogo size={18} raysLit={isActive} className="text-foreground shrink-0" />
+          <span className="text-foreground text-[14px] leading-none font-semibold tracking-[-0.02em]">
+            Flint
+          </span>
         </div>
 
-        {/* Navigation Content */}
-        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 pt-1">
+        {/* Navigation + Runtime */}
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3">
           <nav className="flex flex-col gap-0.5" aria-label="Primary">
             {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const isCurrent = section === id;
@@ -178,12 +173,12 @@ export function App() {
                   type="button"
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => setSection(id)}
-                  className={`flex min-h-9 w-full cursor-[var(--cursor-interactive)] items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-sm outline-none ${
-                    isCurrent ? "bg-default" : "hover:bg-default"
+                  className={`flex min-h-8 w-full cursor-[var(--cursor-interactive)] items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-[13px] outline-none ${
+                    isCurrent ? "bg-default" : "hover:bg-default/70"
                   }`}
                 >
                   <span
-                    className={`flex size-5 shrink-0 items-center justify-center ${
+                    className={`flex size-4 shrink-0 items-center justify-center ${
                       isCurrent ? "text-foreground" : "text-muted"
                     }`}
                   >
@@ -206,90 +201,89 @@ export function App() {
             })}
           </nav>
 
-          <Separator className="my-2" />
+          <Separator className="my-2.5" />
 
-          {/* Runtime group (mirrors HeroUI Pro Sidebar Labels group) */}
-          <div className="flex flex-col gap-1">
-            <span className="text-muted px-2 py-1.5 text-xs font-medium select-none">
+          {/* Compact Runtime Status aligned to nav edges */}
+          <div className="flex flex-col gap-1 px-2.5">
+            <span className="text-muted py-0.5 text-[11px] font-medium select-none">
               Runtime
             </span>
-            <div className="flex flex-col gap-0.5 px-2 py-1">
-              <div className="flex min-h-8 items-center justify-between gap-2 px-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`size-2 shrink-0 rounded-full ${statusDotClass}`}
-                  />
-                  <span className="text-foreground">{statusText}</span>
-                </div>
-                {isRunning && (
-                  <Tooltip delay={200}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        sendAction({
-                          type: "copyText",
-                          text: state.baseURL,
-                          label: "Copied endpoint",
-                        })
-                      }
-                      className="text-muted hover:text-foreground font-mono-data cursor-[var(--cursor-interactive)] text-xs"
-                    >
-                      :{state.port}
-                    </button>
-                    <Tooltip.Content>Copy {state.baseURL}</Tooltip.Content>
-                  </Tooltip>
-                )}
+
+            <div className="flex items-center justify-between gap-2 py-0.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`size-1.5 shrink-0 rounded-full ${statusDotClass}`}
+                />
+                <span className="text-foreground text-[13px] font-medium">
+                  {statusText}
+                </span>
               </div>
-
-              {isRunning && displayTps > 0.1 && (
-                <div className="flex min-h-8 items-center justify-between gap-2 px-2">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-foreground font-mono-data text-sm font-semibold">
-                      {displayTps.toFixed(1)}
-                    </span>
-                    <span className="text-muted text-xs">tok/s</span>
-                  </div>
-                  <MiniSparkline values={state.tpsHistory} />
-                </div>
-              )}
-
-              <div className="text-muted truncate px-2 py-1 text-xs">
-                {state.selectedModelName}
-              </div>
-
-              {state.serverError && state.serverStatus === "error" && (
-                <p className="text-danger line-clamp-2 px-2 py-1 text-xs leading-snug">
-                  {state.serverError}
-                </p>
+              {isRunning && (
+                <Tooltip delay={200}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      sendAction({
+                        type: "copyText",
+                        text: state.baseURL,
+                        label: "Copied endpoint",
+                      })
+                    }
+                    className="text-muted hover:text-foreground font-mono-data cursor-[var(--cursor-interactive)] text-xs"
+                  >
+                    :{state.port}
+                  </button>
+                  <Tooltip.Content>Copy {state.baseURL}</Tooltip.Content>
+                </Tooltip>
               )}
             </div>
+
+            {isRunning && displayTps > 0.1 && (
+              <div className="flex items-center justify-between gap-2 py-0.5">
+                <div className="flex items-baseline gap-1">
+                  <span className="text-foreground font-mono-data text-sm font-semibold">
+                    {displayTps.toFixed(1)}
+                  </span>
+                  <span className="text-muted text-[11px]">tok/s</span>
+                </div>
+                <MiniSparkline values={state.tpsHistory} />
+              </div>
+            )}
+
+            <div className="text-muted truncate text-xs">
+              {state.selectedModelName}
+            </div>
+
+            {state.serverError && state.serverStatus === "error" && (
+              <p className="text-danger line-clamp-2 text-xs leading-snug">
+                {state.serverError}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Footer CTA (mirrors HeroUI Pro EmailSidebar footer button) */}
-        <div className="flex flex-col gap-1 px-3 pt-2 pb-4">
-          <div className="px-2 pb-1">
-            <Button
-              fullWidth
-              size="sm"
-              variant={isActive ? "tertiary" : "primary"}
-              onPress={() => sendAction({ type: "toggleServer" })}
-            >
-              {isStarting ? (
-                <Spinner size="sm" color="current" />
-              ) : isActive ? (
-                <Stop className="size-4" />
-              ) : (
-                <Play className="size-4" />
-              )}
-              {isStarting ? "Starting" : isActive ? "Stop server" : "Start server"}
-            </Button>
-          </div>
+        {/* Footer CTA aligned cleanly with 12px sidebar inset */}
+        <div className="p-3">
+          <Button
+            fullWidth
+            size="sm"
+            variant={isActive ? "tertiary" : "primary"}
+            onPress={() => sendAction({ type: "toggleServer" })}
+          >
+            {isStarting ? (
+              <Spinner size="sm" color="current" />
+            ) : isActive ? (
+              <Stop className="size-3.5" />
+            ) : (
+              <Play className="size-3.5" />
+            )}
+            {isStarting ? "Starting" : isActive ? "Stop server" : "Start server"}
+          </Button>
         </div>
       </aside>
 
-      {/* Right Workspace — Signature HeroUI Pro floating rounded-2xl surface sheet */}
-      <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-clip p-3 pt-9">
+      {/* Floating HeroUI Pro Workspace Sheet — symmetric 12px inset on top, right, bottom */}
+      <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-clip py-3 pr-3 pl-0.5">
         <div className="bg-surface shadow-surface flex max-h-full flex-1 flex-col overflow-clip rounded-2xl">
           {section === "models" && <ModelsView state={state} />}
           {section === "agents" && <AgentsView state={state} />}
@@ -297,11 +291,11 @@ export function App() {
         </div>
       </main>
 
-      {/* Floating Toast — centered over main workspace sheet */}
+      {/* Floating Toast centered over workspace sheet */}
       {state.toastMessage && (
         <div
           role="status"
-          className="bg-overlay text-overlay-foreground shadow-overlay pointer-events-none fixed bottom-6 left-[calc(50%+120px)] z-30 -translate-x-1/2 rounded-full px-3.5 py-1.5 text-xs font-medium"
+          className="bg-overlay text-overlay-foreground shadow-overlay pointer-events-none fixed bottom-6 left-[calc(50%+108px)] z-30 -translate-x-1/2 rounded-full px-3.5 py-1.5 text-xs font-medium"
         >
           {state.toastMessage}
         </div>
