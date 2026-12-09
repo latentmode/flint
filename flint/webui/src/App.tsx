@@ -72,6 +72,7 @@ export function App() {
       setState({
         ...DEFAULT_STATE,
         ...next,
+        partialDownloads: next.partialDownloads ?? [],
         serverError: next.serverError ?? null,
         activeDownload: next.activeDownload ?? null,
         downloadError: next.downloadError ?? null,

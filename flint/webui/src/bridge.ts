@@ -24,6 +24,16 @@ export interface DownloadState {
   speedBps: number;
   pct: number;
   phase: string;
+  retrying: boolean;
+  statusDetail: string;
+}
+
+export interface PartialDownloadEntry {
+  id: string;
+  name: string;
+  path: string;
+  downloadedBytes: number;
+  totalBytes: number;
 }
 
 export interface IntegrationState {
@@ -62,6 +72,7 @@ export interface FlintState {
 
   installedModels: LocalModelEntry[];
   catalogModels: CatalogModelEntry[];
+  partialDownloads: PartialDownloadEntry[];
   isLoadingCatalog: boolean;
   draftInstalled: boolean;
   activeDownload: DownloadState | null;
@@ -81,6 +92,9 @@ export type FlintAction =
   | { type: "toggleServer" }
   | { type: "selectModel"; id: string }
   | { type: "downloadModel"; input: string }
+  | { type: "pauseDownload" }
+  | { type: "resumeDownload"; id: string }
+  | { type: "discardDownload"; id: string }
   | { type: "cancelDownload" }
   | { type: "clearDownloadError" }
   | { type: "importLocal" }
@@ -151,6 +165,7 @@ export const DEFAULT_STATE: FlintState = {
     { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "24.2 GB", downloads: 0 },
     { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "24.2 GB", downloads: 0 },
   ],
+  partialDownloads: [],
   isLoadingCatalog: false,
   draftInstalled: false,
   activeDownload: null,

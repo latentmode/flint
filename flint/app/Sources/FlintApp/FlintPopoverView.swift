@@ -97,7 +97,7 @@ struct FlintPopoverView: View {
                     scheme: effectiveScheme
                 ) {
                     ctrl.stopServer()
-                    ctrl.cancelDownload()
+                    ctrl.pauseDownload()
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -278,18 +278,26 @@ struct FlintPopoverView: View {
 
     private func downloadCard(_ dl: DownloadProgress) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            HStack {
+            HStack(spacing: 6) {
                 Text(dl.repoId.split(separator: "/").last.map(String.init) ?? dl.repoId)
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
                 Spacer()
-                Text("\(Int(dl.pct))%")
+                Text(dl.retrying ? "Retrying" : "\(Int(dl.pct))%")
                     .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                    .foregroundStyle(FlintTheme.accent)
+                    .foregroundStyle(dl.retrying ? Color.orange : FlintTheme.accent)
+                Button(action: { ctrl.pauseDownload() }) {
+                    Image(systemName: "pause.fill")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 18, height: 18)
+                }
+                .buttonStyle(.plain)
+                .help("Pause download")
             }
             ProgressView(value: min(100, max(0, dl.pct)), total: 100)
-                .tint(FlintTheme.accent)
+                .tint(dl.retrying ? Color.orange : FlintTheme.accent)
                 .controlSize(.mini)
         }
         .padding(.horizontal, 10)

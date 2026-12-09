@@ -45,6 +45,16 @@ private struct BridgeDownloadState: Encodable, Equatable {
     let speedBps: Int64
     let pct: Double
     let phase: String
+    let retrying: Bool
+    let statusDetail: String
+}
+
+private struct BridgePartialDownload: Encodable, Equatable {
+    let id: String
+    let name: String
+    let path: String
+    let downloadedBytes: Int64
+    let totalBytes: Int64
 }
 
 private struct BridgeIntegrationState: Encodable, Equatable {
@@ -83,6 +93,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
 
     let installedModels: [BridgeModelEntry]
     let catalogModels: [BridgeCatalogModel]
+    let partialDownloads: [BridgePartialDownload]
     let isLoadingCatalog: Bool
     let draftInstalled: Bool
     let activeDownload: BridgeDownloadState?
@@ -140,6 +151,16 @@ private struct BridgeSnapshot: Encodable, Equatable {
             )
         }
 
+        let partials = ctrl.partialDownloads.map { p in
+            BridgePartialDownload(
+                id: p.id,
+                name: p.name,
+                path: p.path,
+                downloadedBytes: p.downloadedBytes,
+                totalBytes: p.totalBytes
+            )
+        }
+
         let dl = ctrl.activeDownload.map { d in
             BridgeDownloadState(
                 repoId: d.repoId,
@@ -147,7 +168,9 @@ private struct BridgeSnapshot: Encodable, Equatable {
                 totalBytes: d.totalBytes,
                 speedBps: d.speedBps,
                 pct: d.pct,
-                phase: d.phase
+                phase: d.phase,
+                retrying: d.retrying,
+                statusDetail: d.statusDetail
             )
         }
 
@@ -178,6 +201,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
             totalOutputTokens: ctrl.totalOutputTokens,
             installedModels: models,
             catalogModels: catalog,
+            partialDownloads: partials,
             isLoadingCatalog: ctrl.isLoadingCatalog,
             draftInstalled: ctrl.draftLocalPath != nil,
             activeDownload: dl,
@@ -433,6 +457,19 @@ private struct FlintWebView: NSViewRepresentable {
             case "downloadModel":
                 if let input = body["input"] as? String {
                     ctrl.downloadModel(input)
+                }
+
+            case "pauseDownload":
+                ctrl.pauseDownload()
+
+            case "resumeDownload":
+                if let id = body["id"] as? String {
+                    ctrl.resumeDownload(id)
+                }
+
+            case "discardDownload":
+                if let id = body["id"] as? String {
+                    ctrl.discardPartialDownload(id)
                 }
 
             case "cancelDownload":

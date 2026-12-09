@@ -2,11 +2,17 @@ import AppKit
 import SwiftUI
 
 final class FlintAppDelegate: NSObject, NSApplicationDelegate {
+    var onTerminate: (() -> Void)?
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // Keep Flint alive in the menu bar when the main window is closed,
         // and return cleanly to accessory mode so the Dock stays uncluttered.
         NSApp.setActivationPolicy(.accessory)
         return false
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        onTerminate?()
     }
 }
 
@@ -19,6 +25,9 @@ struct FlintApp: App {
         // Minimal floating status-bar popover
         MenuBarExtra {
             FlintPopoverView(ctrl: controller)
+                .onAppear {
+                    wireTermination()
+                }
         } label: {
             HStack(spacing: 4) {
                 Image(nsImage: FlintMenuBarIcon.render(
@@ -39,9 +48,22 @@ struct FlintApp: App {
         // Full native macOS management window (HeroUI v3 via WKWebView)
         Window("Flint", id: "main") {
             FlintWindowView(ctrl: controller)
+                .onAppear {
+                    wireTermination()
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 840, height: 540)
         .windowResizability(.contentMinSize)
+    }
+
+    private func wireTermination() {
+        let ctrl = controller
+        delegate.onTerminate = {
+            MainActor.assumeIsolated {
+                ctrl.stopServer()
+                ctrl.pauseDownload()
+            }
+        }
     }
 }

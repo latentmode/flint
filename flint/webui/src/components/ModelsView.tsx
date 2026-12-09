@@ -4,6 +4,8 @@ import {
   ArrowRotateRight,
   FolderOpen,
   FolderPlus,
+  Pause,
+  Play,
   TrashBin,
   Xmark,
 } from "@gravity-ui/icons";
@@ -22,6 +24,7 @@ import {
   type DownloadState,
   type FlintState,
   type LocalModelEntry,
+  type PartialDownloadEntry,
   formatBytes,
   formatSpeed,
   sendAction,
@@ -42,28 +45,100 @@ const DownloadProgressBlock: React.FC<{ dl: DownloadState }> = ({ dl }) => {
   return (
     <div className="flex flex-col gap-2 pt-1.5">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-muted font-mono-data text-xs">
-          {progressText}
-          {speed ? ` · ${speed}` : ""}
-        </span>
-        <div className="flex items-center gap-2">
-          <span className="text-foreground font-mono-data text-xs font-medium">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          {dl.retrying && dl.statusDetail ? (
+            <span className="text-warning truncate text-xs font-medium">
+              {dl.statusDetail}
+            </span>
+          ) : (
+            <span className="text-muted font-mono-data truncate text-xs">
+              {progressText}
+              {speed ? ` · ${speed}` : ""}
+            </span>
+          )}
+          {dl.retrying && dl.totalBytes > 0 && (
+            <span className="text-muted font-mono-data text-[11px]">
+              {progressText} saved
+            </span>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className="text-foreground font-mono-data mr-1 text-xs font-medium">
             {Math.round(pct)}%
           </span>
           <Button
             size="sm"
-            variant="ghost"
-            onPress={() => sendAction({ type: "cancelDownload" })}
+            variant="tertiary"
+            onPress={() => sendAction({ type: "pauseDownload" })}
           >
-            Cancel
+            <Pause className="size-3" />
+            Pause
           </Button>
+          <Tooltip delay={200}>
+            <Button
+              isIconOnly
+              aria-label="Cancel and delete partial download"
+              className="text-muted hover:text-foreground"
+              size="sm"
+              variant="ghost"
+              onPress={() => sendAction({ type: "cancelDownload" })}
+            >
+              <Xmark className="size-3.5" />
+            </Button>
+            <Tooltip.Content>Cancel and delete partial download</Tooltip.Content>
+          </Tooltip>
         </div>
       </div>
-      <ProgressBar aria-label="Download progress" color="accent" size="sm" value={pct}>
+
+      <ProgressBar
+        aria-label="Download progress"
+        color={dl.retrying ? "warning" : "accent"}
+        size="sm"
+        value={pct}
+      >
         <ProgressBar.Track>
           <ProgressBar.Fill />
         </ProgressBar.Track>
       </ProgressBar>
+    </div>
+  );
+};
+
+const PartialProgressBlock: React.FC<{ partial: PartialDownloadEntry }> = ({
+  partial,
+}) => {
+  const hasTotal = partial.totalBytes > 0;
+  const pct = hasTotal
+    ? Math.max(0, Math.min(99.9, (100 * partial.downloadedBytes) / partial.totalBytes))
+    : 0;
+
+  return (
+    <div className="flex flex-col gap-1.5 pt-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-muted font-mono-data text-xs">
+          {hasTotal
+            ? `${formatBytes(partial.downloadedBytes)} / ${formatBytes(partial.totalBytes)} downloaded`
+            : `${formatBytes(partial.downloadedBytes)} on disk · incomplete download`}
+        </span>
+        {hasTotal && (
+          <span className="text-muted font-mono-data text-xs">
+            {Math.round(pct)}%
+          </span>
+        )}
+      </div>
+      {hasTotal && (
+        <ProgressBar
+          aria-label="Paused download progress"
+          color="warning"
+          size="sm"
+          value={pct}
+        >
+          <ProgressBar.Track>
+            <ProgressBar.Fill />
+          </ProgressBar.Track>
+        </ProgressBar>
+      )}
     </div>
   );
 };
@@ -73,10 +148,12 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const installedById = new Map(state.installedModels.map((m) => [m.id, m]));
+  const partialById = new Map(state.partialDownloads.map((p) => [p.id, p]));
   const catalogIds = new Set(state.catalogModels.map((c) => c.id));
   catalogIds.add(state.featuredModelId);
 
   const featuredInstalled = installedById.get(state.featuredModelId);
+  const featuredPartial = partialById.get(state.featuredModelId);
   const featuredDownloading =
     state.activeDownload?.repoId === state.featuredModelId
       ? state.activeDownload
@@ -90,6 +167,15 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
   // Additional non-LatentMode local/HF models (never duplicate featured or catalog)
   const otherModels = state.installedModels.filter((m) => !catalogIds.has(m.id));
 
+  // Partial downloads for custom HF repos (not in LatentMode catalog and not drafter)
+  const customPartials = state.partialDownloads.filter(
+    (p) =>
+      !catalogIds.has(p.id) &&
+      p.id !== state.defaultDraftRepo &&
+      state.activeDownload?.repoId !== p.id
+  );
+
+  const draftPartial = partialById.get(state.defaultDraftRepo);
   const draftDownloading =
     state.activeDownload?.repoId === state.defaultDraftRepo
       ? state.activeDownload
@@ -133,6 +219,36 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
       setConfirmRemoveId(model.id);
     }
   };
+
+  const renderPartialActions = (
+    partial: PartialDownloadEntry,
+    emphasize: boolean
+  ) => (
+    <>
+      <Button
+        isDisabled={anyDownloading}
+        size="sm"
+        variant={emphasize ? "primary" : "tertiary"}
+        onPress={() => sendAction({ type: "resumeDownload", id: partial.id })}
+      >
+        <Play className="size-3" />
+        Resume
+      </Button>
+      <Tooltip delay={200}>
+        <Button
+          isIconOnly
+          aria-label="Delete partial download"
+          className="text-muted hover:text-foreground"
+          size="sm"
+          variant="ghost"
+          onPress={() => sendAction({ type: "discardDownload", id: partial.id })}
+        >
+          <TrashBin className="size-4" />
+        </Button>
+        <Tooltip.Content>Delete partial download</Tooltip.Content>
+      </Tooltip>
+    </>
+  );
 
   const renderInstalledActions = (model: LocalModelEntry) => {
     const isSelected = model.id === state.selectedModelId;
@@ -226,7 +342,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
       <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
         <div className="flex flex-col gap-5">
           {/* Concise first-run guidance — disappears automatically once a model is installed */}
-          {isFirstRun && !anyDownloading && (
+          {isFirstRun && !anyDownloading && state.partialDownloads.length === 0 && (
             <div className="bg-surface-secondary/70 text-muted flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs leading-relaxed">
               <span>
                 <strong className="text-foreground font-medium">Get started:</strong>{" "}
@@ -243,11 +359,18 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                   <span className="text-foreground truncate text-sm font-medium">
                     {state.featuredModelName}
                   </span>
-                  {isFirstRun && recommendedId === state.featuredModelId && (
-                    <Chip color="accent" size="sm" variant="soft">
-                      Recommended
+                  {!featuredDownloading && featuredPartial && !featuredInstalled && (
+                    <Chip color="warning" size="sm" variant="soft">
+                      {featuredPartial.totalBytes > 0 ? "Paused" : "Incomplete"}
                     </Chip>
                   )}
+                  {isFirstRun &&
+                    !featuredPartial &&
+                    recommendedId === state.featuredModelId && (
+                      <Chip color="accent" size="sm" variant="soft">
+                        Recommended
+                      </Chip>
+                    )}
                 </div>
                 <Description className="text-muted flex items-center gap-2 text-xs">
                   <span className="font-mono-data truncate">
@@ -263,6 +386,8 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
               <div className="flex shrink-0 items-center gap-1.5">
                 {featuredDownloading ? null : featuredInstalled ? (
                   renderInstalledActions(featuredInstalled)
+                ) : featuredPartial ? (
+                  renderPartialActions(featuredPartial, true)
                 ) : (
                   <Button
                     isDisabled={anyDownloading}
@@ -284,6 +409,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
             {featuredDownloading && (
               <DownloadProgressBlock dl={featuredDownloading} />
+            )}
+            {!featuredDownloading && !featuredInstalled && featuredPartial && (
+              <PartialProgressBlock partial={featuredPartial} />
             )}
           </div>
 
@@ -315,6 +443,7 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                 <div className="flex flex-col gap-1.5">
                   {latentCatalogRest.map((item) => {
                     const installed = installedById.get(item.id);
+                    const partial = partialById.get(item.id);
                     const downloading =
                       state.activeDownload?.repoId === item.id
                         ? state.activeDownload
@@ -332,11 +461,18 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                               <span className="text-foreground truncate text-[13px] font-medium">
                                 {item.name}
                               </span>
-                              {isFirstRun && recommendedId === item.id && (
-                                <Chip color="accent" size="sm" variant="soft">
-                                  Best for {state.physicalMemoryGB} GB
+                              {!downloading && partial && !installed && (
+                                <Chip color="warning" size="sm" variant="soft">
+                                  {partial.totalBytes > 0 ? "Paused" : "Incomplete"}
                                 </Chip>
                               )}
+                              {isFirstRun &&
+                                !partial &&
+                                recommendedId === item.id && (
+                                  <Chip color="accent" size="sm" variant="soft">
+                                    Best for {state.physicalMemoryGB} GB
+                                  </Chip>
+                                )}
                             </div>
                             <div className="text-muted flex items-center gap-2 text-xs">
                               <span className="font-mono-data truncate">
@@ -356,6 +492,8 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                           <div className="flex shrink-0 items-center gap-1.5">
                             {downloading ? null : installed ? (
                               renderInstalledActions(installed)
+                            ) : partial ? (
+                              renderPartialActions(partial, true)
                             ) : (
                               <Button
                                 isDisabled={anyDownloading}
@@ -380,6 +518,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                         </div>
 
                         {downloading && <DownloadProgressBlock dl={downloading} />}
+                        {!downloading && !installed && partial && (
+                          <PartialProgressBlock partial={partial} />
+                        )}
                       </div>
                     );
                   })}
@@ -449,6 +590,28 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                 <DownloadProgressBlock dl={customDownloading} />
               </div>
             )}
+
+            {customPartials.map((partial) => (
+              <div
+                key={partial.id}
+                className="bg-surface-secondary/70 flex flex-col gap-1 rounded-2xl px-4 py-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="text-foreground font-mono-data truncate text-xs font-medium">
+                      {partial.id}
+                    </span>
+                    <Chip color="warning" size="sm" variant="soft">
+                      {partial.totalBytes > 0 ? "Paused" : "Incomplete"}
+                    </Chip>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {renderPartialActions(partial, false)}
+                  </div>
+                </div>
+                <PartialProgressBlock partial={partial} />
+              </div>
+            ))}
           </div>
 
           {/* Additional Installed / Imported Non-LatentMode Models */}
@@ -517,27 +680,36 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                       Ready
                     </Chip>
                   )}
+                  {!state.draftInstalled && !draftDownloading && draftPartial && (
+                    <Chip color="warning" size="sm" variant="soft">
+                      {draftPartial.totalBytes > 0 ? "Paused" : "Incomplete"}
+                    </Chip>
+                  )}
                 </div>
                 <span className="text-muted font-mono-data truncate text-xs">
                   {state.defaultDraftRepo}
                 </span>
               </div>
 
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="flex shrink-0 items-center gap-2">
                 {!state.draftInstalled && !draftDownloading && (
-                  <Button
-                    isDisabled={anyDownloading}
-                    size="sm"
-                    variant="tertiary"
-                    onPress={() =>
-                      sendAction({
-                        type: "downloadModel",
-                        input: state.defaultDraftRepo,
-                      })
-                    }
-                  >
-                    Download
-                  </Button>
+                  draftPartial ? (
+                    renderPartialActions(draftPartial, false)
+                  ) : (
+                    <Button
+                      isDisabled={anyDownloading}
+                      size="sm"
+                      variant="tertiary"
+                      onPress={() =>
+                        sendAction({
+                          type: "downloadModel",
+                          input: state.defaultDraftRepo,
+                        })
+                      }
+                    >
+                      Download
+                    </Button>
+                  )
                 )}
 
                 <Switch
@@ -556,6 +728,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
             </div>
 
             {draftDownloading && <DownloadProgressBlock dl={draftDownloading} />}
+            {!state.draftInstalled && !draftDownloading && draftPartial && (
+              <PartialProgressBlock partial={draftPartial} />
+            )}
           </div>
         </div>
       </ScrollShadow>

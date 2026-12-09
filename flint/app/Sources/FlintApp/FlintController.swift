@@ -24,6 +24,16 @@ struct DownloadProgress: Equatable {
     var speedBps: Int64 = 0
     var pct: Double = 0.0
     var phase: String = "Resolving…"
+    var retrying: Bool = false
+    var statusDetail: String = ""
+}
+
+struct PartialDownloadEntry: Identifiable, Hashable, Encodable {
+    let id: String            // e.g. "latentmode/Qwen4-35B-A3B-Q4X-min"
+    let name: String          // e.g. "Qwen4-35B-A3B-Q4X-min"
+    let path: String          // absolute path to partial dir under ~/.flint/models
+    let downloadedBytes: Int64
+    let totalBytes: Int64     // 0 if unknown (legacy incomplete folder)
 }
 
 enum ServerState: Equatable {
@@ -116,6 +126,7 @@ final class FlintController {
 
     // Downloads
     var activeDownload: DownloadProgress? = nil
+    var partialDownloads: [PartialDownloadEntry] = []
     var downloadError: String? = nil
 
     // Integrations
@@ -131,6 +142,8 @@ final class FlintController {
     private var serverProcess: Process?
     private var downloadProcess: Process?
     private var downloadBuffer: String = ""
+    private var pausingDownload: Bool = false
+    private var discardingRepoId: String? = nil
     private var pollTask: Task<Void, Never>?
     private var prevDecodeTokens: Double = 0
     private var prevDecodeWallMs: Double = 0
@@ -263,13 +276,106 @@ final class FlintController {
         return "\(parts[0])/\(repo)"
     }
 
+    private enum ModelDirStatus {
+        case complete
+        case partial(repoId: String?, totalBytes: Int64)
+        case notModel
+    }
+
+    private static let weightExtensions: Set<String> = ["safetensors", "gguf", "bin", "npz", "mlx"]
+
+    private static func hasIncompleteCacheFiles(in dir: URL) -> Bool {
+        let fm = FileManager.default
+        let dlCache = dir
+            .appendingPathComponent(".cache", isDirectory: true)
+            .appendingPathComponent("huggingface", isDirectory: true)
+            .appendingPathComponent("download", isDirectory: true)
+        guard fm.fileExists(atPath: dlCache.path),
+              let en = fm.enumerator(at: dlCache, includingPropertiesForKeys: nil) else {
+            return false
+        }
+        for case let f as URL in en {
+            if f.lastPathComponent.hasSuffix(".incomplete") {
+                return true
+            }
+        }
+        return false
+    }
+
+    private static func inspectModelDirectory(_ dir: URL) -> ModelDirStatus {
+        let fm = FileManager.default
+        let downloadingMarker = dir.appendingPathComponent(".flint-downloading.json")
+        if fm.fileExists(atPath: downloadingMarker.path) {
+            var repo: String? = nil
+            var totalBytes: Int64 = 0
+            if let data = try? Data(contentsOf: downloadingMarker),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                repo = obj["repo"] as? String
+                totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? 0
+            }
+            return .partial(repoId: repo, totalBytes: totalBytes)
+        }
+
+        let completeMarker = dir.appendingPathComponent(".flint-complete.json")
+        if fm.fileExists(atPath: completeMarker.path) {
+            return .complete
+        }
+
+        let hasConfig = fm.fileExists(atPath: dir.appendingPathComponent("config.json").path)
+        let hasIncomplete = hasIncompleteCacheFiles(in: dir)
+        if !hasConfig {
+            if hasIncomplete {
+                return .partial(repoId: nil, totalBytes: 0)
+            }
+            return .notModel
+        }
+
+        if hasIncomplete {
+            return .partial(repoId: nil, totalBytes: 0)
+        }
+
+        // If a sharded safetensors index exists, verify every referenced shard is present and non-empty.
+        let indexURL = dir.appendingPathComponent("model.safetensors.index.json")
+        if fm.fileExists(atPath: indexURL.path) {
+            guard let data = try? Data(contentsOf: indexURL),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let weightMap = obj["weight_map"] as? [String: String],
+                  !weightMap.isEmpty else {
+                return .partial(repoId: nil, totalBytes: 0)
+            }
+            for shard in Set(weightMap.values) {
+                let shardURL = dir.appendingPathComponent(shard)
+                let size = (try? shardURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                if size <= 0 {
+                    return .partial(repoId: nil, totalBytes: 0)
+                }
+            }
+            return .complete
+        }
+
+        // Unsharded folder: require at least one non-empty model weight file.
+        if let en = fm.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+            for case let f as URL in en {
+                if weightExtensions.contains(f.pathExtension.lowercased()) {
+                    let size = (try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                    if size > 0 {
+                        return .complete
+                    }
+                }
+            }
+        }
+        return .partial(repoId: nil, totalBytes: 0)
+    }
+
     func refreshLocalModels() {
         let fm = FileManager.default
         var map: [String: LocalModelEntry] = [:]
+        var partialRaw: [String: (name: String, path: String, totalBytes: Int64)] = [:]
         var draft: URL? = nil
+        let modelsRootPath = modelsRoot.path
 
         let omlxDraft = fm.homeDirectoryForCurrentUser.appendingPathComponent(".omlx/dflash/RadixArk--Qwen4-35B-A3B-Dflash2")
-        if fm.fileExists(atPath: omlxDraft.appendingPathComponent("config.json").path) {
+        if case .complete = Self.inspectModelDirectory(omlxDraft) {
             draft = omlxDraft
         }
 
@@ -286,29 +392,56 @@ final class FlintController {
             for entry in top {
                 let name = entry.lastPathComponent
                 if name.hasPrefix("_") || name.hasPrefix(".") { continue }
-                if fm.fileExists(atPath: entry.appendingPathComponent("config.json").path) {
+
+                let isDir = (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                if !isDir {
+                    if entry.pathExtension.lowercased() == "gguf" {
+                        let stem = entry.deletingPathExtension().lastPathComponent
+                        let id = "local/\(stem)"
+                        if map[id] == nil {
+                            map[id] = LocalModelEntry(id: id, name: stem, path: entry.path, imported: false)
+                        }
+                    }
+                    continue
+                }
+
+                switch Self.inspectModelDirectory(entry) {
+                case .complete:
                     let id = canonicalId(forFlatName: name)
                     if id.lowercased().contains("dflash") {
                         if draft == nil { draft = entry }
                     } else if map[id] == nil {
                         map[id] = LocalModelEntry(id: id, name: name, path: entry.path, imported: false)
                     }
-                } else if entry.pathExtension.lowercased() == "gguf" {
-                    let stem = entry.deletingPathExtension().lastPathComponent
-                    let id = "local/\(stem)"
-                    if map[id] == nil {
-                        map[id] = LocalModelEntry(id: id, name: stem, path: entry.path, imported: false)
+                case .partial(let repo, let totalBytes):
+                    if entry.path.hasPrefix(modelsRootPath) {
+                        let id = repo ?? canonicalId(forFlatName: name)
+                        let displayName = id.split(separator: "/").last.map(String.init) ?? name
+                        partialRaw[id] = (name: displayName, path: entry.path, totalBytes: totalBytes)
                     }
-                } else {
+                case .notModel:
                     guard let subs = try? fm.contentsOfDirectory(at: entry, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else {
                         continue
                     }
-                    for sub in subs where fm.fileExists(atPath: sub.appendingPathComponent("config.json").path) {
-                        let repoId = "\(name)/\(sub.lastPathComponent)"
-                        if repoId == Self.defaultDraftRepo || repoId.lowercased().contains("dflash") {
-                            draft = sub
-                        } else if map[repoId] == nil {
-                            map[repoId] = LocalModelEntry(id: repoId, name: sub.lastPathComponent, path: sub.path, imported: false)
+                    for sub in subs {
+                        let subIsDir = (try? sub.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+                        guard subIsDir else { continue }
+                        let defaultRepoId = "\(name)/\(sub.lastPathComponent)"
+                        switch Self.inspectModelDirectory(sub) {
+                        case .complete:
+                            if defaultRepoId == Self.defaultDraftRepo || defaultRepoId.lowercased().contains("dflash") {
+                                draft = sub
+                            } else if map[defaultRepoId] == nil {
+                                map[defaultRepoId] = LocalModelEntry(id: defaultRepoId, name: sub.lastPathComponent, path: sub.path, imported: false)
+                            }
+                        case .partial(let repo, let totalBytes):
+                            if sub.path.hasPrefix(modelsRootPath) {
+                                let id = repo ?? defaultRepoId
+                                let displayName = id.split(separator: "/").last.map(String.init) ?? sub.lastPathComponent
+                                partialRaw[id] = (name: displayName, path: sub.path, totalBytes: totalBytes)
+                            }
+                        case .notModel:
+                            break
                         }
                     }
                 }
@@ -331,8 +464,21 @@ final class FlintController {
         installedModels = sorted
         draftLocalPath = draft
 
-        // If selected model isn't installed yet but another is, keep selectedModelId (user might want to download featured)
+        // Preserve known byte counts immediately for partial downloads to prevent UI flicker
+        let prevBytes = Dictionary(uniqueKeysWithValues: partialDownloads.map { ($0.id, $0.downloadedBytes) })
+        let initialPartials = partialRaw.map { id, info in
+            PartialDownloadEntry(
+                id: id,
+                name: info.name,
+                path: info.path,
+                downloadedBytes: prevBytes[id] ?? 0,
+                totalBytes: info.totalBytes
+            )
+        }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        partialDownloads = initialPartials
+
         let snapshot = sorted
+        let partialSnapshot = initialPartials
         Task.detached(priority: .utility) {
             var sizes: [String: String] = [:]
             for m in snapshot {
@@ -341,8 +487,29 @@ final class FlintController {
                     sizes[m.id] = Self.formatBytes(bytes)
                 }
             }
+            var measuredPartials: [PartialDownloadEntry] = []
+            for p in partialSnapshot {
+                let bytes = Self.downloadedDirBytes(URL(fileURLWithPath: p.path))
+                measuredPartials.append(
+                    PartialDownloadEntry(
+                        id: p.id,
+                        name: p.name,
+                        path: p.path,
+                        downloadedBytes: bytes,
+                        totalBytes: p.totalBytes
+                    )
+                )
+            }
+            let finalSizes = sizes
+            let finalPartials = measuredPartials
             await MainActor.run {
-                self.modelSizes = sizes
+                self.modelSizes = finalSizes
+                // Only update partial entries that still exist in partialDownloads
+                let currentIds = Set(self.partialDownloads.map(\.id))
+                let filtered = finalPartials.filter { currentIds.contains($0.id) }
+                if filtered.count == self.partialDownloads.count {
+                    self.partialDownloads = filtered
+                }
             }
         }
     }
@@ -478,6 +645,32 @@ final class FlintController {
         case "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": return "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic"
         default: return "local/\(name)"
         }
+    }
+
+    nonisolated private static func downloadedDirBytes(_ url: URL) -> Int64 {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: url.path) else { return 0 }
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .fileAllocatedSizeKey]
+        guard let en = fm.enumerator(at: url, includingPropertiesForKeys: Array(keys)) else {
+            return 0
+        }
+        let cachePrefix = url.appendingPathComponent(".cache", isDirectory: true).path
+        var total: Int64 = 0
+        for case let f as URL in en {
+            let fn = f.lastPathComponent
+            if fn.hasPrefix(".flint-") || fn == ".DS_Store" { continue }
+            guard let vals = try? f.resourceValues(forKeys: keys), vals.isRegularFile == true else { continue }
+            let sz = Int64(vals.fileSize ?? 0)
+            if f.path.hasPrefix(cachePrefix) {
+                if fn.hasSuffix(".incomplete") {
+                    let alloc = Int64(vals.fileAllocatedSize ?? vals.fileSize ?? 0)
+                    total += min(sz, alloc > 0 ? alloc : sz)
+                }
+            } else {
+                total += sz
+            }
+        }
+        return total
     }
 
     nonisolated private static func pathSize(_ url: URL) -> Int64 {
@@ -724,7 +917,7 @@ final class FlintController {
         }
     }
 
-    // MARK: - Fast Model Downloads (hf_xet)
+    // MARK: - Fast Model Downloads (Hugging Face CLI / hf_xet)
 
     func downloadModel(_ rawInput: String) {
         guard let repoId = Self.parseHuggingFaceInput(rawInput) else {
@@ -733,7 +926,24 @@ final class FlintController {
         }
         guard activeDownload == nil else { return }
         downloadError = nil
-        activeDownload = DownloadProgress(repoId: repoId)
+        pausingDownload = false
+        discardingRepoId = nil
+
+        if let existing = partialDownloads.first(where: { $0.id == repoId }) {
+            let pct = existing.totalBytes > 0
+                ? min(99.9, (100.0 * Double(existing.downloadedBytes) / Double(existing.totalBytes)))
+                : 0.0
+            activeDownload = DownloadProgress(
+                repoId: repoId,
+                downloadedBytes: existing.downloadedBytes,
+                totalBytes: existing.totalBytes,
+                speedBps: 0,
+                pct: pct,
+                phase: "Resuming…"
+            )
+        } else {
+            activeDownload = DownloadProgress(repoId: repoId)
+        }
 
         let proc = Process()
         proc.executableURL = pythonExecutable
@@ -772,6 +982,7 @@ final class FlintController {
             }
         }
 
+        let expectedRepo = repoId
         proc.terminationHandler = { [weak self] p in
             outPipe.fileHandleForReading.readabilityHandler = nil
             let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
@@ -782,20 +993,35 @@ final class FlintController {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.downloadProcess = nil
-                let completedRepo = self.activeDownload?.repoId
+                let completedRepo = self.activeDownload?.repoId ?? expectedRepo
+                let wasPause = self.pausingDownload
+                let wasDiscard = (self.discardingRepoId == completedRepo)
+                self.pausingDownload = false
+                self.discardingRepoId = nil
                 self.activeDownload = nil
+
+                if wasDiscard {
+                    self.removePartialDirectory(for: completedRepo)
+                    self.refreshLocalModels()
+                    self.showToast("Download cancelled")
+                    return
+                }
+
                 self.refreshLocalModels()
-                if p.terminationStatus == 0, let repo = completedRepo {
-                    let shortName = repo.split(separator: "/").last.map(String.init) ?? repo
-                    if repo != Self.defaultDraftRepo {
-                        self.selectedModelId = repo
+
+                if wasPause {
+                    self.showToast("Download paused — resume anytime")
+                } else if p.terminationStatus == 0 {
+                    let shortName = completedRepo.split(separator: "/").last.map(String.init) ?? completedRepo
+                    if completedRepo != Self.defaultDraftRepo {
+                        self.selectedModelId = completedRepo
                         self.showToast("Downloaded \(shortName) — ready to start")
                     } else {
                         self.showToast("Downloaded \(shortName)")
                     }
                 } else if p.terminationStatus != 130 && p.terminationReason != .uncaughtSignal {
                     if self.downloadError == nil {
-                        self.downloadError = errText ?? "Download failed (exit \(p.terminationStatus))"
+                        self.downloadError = errText ?? "Download interrupted — click Resume to continue"
                     }
                 }
             }
@@ -810,10 +1036,79 @@ final class FlintController {
         }
     }
 
+    func pauseDownload() {
+        guard activeDownload != nil || downloadProcess != nil else { return }
+        pausingDownload = true
+        discardingRepoId = nil
+        if let proc = downloadProcess, proc.isRunning {
+            proc.terminate()
+        } else {
+            activeDownload = nil
+            refreshLocalModels()
+            showToast("Download paused")
+        }
+    }
+
     func cancelDownload() {
-        downloadProcess?.terminate()
-        downloadProcess = nil
-        activeDownload = nil
+        guard let repo = activeDownload?.repoId else {
+            downloadProcess?.terminate()
+            downloadProcess = nil
+            activeDownload = nil
+            return
+        }
+        pausingDownload = false
+        discardingRepoId = repo
+        if let proc = downloadProcess, proc.isRunning {
+            proc.terminate()
+        } else {
+            activeDownload = nil
+            removePartialDirectory(for: repo)
+            refreshLocalModels()
+            showToast("Download cancelled")
+        }
+    }
+
+    func resumeDownload(_ repoId: String) {
+        downloadModel(repoId)
+    }
+
+    func discardPartialDownload(_ repoId: String) {
+        if activeDownload?.repoId == repoId {
+            cancelDownload()
+            return
+        }
+        if let entry = partialDownloads.first(where: { $0.id == repoId }) {
+            let url = URL(fileURLWithPath: entry.path)
+            if url.path.hasPrefix(modelsRoot.path) {
+                try? FileManager.default.removeItem(at: url)
+                cleanEmptyParentOrgDir(of: url)
+            }
+        } else {
+            removePartialDirectory(for: repoId)
+        }
+        refreshLocalModels()
+        showToast("Removed partial download")
+    }
+
+    private func removePartialDirectory(for repoId: String) {
+        let parts = repoId.split(separator: "/").map(String.init)
+        guard parts.count == 2 else { return }
+        let target = modelsRoot
+            .appendingPathComponent(parts[0], isDirectory: true)
+            .appendingPathComponent(parts[1], isDirectory: true)
+        if target.path.hasPrefix(modelsRoot.path) && FileManager.default.fileExists(atPath: target.path) {
+            try? FileManager.default.removeItem(at: target)
+            cleanEmptyParentOrgDir(of: target)
+        }
+    }
+
+    private func cleanEmptyParentOrgDir(of modelDir: URL) {
+        let parent = modelDir.deletingLastPathComponent()
+        guard parent.path != modelsRoot.path, parent.path.hasPrefix(modelsRoot.path) else { return }
+        let remaining = (try? FileManager.default.contentsOfDirectory(atPath: parent.path)) ?? []
+        if remaining.filter({ !$0.hasPrefix(".") }).isEmpty {
+            try? FileManager.default.removeItem(at: parent)
+        }
     }
 
     private func handleDownloadLine(_ rawLine: String) {
@@ -833,19 +1128,48 @@ final class FlintController {
         switch event {
         case "resolving":
             dl.phase = "Resolving…"
+            dl.retrying = false
+            dl.statusDetail = ""
             activeDownload = dl
         case "start":
             dl.phase = "Downloading"
-            dl.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? 0
+            dl.retrying = false
+            dl.statusDetail = ""
+            if let cur = (obj["downloaded_bytes"] as? NSNumber)?.int64Value {
+                dl.downloadedBytes = cur
+            }
+            dl.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? dl.totalBytes
+            if let pct = (obj["pct"] as? NSNumber)?.doubleValue {
+                dl.pct = pct
+            }
             activeDownload = dl
         case "progress":
             dl.phase = "Downloading"
+            dl.retrying = false
+            dl.statusDetail = ""
             dl.downloadedBytes = (obj["downloaded_bytes"] as? NSNumber)?.int64Value ?? 0
             dl.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? dl.totalBytes
             dl.speedBps = (obj["speed_bps"] as? NSNumber)?.int64Value ?? 0
             dl.pct = (obj["pct"] as? NSNumber)?.doubleValue ?? 0.0
             activeDownload = dl
+        case "retrying":
+            dl.phase = "Retrying…"
+            dl.retrying = true
+            dl.speedBps = 0
+            if let cur = (obj["downloaded_bytes"] as? NSNumber)?.int64Value {
+                dl.downloadedBytes = cur
+            }
+            if let tot = (obj["total_bytes"] as? NSNumber)?.int64Value, tot > 0 {
+                dl.totalBytes = tot
+            }
+            if let pct = (obj["pct"] as? NSNumber)?.doubleValue {
+                dl.pct = pct
+            }
+            dl.statusDetail = (obj["message"] as? String) ?? "Connection interrupted — retrying…"
+            activeDownload = dl
         case "done":
+            dl.retrying = false
+            dl.statusDetail = ""
             dl.pct = 100.0
             dl.phase = "Complete"
             activeDownload = dl

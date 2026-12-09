@@ -77,11 +77,11 @@ def _cmd_models(argv: list[str]) -> int:
         for entry in sorted(root.iterdir()):
             if not entry.is_dir() or entry.name.startswith(".") or entry.name.startswith("_"):
                 continue
-            if (entry / "config.json").is_file():
+            if dl.is_complete_model_dir(entry):
                 items.append({"id": f"local/{entry.name}", "path": str(entry)})
-            else:
+            elif not (entry / "config.json").is_file() and not (entry / ".flint-downloading.json").is_file():
                 for sub in sorted(entry.iterdir()):
-                    if sub.is_dir() and (sub / "config.json").is_file():
+                    if sub.is_dir() and dl.is_complete_model_dir(sub):
                         items.append({"id": f"{entry.name}/{sub.name}", "path": str(sub)})
     if args.json:
         print(json.dumps(items))

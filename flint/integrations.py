@@ -54,7 +54,9 @@ def _write_json_atomic(path: Path, data: dict[str, Any]) -> None:
 
 
 def discover_models(models_dirs: list[Path] | None = None) -> list[dict[str, Any]]:
-    """Return curated default + any locally downloaded Flint models."""
+    """Return curated default + any complete locally downloaded Flint models."""
+    from flint.download import is_complete_model_dir
+
     found: dict[str, dict[str, Any]] = {m["id"]: dict(m) for m in DEFAULT_MODELS}
     dirs = models_dirs or [Path.home() / ".flint" / "models"]
     for root in dirs:
@@ -65,11 +67,11 @@ def discover_models(models_dirs: list[Path] | None = None) -> list[dict[str, Any
         for p in sorted(root.iterdir()):
             if not p.is_dir() or p.name.startswith(".") or p.name.startswith("_"):
                 continue
-            if (p / "config.json").is_file():
+            if is_complete_model_dir(p):
                 candidates.append((f"local/{p.name}", p))
-            else:
+            elif not (p / "config.json").is_file() and not (p / ".flint-downloading.json").is_file():
                 for sub in sorted(p.iterdir()):
-                    if sub.is_dir() and (sub / "config.json").is_file():
+                    if sub.is_dir() and is_complete_model_dir(sub):
                         candidates.append((f"{p.name}/{sub.name}", sub))
         for model_id, mdir in candidates:
             # Skip draft models (DFlash2)
