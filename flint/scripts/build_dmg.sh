@@ -102,7 +102,7 @@ cat > "$RT/release.json" <<JSON
   "version": "${VERSION}"
 }
 JSON
-rsync -a --exclude '__pycache__' --exclude '*.pyc' "$ROOT/server" "$ROOT/install" "$RT/"
+rsync -a --exclude '__pycache__' --exclude '*.pyc' --exclude '/install/models' "$ROOT/server" "$ROOT/install" "$RT/"
 cp "$ROOT/flint/__init__.py" "$ROOT/flint/cli.py" "$ROOT/flint/download.py" "$ROOT/flint/integrations.py" "$RT/flint/"
 cp -R "$PYTHON_SRC" "$RT/python"
 
