@@ -56,11 +56,11 @@
 ```bash
 brew install --cask latentmode/tap/flint
 ```
-*(Installs **`Flint.app`** into `/Applications` and links **`flint`** onto your `PATH`. Because the app is currently ad-hoc signed, if macOS Gatekeeper prompts on first launch, run `xattr -dr com.apple.quarantine /Applications/Flint.app` once.)*
+*(Developer ID signed & Apple notarized — installs **`Flint.app`** into `/Applications` and links **`flint`** onto your `PATH` with zero Gatekeeper warnings.)*
 
 ### Option B — Direct `.dmg` Download
-1. Download **`Flint-0.2.0-arm64.dmg`** from [GitHub Releases](https://github.com/latentmode/flint/releases/latest).
-2. Drag **`Flint.app`** to `/Applications` (on first open, if macOS Gatekeeper prompts, run `xattr -dr com.apple.quarantine /Applications/Flint.app` once).
+1. Download **`Flint-0.2.0-arm64.dmg`** (signed & notarized) from [GitHub Releases](https://github.com/latentmode/flint/releases/latest).
+2. Drag **`Flint.app`** to `/Applications` and open it.
 3. Launch **Flint** — it lives quietly in your **macOS menu bar** with:
    - **Fast in-UI model downloads** (multi-connection `hf-xet` with live GB & MB/s progress) for `Qwen4-35B-A3B-Q4X-min`, `oQ3e-coherent`, `oQ3e-heretic`, `DFlash2`, or any custom Hugging Face `owner/repo`
    - **1-click Start / Stop**, Vision toggle, DFlash2 toggle, port & memory cap

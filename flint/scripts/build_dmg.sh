@@ -90,8 +90,37 @@ cp -R "$PYTHON_SRC" "$RT/python"
 # Ensure relocatable python binaries & dylibs have clean permissions and no __pycache__ bloat
 find "$RT/python" -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null || true
 
-echo "==> [4/5] Ad-hoc signing Flint.app..."
-codesign --force --deep --sign - "$OUT_DIR/Flint.app"
+SIGN_ID="${FLINT_SIGN_IDENTITY:--}"
+NOTARY_PROFILE="${FLINT_NOTARY_PROFILE:-}"
+ENTITLEMENTS="$ROOT/flint/scripts/entitlements.plist"
+
+if [[ "$SIGN_ID" != "-" ]]; then
+  echo "==> [4/5] Developer ID signing Flint.app (inside-out, Hardened Runtime)..."
+  # Sign all nested shared libraries (.dylib / .so) first
+  while IFS= read -r -d '' f; do
+    if file -b "$f" | grep -q "Mach-O"; then
+      codesign --force --timestamp --sign "$SIGN_ID" "$f"
+    fi
+  done < <(find "$OUT_DIR/Flint.app/Contents/Resources" -type f \( -name '*.dylib' -o -name '*.so' \) -print0)
+
+  # Sign all remaining nested Mach-O executables (engine/splash, python3, etc.) with Hardened Runtime
+  while IFS= read -r -d '' f; do
+    if file -b "$f" | grep -q "Mach-O"; then
+      codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" "$f"
+    fi
+  done < <(find "$OUT_DIR/Flint.app/Contents/Resources" -type f ! -name '*.dylib' ! -name '*.so' -perm +111 -print0)
+
+  # Sign main executable & outer app bundle
+  codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" \
+    "$OUT_DIR/Flint.app/Contents/MacOS/Flint"
+  codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" \
+    "$OUT_DIR/Flint.app"
+else
+  echo "==> [4/5] Ad-hoc signing Flint.app..."
+  codesign --force --deep --sign - "$OUT_DIR/Flint.app"
+fi
+
+codesign --verify --deep --strict "$OUT_DIR/Flint.app"
 
 echo "==> [5/5] Creating compressed DMG..."
 DMG_PATH="$OUT_DIR/Flint-${VERSION}-arm64.dmg"
@@ -108,6 +137,20 @@ hdiutil create \
   "$DMG_PATH"
 
 rm -rf "$OUT_DIR/dmg-stage"
+
+if [[ "$SIGN_ID" != "-" ]]; then
+  echo "==> Signing DMG with Developer ID..."
+  codesign --force --timestamp --sign "$SIGN_ID" "$DMG_PATH"
+fi
+
+if [[ -n "$NOTARY_PROFILE" ]]; then
+  echo "==> Submitting DMG to Apple Notary Service (profile: $NOTARY_PROFILE)..."
+  xcrun notarytool submit "$DMG_PATH" --keychain-profile "$NOTARY_PROFILE" --wait
+  echo "==> Stapling notarization ticket to DMG..."
+  xcrun stapler staple "$DMG_PATH"
+  xcrun stapler validate "$DMG_PATH"
+fi
+
 echo ""
 echo "=== BUILT ==="
 ls -lh "$DMG_PATH"
