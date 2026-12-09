@@ -97,6 +97,11 @@ chmod +x "$OUT_DIR/Flint.app/Contents/Resources/bin/flint"
 RT="$OUT_DIR/Flint.app/Contents/Resources/runtime"
 cp "$ROOT/build/splash" "$ROOT/build/splash.metallib" "$ROOT/build/host-step.metallib" "$RT/engine/"
 cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES" "$RT/"
+cat > "$RT/release.json" <<JSON
+{
+  "version": "${VERSION}"
+}
+JSON
 rsync -a --exclude '__pycache__' --exclude '*.pyc' "$ROOT/server" "$ROOT/install" "$RT/"
 cp "$ROOT/flint/__init__.py" "$ROOT/flint/cli.py" "$ROOT/flint/download.py" "$ROOT/flint/integrations.py" "$RT/flint/"
 cp -R "$PYTHON_SRC" "$RT/python"

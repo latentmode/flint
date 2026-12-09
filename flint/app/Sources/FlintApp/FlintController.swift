@@ -484,14 +484,11 @@ final class FlintController {
         ]
 
         if let entry = modelEntry(for: selectedModelId) {
-            let url = URL(fileURLWithPath: entry.path)
-            let dirPath = url.pathExtension.lowercased() == "gguf" ? url.deletingLastPathComponent().path : entry.path
-            args += ["--model-dir", dirPath]
-            if !speculativeEnabled || draftLocalPath != nil {
-                args += ["--offline"]
+            args += ["--model-dir", entry.path, "--offline"]
+            if speculativeEnabled, let dpath = draftLocalPath {
+                args += ["--draft-model", dpath.path]
             }
-        }
-        if speculativeEnabled {
+        } else if speculativeEnabled {
             if let dpath = draftLocalPath {
                 args += ["--draft-model", dpath.path]
             } else {
@@ -509,6 +506,7 @@ final class FlintController {
         var env = ProcessInfo.processInfo.environment
         env["HF_XET_HIGH_PERFORMANCE"] = "1"
         env["PYTHONUNBUFFERED"] = "1"
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         proc.environment = env
 
         let pipe = Pipe()
@@ -671,15 +669,21 @@ final class FlintController {
         proc.currentDirectoryURL = runtimeRoot
         var env = ProcessInfo.processInfo.environment
         env["HF_XET_HIGH_PERFORMANCE"] = "1"
+        env["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+        env["HF_XET_DISABLE_PROGRESS_BARS"] = "1"
+        env["TQDM_DISABLE"] = "1"
+        env["PYTHONUNBUFFERED"] = "1"
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
         env["FLINT_MODELS_DIR"] = modelsRoot.path
         proc.environment = env
 
-        let pipe = Pipe()
-        proc.standardOutput = pipe
-        proc.standardError = pipe
+        let outPipe = Pipe()
+        let errPipe = Pipe()
+        proc.standardOutput = outPipe
+        proc.standardError = errPipe
 
         downloadBuffer = ""
-        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+        outPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let data = handle.availableData
             guard !data.isEmpty, let chunk = String(data: data, encoding: .utf8) else { return }
             Task { @MainActor [weak self] in
@@ -694,7 +698,12 @@ final class FlintController {
         }
 
         proc.terminationHandler = { [weak self] p in
-            pipe.fileHandleForReading.readabilityHandler = nil
+            outPipe.fileHandleForReading.readabilityHandler = nil
+            let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
+            let errText = String(data: errData, encoding: .utf8)?
+                .split(whereSeparator: \.isNewline)
+                .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+                .last(where: { !$0.isEmpty })
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.downloadProcess = nil
@@ -708,7 +717,7 @@ final class FlintController {
                     self.showToast("Downloaded \(repo.split(separator: "/").last ?? Substring(repo))")
                 } else if p.terminationStatus != 130 && p.terminationReason != .uncaughtSignal {
                     if self.downloadError == nil {
-                        self.downloadError = "Download failed (exit \(p.terminationStatus))"
+                        self.downloadError = errText ?? "Download failed (exit \(p.terminationStatus))"
                     }
                 }
             }
@@ -729,28 +738,39 @@ final class FlintController {
         activeDownload = nil
     }
 
-    private func handleDownloadLine(_ line: String) {
-        guard line.hasPrefix("{"),
-              let data = line.data(using: .utf8),
+    private func handleDownloadLine(_ rawLine: String) {
+        guard let braceIdx = rawLine.firstIndex(of: "{") else { return }
+        let line = String(rawLine[braceIdx...])
+        guard let data = line.data(using: .utf8),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let event = obj["event"] as? String else {
             return
         }
+        guard var dl = activeDownload else {
+            if event == "error" {
+                downloadError = obj["message"] as? String ?? "Download failed"
+            }
+            return
+        }
         switch event {
         case "resolving":
-            activeDownload?.phase = "Resolving…"
+            dl.phase = "Resolving…"
+            activeDownload = dl
         case "start":
-            activeDownload?.phase = "Downloading"
-            activeDownload?.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? 0
+            dl.phase = "Downloading"
+            dl.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? 0
+            activeDownload = dl
         case "progress":
-            activeDownload?.phase = "Downloading"
-            activeDownload?.downloadedBytes = (obj["downloaded_bytes"] as? NSNumber)?.int64Value ?? 0
-            activeDownload?.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? activeDownload?.totalBytes ?? 0
-            activeDownload?.speedBps = (obj["speed_bps"] as? NSNumber)?.int64Value ?? 0
-            activeDownload?.pct = (obj["pct"] as? NSNumber)?.doubleValue ?? 0.0
+            dl.phase = "Downloading"
+            dl.downloadedBytes = (obj["downloaded_bytes"] as? NSNumber)?.int64Value ?? 0
+            dl.totalBytes = (obj["total_bytes"] as? NSNumber)?.int64Value ?? dl.totalBytes
+            dl.speedBps = (obj["speed_bps"] as? NSNumber)?.int64Value ?? 0
+            dl.pct = (obj["pct"] as? NSNumber)?.doubleValue ?? 0.0
+            activeDownload = dl
         case "done":
-            activeDownload?.pct = 100.0
-            activeDownload?.phase = "Complete"
+            dl.pct = 100.0
+            dl.phase = "Complete"
+            activeDownload = dl
         case "error":
             downloadError = obj["message"] as? String ?? "Download failed"
         default:
@@ -769,6 +789,9 @@ final class FlintController {
             proc.executableURL = py
             proc.arguments = [cli, "setup", "status", "--json"]
             proc.currentDirectoryURL = root
+            var env = ProcessInfo.processInfo.environment
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            proc.environment = env
             let pipe = Pipe()
             proc.standardOutput = pipe
             proc.standardError = FileHandle.nullDevice
@@ -808,6 +831,9 @@ final class FlintController {
         proc.executableURL = pythonExecutable
         proc.arguments = args
         proc.currentDirectoryURL = runtimeRoot
+        var env = ProcessInfo.processInfo.environment
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        proc.environment = env
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = pipe

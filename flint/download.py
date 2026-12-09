@@ -41,7 +41,20 @@ def download_repo(
     json_mode: bool = False,
     max_workers: int = 8,
 ) -> Path:
+    if json_mode:
+        # Keep stdout strictly clean JSON lines; disable tqdm/hf_xet progress bars.
+        os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+        os.environ["HF_XET_DISABLE_PROGRESS_BARS"] = "1"
+        os.environ["TQDM_DISABLE"] = "1"
+
     from huggingface_hub import HfApi, snapshot_download
+
+    if json_mode:
+        try:
+            from huggingface_hub.utils import disable_progress_bars
+            disable_progress_bars()
+        except Exception:
+            pass
 
     out_dir = dest or target_dir_for(repo_id)
     out_dir.mkdir(parents=True, exist_ok=True)

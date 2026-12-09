@@ -99,11 +99,16 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
   const anyDownloading = state.activeDownload !== null;
 
-  const handleDownloadSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const triggerDownload = () => {
     const trimmed = hfInput.trim();
     if (!trimmed || anyDownloading) return;
     sendAction({ type: "downloadModel", input: trimmed });
+    setHfInput("");
+  };
+
+  const handleDownloadSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    triggerDownload();
   };
 
   const handleRemove = (model: LocalModelEntry) => {
@@ -290,8 +295,8 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
               <Button
                 className="shrink-0"
                 isDisabled={!hfInput.trim() || anyDownloading}
-                type="submit"
                 variant="tertiary"
+                onPress={triggerDownload}
               >
                 Download
               </Button>

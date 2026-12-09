@@ -18,11 +18,12 @@ else
     ROOT=$(CDPATH= cd -P -- "$BIN_DIR/../.." && pwd -P)
 fi
 
+export PYTHONDONTWRITEBYTECODE=1
 for python in "$ROOT/python/bin/python3" "$ROOT/.venv/bin/python" python3.13 python3 python3.12 python3.14; do
     if (test -x "$python" 2>/dev/null || command -v "$python" >/dev/null 2>&1) \
         && "$python" -c 'import sys; raise SystemExit(not ((3, 12) <= sys.version_info[:2] < (3, 15)))' \
             >/dev/null 2>&1; then
-        exec "$python" -u "$ROOT/flint/cli.py" "$@"
+        exec "$python" -B -u "$ROOT/flint/cli.py" "$@"
     fi
 done
 
