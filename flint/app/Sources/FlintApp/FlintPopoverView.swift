@@ -31,12 +31,12 @@ struct FlintPopoverView: View {
                         Text(ctrl.serverState.isActive ? "Stop" : "Start")
                             .font(.system(size: 11.5, weight: .medium))
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4.5)
-                    .foregroundStyle(ctrl.serverState.isActive ? Color.primary : Color.black)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 5)
+                    .foregroundStyle(ctrl.serverState.isActive ? Color.primary : Color.white)
                     .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(ctrl.serverState.isActive ? FlintTheme.surfaceElevated(scheme) : FlintTheme.ember)
+                        Capsule()
+                            .fill(ctrl.serverState.isActive ? FlintTheme.surfaceElevated(scheme) : FlintTheme.accent)
                     )
                 }
                 .buttonStyle(.plain)
@@ -63,19 +63,19 @@ struct FlintPopoverView: View {
                             Spacer()
                             Text("\(Int(dl.pct))%")
                                 .font(.system(size: 10, design: .monospaced))
-                                .foregroundStyle(FlintTheme.ember)
+                                .foregroundStyle(FlintTheme.accent)
                         }
                         ProgressView(value: min(100, max(0, dl.pct)), total: 100)
-                            .tint(FlintTheme.ember)
+                            .tint(FlintTheme.accent)
                             .controlSize(.mini)
                     }
                     .padding(.horizontal, 9)
                     .padding(.vertical, 7)
                     .background(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(FlintTheme.surface(scheme))
                             .overlay(
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
                                     .strokeBorder(FlintTheme.border(scheme), lineWidth: 0.75)
                             )
                     )
@@ -122,8 +122,8 @@ struct FlintPopoverView: View {
 
     private var statusDotColor: Color {
         switch ctrl.serverState {
-        case .running: return ctrl.isGenerating ? FlintTheme.ember : FlintTheme.ready
-        case .starting: return FlintTheme.ember
+        case .running: return ctrl.isGenerating ? FlintTheme.accent : FlintTheme.ready
+        case .starting: return FlintTheme.accent
         case .error: return FlintTheme.danger
         case .stopped: return Color.secondary.opacity(0.45)
         }
@@ -176,10 +176,10 @@ struct FlintPopoverView: View {
         .padding(.horizontal, 11)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(FlintTheme.surface(scheme))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(FlintTheme.border(scheme), lineWidth: 0.75)
                 )
         )
@@ -231,10 +231,10 @@ struct FlintPopoverView: View {
             .padding(.horizontal, 9)
             .padding(.vertical, 6.5)
             .background(
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(FlintTheme.surface(scheme))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(FlintTheme.border(scheme), lineWidth: 0.75)
                     )
             )
@@ -276,7 +276,7 @@ struct TpsSparkline: View {
                 }
                 .fill(
                     LinearGradient(
-                        colors: [FlintTheme.ember.opacity(0.26), FlintTheme.ember.opacity(0.0)],
+                        colors: [FlintTheme.accent.opacity(0.28), FlintTheme.accent.opacity(0.0)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -287,7 +287,7 @@ struct TpsSparkline: View {
                     p.move(to: first)
                     for pt in pts.dropFirst() { p.addLine(to: pt) }
                 }
-                .stroke(FlintTheme.ember, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                .stroke(FlintTheme.accent, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
             }
         }
     }

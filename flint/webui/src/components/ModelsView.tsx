@@ -1,15 +1,22 @@
 import React, { useState } from "react";
 import {
+  ArrowDownToLine,
+  FolderOpen,
+  FolderPlus,
+  TrashBin,
+  Xmark,
+} from "@gravity-ui/icons";
+import {
   Button,
-  Card,
   Chip,
+  Description,
   Input,
   ProgressBar,
+  ScrollShadow,
   Separator,
   Switch,
   Tooltip,
 } from "@heroui/react";
-import { FolderOpen, Trash2, X } from "lucide-react";
 import {
   type DownloadState,
   type FlintState,
@@ -32,14 +39,14 @@ const DownloadProgressBlock: React.FC<{ dl: DownloadState }> = ({ dl }) => {
       : dl.phase;
 
   return (
-    <div className="flex flex-col gap-2.5 pt-1">
+    <div className="flex flex-col gap-2 pt-2">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono-data text-xs text-muted">
+        <span className="text-muted font-mono-data text-xs">
           {progressText}
           {speed ? ` · ${speed}` : ""}
         </span>
         <div className="flex items-center gap-2">
-          <span className="font-mono-data text-xs font-medium text-foreground">
+          <span className="text-foreground font-mono-data text-xs font-medium">
             {Math.round(pct)}%
           </span>
           <Button
@@ -74,7 +81,6 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
       ? state.activeDownload
       : null;
 
-  // Avoid duplicating the featured model in the library list below
   const otherModels = state.installedModels.filter(
     (m) => m.id !== state.featuredModelId
   );
@@ -114,362 +120,395 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-7">
-      {/* Page Header — contextual action only */}
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-[20px] font-semibold tracking-[-0.025em] text-foreground">
+    <>
+      {/* Sheet Toolbar */}
+      <div className="flex min-h-[68px] items-center justify-between px-6 pt-5 pb-4">
+        <h1 className="text-foreground text-base leading-normal font-semibold">
           Models
         </h1>
         <Button
           size="sm"
-          variant="outline"
+          variant="tertiary"
           onPress={() => sendAction({ type: "importLocal" })}
         >
-          Import Local…
+          <FolderPlus className="size-4" />
+          Import local
         </Button>
       </div>
 
-      {/* Single Curated LatentMode Model */}
-      <Card className="gap-3 p-5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2.5">
-              <span className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-foreground">
-                {state.featuredModelName}
-              </span>
-              {featuredActive && (
-                <Chip color="success" size="sm" variant="soft">
-                  Active
-                </Chip>
-              )}
-            </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-muted">
-              <span className="truncate font-mono-data">{state.featuredModelId}</span>
-              <span aria-hidden="true">·</span>
-              <span className="shrink-0 font-mono-data">
-                {featuredInstalled?.size || state.featuredModelSizeHint}
-              </span>
-            </div>
-          </div>
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+        <div className="flex flex-col gap-6">
+          {/* Curated Default Model — soft rounded-2xl surface-secondary highlight */}
+          <div className="bg-surface-secondary flex flex-col gap-2 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-foreground truncate text-sm font-medium">
+                    {state.featuredModelName}
+                  </span>
+                  {featuredActive && (
+                    <Chip color="success" size="sm" variant="soft">
+                      Active
+                    </Chip>
+                  )}
+                </div>
+                <Description className="text-muted flex items-center gap-2 text-xs">
+                  <span className="font-mono-data truncate">
+                    {state.featuredModelId}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono-data shrink-0">
+                    {featuredInstalled?.size || state.featuredModelSizeHint}
+                  </span>
+                </Description>
+              </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {featuredDownloading ? null : featuredInstalled ? (
-              <>
-                {!featuredActive && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onPress={() =>
-                      sendAction({ type: "selectModel", id: state.featuredModelId })
-                    }
-                  >
-                    Use
-                  </Button>
-                )}
-                <Tooltip delay={200}>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="ghost"
-                    aria-label="Reveal in Finder"
-                    onPress={() =>
-                      sendAction({
-                        type: "revealInFinder",
-                        path: featuredInstalled.path,
-                      })
-                    }
-                  >
-                    <FolderOpen className="size-4 text-muted" />
-                  </Button>
-                  <Tooltip.Content>Reveal in Finder</Tooltip.Content>
-                </Tooltip>
-                {confirmRemoveId === featuredInstalled.id ? (
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      variant="danger-soft"
-                      onPress={() => handleRemove(featuredInstalled)}
-                    >
-                      {featuredInstalled.canDeleteFiles ? "Delete" : "Remove"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => setConfirmRemoveId(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <Tooltip delay={200}>
-                    <Button
-                      isIconOnly
-                      size="sm"
-                      variant="ghost"
-                      aria-label={
-                        featuredInstalled.canDeleteFiles
-                          ? "Delete model"
-                          : "Remove from list"
-                      }
-                      onPress={() => handleRemove(featuredInstalled)}
-                    >
-                      <Trash2 className="size-4 text-muted" />
-                    </Button>
-                    <Tooltip.Content>
-                      {featuredInstalled.canDeleteFiles
-                        ? "Delete model"
-                        : "Remove from list"}
-                    </Tooltip.Content>
-                  </Tooltip>
-                )}
-              </>
-            ) : (
-              <Button
-                size="sm"
-                variant="primary"
-                isDisabled={anyDownloading}
-                onPress={() =>
-                  sendAction({ type: "downloadModel", input: state.featuredModelId })
-                }
-              >
-                Download
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {featuredDownloading && <DownloadProgressBlock dl={featuredDownloading} />}
-      </Card>
-
-      {/* Add from Hugging Face */}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[13px] font-medium text-muted">
-          Add from Hugging Face
-        </h2>
-        <form onSubmit={handleDownloadSubmit} className="flex items-center gap-2.5">
-          <Input
-            aria-label="Hugging Face URL or owner/repo"
-            fullWidth
-            value={hfInput}
-            onChange={(e) => {
-              setHfInput(e.target.value);
-              if (state.downloadError) {
-                sendAction({ type: "clearDownloadError" });
-              }
-            }}
-            placeholder="Paste Hugging Face URL or owner/repo"
-            disabled={anyDownloading}
-            className="h-9"
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            isDisabled={!hfInput.trim() || anyDownloading}
-            className="h-9 shrink-0"
-          >
-            Download
-          </Button>
-        </form>
-
-        {state.downloadError && (
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-danger/10 px-4 py-2.5 text-xs text-danger">
-            <span>{state.downloadError}</span>
-            <Tooltip delay={200}>
-              <Button
-                isIconOnly
-                size="sm"
-                variant="ghost"
-                aria-label="Dismiss error"
-                onPress={() => sendAction({ type: "clearDownloadError" })}
-              >
-                <X className="size-3.5 text-danger" />
-              </Button>
-              <Tooltip.Content>Dismiss</Tooltip.Content>
-            </Tooltip>
-          </div>
-        )}
-
-        {customDownloading && (
-          <Card className="gap-2 p-4">
-            <div className="truncate font-mono-data text-xs font-medium text-foreground">
-              {customDownloading.repoId}
-            </div>
-            <DownloadProgressBlock dl={customDownloading} />
-          </Card>
-        )}
-      </section>
-
-      {/* Additional Installed / Imported Models (never duplicates featured) */}
-      {otherModels.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-medium text-muted">Library</h2>
-            <span className="font-mono-data text-xs text-muted/75">
-              {otherModels.length}
-            </span>
-          </div>
-
-          <Card className="gap-0 p-0">
-            {otherModels.map((model, idx) => {
-              const isSelected = model.id === state.selectedModelId;
-              const isConfirming = confirmRemoveId === model.id;
-
-              return (
-                <React.Fragment key={model.id}>
-                  {idx > 0 && <Separator />}
-                  <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-[13.5px] font-medium text-foreground">
-                          {model.name}
-                        </span>
-                        {model.imported && (
-                          <Chip size="sm" variant="soft">
-                            Local
-                          </Chip>
-                        )}
-                      </div>
-                      <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
-                        {model.id}
-                      </div>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      {model.size && (
-                        <span className="mr-1 font-mono-data text-xs text-muted">
-                          {model.size}
-                        </span>
-                      )}
-
-                      {isSelected ? (
-                        <Chip color="success" size="sm" variant="soft">
-                          Active
-                        </Chip>
-                      ) : (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {featuredDownloading ? null : featuredInstalled ? (
+                  <>
+                    {!featuredActive && (
+                      <Button
+                        size="sm"
+                        variant="tertiary"
+                        onPress={() =>
+                          sendAction({
+                            type: "selectModel",
+                            id: state.featuredModelId,
+                          })
+                        }
+                      >
+                        Use
+                      </Button>
+                    )}
+                    <Tooltip delay={200}>
+                      <Button
+                        isIconOnly
+                        aria-label="Reveal in Finder"
+                        className="text-muted hover:text-foreground"
+                        size="sm"
+                        variant="ghost"
+                        onPress={() =>
+                          sendAction({
+                            type: "revealInFinder",
+                            path: featuredInstalled.path,
+                          })
+                        }
+                      >
+                        <FolderOpen className="size-4" />
+                      </Button>
+                      <Tooltip.Content>Reveal in Finder</Tooltip.Content>
+                    </Tooltip>
+                    {confirmRemoveId === featuredInstalled.id ? (
+                      <div className="flex items-center gap-1.5">
                         <Button
                           size="sm"
-                          variant="outline"
-                          onPress={() =>
-                            sendAction({ type: "selectModel", id: model.id })
-                          }
+                          variant="danger-soft"
+                          onPress={() => handleRemove(featuredInstalled)}
                         >
-                          Use
+                          {featuredInstalled.canDeleteFiles ? "Delete" : "Remove"}
                         </Button>
-                      )}
-
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onPress={() => setConfirmRemoveId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
                       <Tooltip delay={200}>
                         <Button
                           isIconOnly
+                          aria-label={
+                            featuredInstalled.canDeleteFiles
+                              ? "Delete model"
+                              : "Remove from list"
+                          }
+                          className="text-muted hover:text-foreground"
                           size="sm"
                           variant="ghost"
-                          aria-label="Reveal in Finder"
-                          onPress={() =>
-                            sendAction({ type: "revealInFinder", path: model.path })
-                          }
+                          onPress={() => handleRemove(featuredInstalled)}
                         >
-                          <FolderOpen className="size-4 text-muted" />
+                          <TrashBin className="size-4" />
                         </Button>
-                        <Tooltip.Content>Reveal in Finder</Tooltip.Content>
+                        <Tooltip.Content>
+                          {featuredInstalled.canDeleteFiles
+                            ? "Delete model"
+                            : "Remove from list"}
+                        </Tooltip.Content>
                       </Tooltip>
-
-                      {isConfirming ? (
-                        <div className="flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="danger-soft"
-                            onPress={() => handleRemove(model)}
-                          >
-                            {model.canDeleteFiles ? "Delete" : "Remove"}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onPress={() => setConfirmRemoveId(null)}
-                          >
-                            Cancel
-                          </Button>
-                        </div>
-                      ) : (
-                        <Tooltip delay={200}>
-                          <Button
-                            isIconOnly
-                            size="sm"
-                            variant="ghost"
-                            aria-label="Remove model"
-                            onPress={() => handleRemove(model)}
-                          >
-                            <Trash2 className="size-4 text-muted" />
-                          </Button>
-                          <Tooltip.Content>
-                            {model.canDeleteFiles
-                              ? "Delete model"
-                              : "Remove from list"}
-                          </Tooltip.Content>
-                        </Tooltip>
-                      )}
-                    </div>
-                  </div>
-                </React.Fragment>
-              );
-            })}
-          </Card>
-        </section>
-      )}
-
-      {/* Speculative Acceleration */}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[13px] font-medium text-muted">Acceleration</h2>
-        <Card className="gap-3 p-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[13.5px] font-medium text-foreground">
-                  Speculative Drafter
-                </span>
-                {state.draftInstalled && (
-                  <Chip color="success" size="sm" variant="soft">
-                    Ready
-                  </Chip>
+                    )}
+                  </>
+                ) : (
+                  <Button
+                    isDisabled={anyDownloading}
+                    size="sm"
+                    onPress={() =>
+                      sendAction({
+                        type: "downloadModel",
+                        input: state.featuredModelId,
+                      })
+                    }
+                  >
+                    <ArrowDownToLine className="size-4" />
+                    Download
+                  </Button>
                 )}
               </div>
-              <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
-                {state.defaultDraftRepo}
+            </div>
+
+            {featuredDownloading && (
+              <DownloadProgressBlock dl={featuredDownloading} />
+            )}
+          </div>
+
+          <Separator />
+
+          {/* Add from Hugging Face */}
+          <div className="flex flex-col gap-3">
+            <span className="text-foreground text-sm font-medium">
+              Add from Hugging Face
+            </span>
+            <form
+              onSubmit={handleDownloadSubmit}
+              className="flex items-center gap-2"
+            >
+              <Input
+                aria-label="Hugging Face URL or owner/repo"
+                className="flex-1"
+                disabled={anyDownloading}
+                placeholder="Paste Hugging Face URL or owner/repo"
+                value={hfInput}
+                variant="secondary"
+                onChange={(e) => {
+                  setHfInput(e.target.value);
+                  if (state.downloadError) {
+                    sendAction({ type: "clearDownloadError" });
+                  }
+                }}
+              />
+              <Button
+                className="shrink-0"
+                isDisabled={!hfInput.trim() || anyDownloading}
+                type="submit"
+                variant="tertiary"
+              >
+                Download
+              </Button>
+            </form>
+
+            {state.downloadError && (
+              <div
+                className="bg-danger-soft text-danger-soft-foreground flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm"
+                role="alert"
+              >
+                <span>{state.downloadError}</span>
+                <Button
+                  isIconOnly
+                  aria-label="Dismiss error"
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => sendAction({ type: "clearDownloadError" })}
+                >
+                  <Xmark className="size-4" />
+                </Button>
+              </div>
+            )}
+
+            {customDownloading && (
+              <div className="bg-surface-secondary flex flex-col gap-1 rounded-2xl p-4">
+                <span className="text-foreground font-mono-data truncate text-xs font-medium">
+                  {customDownloading.repoId}
+                </span>
+                <DownloadProgressBlock dl={customDownloading} />
+              </div>
+            )}
+          </div>
+
+          {/* Additional Installed / Imported Models */}
+          {otherModels.length > 0 && (
+            <>
+              <Separator />
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-foreground text-sm font-medium">
+                    Library
+                  </span>
+                  <span className="text-muted font-mono-data text-xs">
+                    {otherModels.length}
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  {otherModels.map((model) => {
+                    const isSelected = model.id === state.selectedModelId;
+                    const isConfirming = confirmRemoveId === model.id;
+
+                    return (
+                      <div
+                        key={model.id}
+                        className="bg-surface-secondary/60 flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-foreground truncate text-sm font-medium">
+                              {model.name}
+                            </span>
+                            {model.imported && (
+                              <Chip size="sm" variant="soft">
+                                Local
+                              </Chip>
+                            )}
+                          </div>
+                          <span className="text-muted font-mono-data truncate text-xs">
+                            {model.id}
+                          </span>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {model.size && (
+                            <span className="text-muted font-mono-data mr-1 text-xs">
+                              {model.size}
+                            </span>
+                          )}
+
+                          {isSelected ? (
+                            <Chip color="success" size="sm" variant="soft">
+                              Active
+                            </Chip>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="tertiary"
+                              onPress={() =>
+                                sendAction({ type: "selectModel", id: model.id })
+                              }
+                            >
+                              Use
+                            </Button>
+                          )}
+
+                          <Tooltip delay={200}>
+                            <Button
+                              isIconOnly
+                              aria-label="Reveal in Finder"
+                              className="text-muted hover:text-foreground"
+                              size="sm"
+                              variant="ghost"
+                              onPress={() =>
+                                sendAction({
+                                  type: "revealInFinder",
+                                  path: model.path,
+                                })
+                              }
+                            >
+                              <FolderOpen className="size-4" />
+                            </Button>
+                            <Tooltip.Content>Reveal in Finder</Tooltip.Content>
+                          </Tooltip>
+
+                          {isConfirming ? (
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="danger-soft"
+                                onPress={() => handleRemove(model)}
+                              >
+                                {model.canDeleteFiles ? "Delete" : "Remove"}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onPress={() => setConfirmRemoveId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          ) : (
+                            <Tooltip delay={200}>
+                              <Button
+                                isIconOnly
+                                aria-label="Remove model"
+                                className="text-muted hover:text-foreground"
+                                size="sm"
+                                variant="ghost"
+                                onPress={() => handleRemove(model)}
+                              >
+                                <TrashBin className="size-4" />
+                              </Button>
+                              <Tooltip.Content>
+                                {model.canDeleteFiles
+                                  ? "Delete model"
+                                  : "Remove from list"}
+                              </Tooltip.Content>
+                            </Tooltip>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          <Separator />
+
+          {/* Speculative Drafter */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-foreground text-sm font-medium">
+                    Speculative drafter
+                  </span>
+                  {state.draftInstalled && (
+                    <Chip color="success" size="sm" variant="soft">
+                      Ready
+                    </Chip>
+                  )}
+                </div>
+                <span className="text-muted font-mono-data truncate text-xs">
+                  {state.defaultDraftRepo}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3">
+                {!state.draftInstalled && !draftDownloading && (
+                  <Button
+                    isDisabled={anyDownloading}
+                    size="sm"
+                    variant="tertiary"
+                    onPress={() =>
+                      sendAction({
+                        type: "downloadModel",
+                        input: state.defaultDraftRepo,
+                      })
+                    }
+                  >
+                    Download
+                  </Button>
+                )}
+
+                <Switch
+                  aria-label="Enable speculative decoding"
+                  isSelected={state.speculativeEnabled}
+                  size="sm"
+                  onChange={(v) =>
+                    sendAction({ type: "setSpeculative", value: v })
+                  }
+                >
+                  <Switch.Control>
+                    <Switch.Thumb />
+                  </Switch.Control>
+                </Switch>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-3">
-              {!state.draftInstalled && !draftDownloading && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  isDisabled={anyDownloading}
-                  onPress={() =>
-                    sendAction({
-                      type: "downloadModel",
-                      input: state.defaultDraftRepo,
-                    })
-                  }
-                >
-                  Download
-                </Button>
-              )}
-
-              <Switch
-                aria-label="Enable speculative decoding"
-                size="sm"
-                isSelected={state.speculativeEnabled}
-                onChange={(v) => sendAction({ type: "setSpeculative", value: v })}
-              >
-                <Switch.Control>
-                  <Switch.Thumb />
-                </Switch.Control>
-              </Switch>
-            </div>
+            {draftDownloading && <DownloadProgressBlock dl={draftDownloading} />}
           </div>
-
-          {draftDownloading && <DownloadProgressBlock dl={draftDownloading} />}
-        </Card>
-      </section>
-    </div>
+        </div>
+      </ScrollShadow>
+    </>
   );
 };

@@ -18,28 +18,33 @@ enum FlintAppearance: String, CaseIterable, Identifiable {
 }
 
 enum FlintTheme {
-    static let ember = Color(red: 0.98, green: 0.62, blue: 0.15)       // #FA9E26 (matches logo rays)
+    // HeroUI v3 default blue accent (--accent: oklch(0.6204 0.195 253.83))
+    static let accent = Color(red: 0.00, green: 0.435, blue: 0.933)
+    // Logo spark ray color (used exclusively on the Flint logo mark)
+    static let logoRay = Color(red: 0.98, green: 0.62, blue: 0.15)
     static let ready = Color(red: 0.20, green: 0.82, blue: 0.48)
     static let danger = Color(red: 0.92, green: 0.32, blue: 0.30)
 
     static func canvas(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.047, green: 0.047, blue: 0.055) : Color(nsColor: .windowBackgroundColor)
+        // Matches HeroUI dark --background: oklch(12% 0.005 285.823)
+        scheme == .dark ? Color(red: 0.055, green: 0.055, blue: 0.063) : Color(nsColor: .windowBackgroundColor)
     }
 
     static func sidebar(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.047, green: 0.047, blue: 0.055) : Color(nsColor: .underPageBackgroundColor)
+        scheme == .dark ? Color(red: 0.055, green: 0.055, blue: 0.063) : Color(nsColor: .underPageBackgroundColor)
     }
 
     static func surface(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color.white.opacity(0.038) : Color.black.opacity(0.035)
+        // Matches HeroUI dark --surface: oklch(0.2103 0.0059 285.89)
+        scheme == .dark ? Color(red: 0.102, green: 0.102, blue: 0.114) : Color.white
     }
 
     static func surfaceElevated(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color.white.opacity(0.062) : Color.black.opacity(0.06)
+        scheme == .dark ? Color(red: 0.153, green: 0.153, blue: 0.168) : Color.black.opacity(0.06)
     }
 
     static func border(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.09)
+        scheme == .dark ? Color.white.opacity(0.14) : Color.black.opacity(0.08)
     }
 }
 
@@ -88,7 +93,7 @@ struct FlintLogoMark: View {
             )
 
             // Three spark rays fanning above apex
-            let rayColor: Color = raysLit ? FlintTheme.ember : color.opacity(0.55)
+            let rayColor: Color = raysLit ? FlintTheme.logoRay : color.opacity(0.55)
             let rayStyle = StrokeStyle(lineWidth: sw * 0.9, lineCap: .round)
 
             var cRay = Path()

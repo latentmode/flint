@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Copy, TrashBin } from "@gravity-ui/icons";
 import {
   Button,
-  Card,
   Input,
   ScrollShadow,
   Separator,
@@ -10,7 +10,6 @@ import {
   ToggleButtonGroup,
   Tooltip,
 } from "@heroui/react";
-import { Copy, Trash2 } from "lucide-react";
 import { type AppearanceMode, type FlintState, sendAction } from "../bridge";
 
 interface SettingsViewProps {
@@ -69,259 +68,281 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-7">
-      <h1 className="text-[20px] font-semibold tracking-[-0.025em] text-foreground">
-        Settings
-      </h1>
+    <>
+      {/* Sheet Toolbar */}
+      <div className="flex min-h-[68px] items-center justify-between px-6 pt-5 pb-4">
+        <h1 className="text-foreground text-base leading-normal font-semibold">
+          Settings
+        </h1>
+      </div>
 
-      {/* General & Runtime Preferences */}
-      <Card className="gap-0 p-0">
-        {/* Appearance — detached ToggleButtonGroup for clean ternary switch */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">
-              Appearance
+      <ScrollShadow hideScrollBar className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+        <div className="flex flex-col gap-5">
+          {/* Appearance */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                Appearance
+              </span>
+              <span className="text-muted text-xs">
+                Window and menu bar theme
+              </span>
             </div>
-            <div className="text-xs text-muted">Window and menu bar theme</div>
-          </div>
-          <ToggleButtonGroup
-            aria-label="Appearance"
-            isDetached
-            disallowEmptySelection
-            selectionMode="single"
-            size="sm"
-            selectedKeys={new Set([state.appearance])}
-            onSelectionChange={(keys) => {
-              const first = Array.from(keys)[0];
-              if (first === "dark" || first === "system" || first === "light") {
-                sendAction({
-                  type: "setAppearance",
-                  value: first as AppearanceMode,
-                });
-              }
-            }}
-          >
-            <ToggleButton id="dark">Dark</ToggleButton>
-            <ToggleButton id="system">System</ToggleButton>
-            <ToggleButton id="light">Light</ToggleButton>
-          </ToggleButtonGroup>
-        </div>
-
-        <Separator />
-
-        {/* Vision */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">Vision</div>
-            <div className="text-xs text-muted">
-              Enable multimodal image inputs
-            </div>
-          </div>
-          <Switch
-            aria-label="Enable vision"
-            size="sm"
-            isSelected={state.visionEnabled}
-            onChange={(v) => sendAction({ type: "setVision", value: v })}
-          >
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-          </Switch>
-        </div>
-
-        <Separator />
-
-        {/* Speculative decoding */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">
-              Speculative Decoding
-            </div>
-            <div className="text-xs text-muted">
-              Accelerate generation with DFlash2 when installed
-            </div>
-          </div>
-          <Switch
-            aria-label="Enable speculative decoding"
-            size="sm"
-            isSelected={state.speculativeEnabled}
-            onChange={(v) => sendAction({ type: "setSpeculative", value: v })}
-          >
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-          </Switch>
-        </div>
-
-        <Separator />
-
-        {/* Port — subdued secondary input inside elevated surface */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">Port</div>
-            <div className="text-xs text-muted">Local HTTP server port</div>
-          </div>
-          <Input
-            aria-label="Port"
-            variant="secondary"
-            value={portText}
-            onChange={(e) => setPortText(e.target.value)}
-            onBlur={commitPort}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitPort();
-            }}
-            className="min-w-[88px] max-w-[104px] text-right font-mono-data text-xs"
-          />
-        </div>
-
-        <Separator />
-
-        {/* Memory limit */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">
-              Memory Limit
-            </div>
-            <div className="text-xs text-muted">Unified memory cap (e.g. 32G)</div>
-          </div>
-          <Input
-            aria-label="Memory limit"
-            variant="secondary"
-            value={memoryText}
-            onChange={(e) => setMemoryText(e.target.value)}
-            onBlur={commitMemory}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitMemory();
-            }}
-            className="min-w-[88px] max-w-[104px] text-right font-mono-data text-xs"
-          />
-        </div>
-
-        <Separator />
-
-        {/* API Key */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div>
-            <div className="text-[13.5px] font-medium text-foreground">API Key</div>
-            <div className="text-xs text-muted">Bearer token for local requests</div>
-          </div>
-          <Input
-            aria-label="API key"
-            variant="secondary"
-            value={apiKeyText}
-            onChange={(e) => setApiKeyText(e.target.value)}
-            onBlur={commitApiKey}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") commitApiKey();
-            }}
-            className="min-w-[116px] max-w-[152px] text-right font-mono-data text-xs"
-          />
-        </div>
-
-        <Separator />
-
-        {/* Models folder */}
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-          <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-medium text-foreground">
-              Models Folder
-            </div>
-            <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
-              {state.modelsRoot}
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            onPress={() => sendAction({ type: "openModelsFolder" })}
-          >
-            Open
-          </Button>
-        </div>
-
-        {state.extraModelsDir && (
-          <>
-            <Separator />
-            <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-              <div className="min-w-0 flex-1">
-                <div className="text-[13.5px] font-medium text-foreground">
-                  Linked Folder
-                </div>
-                <div className="mt-0.5 truncate font-mono-data text-xs text-muted">
-                  {state.extraModelsDir}
-                </div>
-              </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onPress={() => sendAction({ type: "clearExtraModelsDir" })}
-              >
-                Unlink
-              </Button>
-            </div>
-          </>
-        )}
-      </Card>
-
-      {/* Server Logs with ScrollShadow */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[13px] font-medium text-muted">Server Log</h2>
-          <div className="flex items-center gap-1">
-            <Tooltip delay={200}>
-              <Button
-                isIconOnly
-                size="sm"
-                variant="ghost"
-                isDisabled={state.logLines.length === 0}
-                aria-label="Copy server logs"
-                onPress={() =>
+            <ToggleButtonGroup
+              aria-label="Appearance"
+              disallowEmptySelection
+              isDetached
+              selectedKeys={new Set([state.appearance])}
+              selectionMode="single"
+              size="sm"
+              onSelectionChange={(keys) => {
+                const first = Array.from(keys)[0];
+                if (first === "dark" || first === "system" || first === "light") {
                   sendAction({
-                    type: "copyText",
-                    text: state.logLines.join("\n"),
-                    label: "Copied logs",
-                  })
+                    type: "setAppearance",
+                    value: first as AppearanceMode,
+                  });
                 }
-              >
-                <Copy className="size-3.5 text-muted" />
-              </Button>
-              <Tooltip.Content>Copy logs</Tooltip.Content>
-            </Tooltip>
+              }}
+            >
+              <ToggleButton id="dark">Dark</ToggleButton>
+              <ToggleButton id="system">System</ToggleButton>
+              <ToggleButton id="light">Light</ToggleButton>
+            </ToggleButtonGroup>
+          </div>
 
-            <Tooltip delay={200}>
-              <Button
-                isIconOnly
-                size="sm"
-                variant="ghost"
-                isDisabled={state.logLines.length === 0}
-                aria-label="Clear server logs"
-                onPress={() => sendAction({ type: "clearLogs" })}
+          <Separator />
+
+          {/* Vision */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">Vision</span>
+              <span className="text-muted text-xs">
+                Enable multimodal image inputs
+              </span>
+            </div>
+            <Switch
+              aria-label="Enable vision"
+              isSelected={state.visionEnabled}
+              size="sm"
+              onChange={(v) => sendAction({ type: "setVision", value: v })}
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch>
+          </div>
+
+          <Separator />
+
+          {/* Speculative decoding */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                Speculative decoding
+              </span>
+              <span className="text-muted text-xs">
+                Accelerate generation with DFlash2 when installed
+              </span>
+            </div>
+            <Switch
+              aria-label="Enable speculative decoding"
+              isSelected={state.speculativeEnabled}
+              size="sm"
+              onChange={(v) => sendAction({ type: "setSpeculative", value: v })}
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch>
+          </div>
+
+          <Separator />
+
+          {/* Port */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">Port</span>
+              <span className="text-muted text-xs">Local HTTP server port</span>
+            </div>
+            <Input
+              aria-label="Port"
+              className="font-mono-data min-w-[88px] max-w-[104px] text-right text-xs"
+              value={portText}
+              variant="secondary"
+              onBlur={commitPort}
+              onChange={(e) => setPortText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commitPort();
+              }}
+            />
+          </div>
+
+          <Separator />
+
+          {/* Memory limit */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                Memory limit
+              </span>
+              <span className="text-muted text-xs">
+                Unified memory cap (e.g. 32G)
+              </span>
+            </div>
+            <Input
+              aria-label="Memory limit"
+              className="font-mono-data min-w-[88px] max-w-[104px] text-right text-xs"
+              value={memoryText}
+              variant="secondary"
+              onBlur={commitMemory}
+              onChange={(e) => setMemoryText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commitMemory();
+              }}
+            />
+          </div>
+
+          <Separator />
+
+          {/* API Key */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                API key
+              </span>
+              <span className="text-muted text-xs">
+                Bearer token for local requests
+              </span>
+            </div>
+            <Input
+              aria-label="API key"
+              className="font-mono-data min-w-[116px] max-w-[152px] text-right text-xs"
+              value={apiKeyText}
+              variant="secondary"
+              onBlur={commitApiKey}
+              onChange={(e) => setApiKeyText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commitApiKey();
+              }}
+            />
+          </div>
+
+          <Separator />
+
+          {/* Models folder */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                Models folder
+              </span>
+              <span className="text-muted font-mono-data truncate text-xs">
+                {state.modelsRoot}
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="tertiary"
+              onPress={() => sendAction({ type: "openModelsFolder" })}
+            >
+              Open
+            </Button>
+          </div>
+
+          {state.extraModelsDir && (
+            <>
+              <Separator />
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-foreground text-sm font-medium">
+                    Linked folder
+                  </span>
+                  <span className="text-muted font-mono-data truncate text-xs">
+                    {state.extraModelsDir}
+                  </span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onPress={() => sendAction({ type: "clearExtraModelsDir" })}
+                >
+                  Unlink
+                </Button>
+              </div>
+            </>
+          )}
+
+          <Separator />
+
+          {/* Server Logs */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-foreground text-sm font-medium">
+                Server log
+              </span>
+              <div className="flex items-center gap-1">
+                <Tooltip delay={200}>
+                  <Button
+                    isIconOnly
+                    aria-label="Copy server logs"
+                    className="text-muted hover:text-foreground"
+                    isDisabled={state.logLines.length === 0}
+                    size="sm"
+                    variant="ghost"
+                    onPress={() =>
+                      sendAction({
+                        type: "copyText",
+                        text: state.logLines.join("\n"),
+                        label: "Copied logs",
+                      })
+                    }
+                  >
+                    <Copy className="size-4" />
+                  </Button>
+                  <Tooltip.Content>Copy logs</Tooltip.Content>
+                </Tooltip>
+
+                <Tooltip delay={200}>
+                  <Button
+                    isIconOnly
+                    aria-label="Clear server logs"
+                    className="text-muted hover:text-foreground"
+                    isDisabled={state.logLines.length === 0}
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => sendAction({ type: "clearLogs" })}
+                  >
+                    <TrashBin className="size-4" />
+                  </Button>
+                  <Tooltip.Content>Clear logs</Tooltip.Content>
+                </Tooltip>
+              </div>
+            </div>
+
+            <div className="bg-surface-secondary rounded-2xl p-3">
+              <ScrollShadow
+                ref={logRef}
+                hideScrollBar
+                className="max-h-36 min-h-24 overflow-y-auto"
               >
-                <Trash2 className="size-3.5 text-muted" />
-              </Button>
-              <Tooltip.Content>Clear logs</Tooltip.Content>
-            </Tooltip>
+                <div className="text-muted selectable font-mono-data text-xs leading-relaxed">
+                  {state.logLines.length === 0 ? (
+                    <div className="text-muted/60 flex h-20 items-center justify-center">
+                      No server output yet.
+                    </div>
+                  ) : (
+                    state.logLines.map((line, i) => (
+                      <div key={i} className="whitespace-pre-wrap break-all">
+                        {line}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </ScrollShadow>
+            </div>
           </div>
         </div>
-
-        <Card className="p-0">
-          <ScrollShadow ref={logRef} className="max-h-40 min-h-28 px-4 py-3">
-            <div className="selectable font-mono-data text-[11.5px] leading-relaxed text-muted">
-              {state.logLines.length === 0 ? (
-                <div className="flex h-20 items-center justify-center text-muted/60">
-                  No server output yet.
-                </div>
-              ) : (
-                state.logLines.map((line, i) => (
-                  <div key={i} className="whitespace-pre-wrap break-all">
-                    {line}
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollShadow>
-        </Card>
-      </section>
-    </div>
+      </ScrollShadow>
+    </>
   );
 };
