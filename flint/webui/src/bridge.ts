@@ -1,5 +1,6 @@
 export type ServerStatus = "stopped" | "starting" | "running" | "error";
 export type AppearanceMode = "dark" | "system" | "light";
+export type KvFormat = "int8" | "nvfp4";
 
 export interface LocalModelEntry {
   id: string;
@@ -56,6 +57,7 @@ export interface FlintState {
   appearance: AppearanceMode;
   visionEnabled: boolean;
   speculativeEnabled: boolean;
+  kvFormat: KvFormat;
   port: number;
   maxMemory: string;
   apiKey: string;
@@ -112,6 +114,7 @@ export type FlintAction =
   | { type: "setAppearance"; value: AppearanceMode }
   | { type: "setVision"; value: boolean }
   | { type: "setSpeculative"; value: boolean }
+  | { type: "setKvFormat"; value: KvFormat }
   | { type: "setPort"; value: number }
   | { type: "setMaxMemory"; value: string }
   | { type: "setApiKey"; value: string };
@@ -133,7 +136,7 @@ export const DEFAULT_STATE: FlintState = {
   featuredModelId: "latentmode/Qwen4-35B-A3B-Q4X-min",
   featuredModelName: "Qwen4-35B-A3B-Q4X-min",
   featuredModelSizeHint: "34.4 GB",
-  defaultDraftRepo: "RadixArk/Qwen4-35B-A3B-Dflash2",
+  defaultDraftRepo: "incoai/Qwen4-35B-A3B-DFlash2",
   physicalMemoryGB: 48,
 
   serverStatus: "stopped",
@@ -144,6 +147,7 @@ export const DEFAULT_STATE: FlintState = {
   appearance: "dark",
   visionEnabled: true,
   speculativeEnabled: true,
+  kvFormat: "int8",
   port: 8000,
   maxMemory: "32G",
   apiKey: "1234",

@@ -71,7 +71,7 @@ final class FlintController {
     static let featuredModelId = "latentmode/Qwen4-35B-A3B-Q4X-min"
     static let featuredModelName = "Qwen4-35B-A3B-Q4X-min"
     static let featuredModelSizeHint = "34.4 GB"
-    static let defaultDraftRepo = "RadixArk/Qwen4-35B-A3B-Dflash2"
+    static let defaultDraftRepo = "incoai/Qwen4-35B-A3B-DFlash2"
 
     // Server & preferences
     var serverState: ServerState = .stopped
@@ -86,6 +86,9 @@ final class FlintController {
     }
     var speculativeEnabled: Bool {
         didSet { UserDefaults.standard.set(speculativeEnabled, forKey: "flint.speculativeEnabled") }
+    }
+    var kvFormat: String {
+        didSet { UserDefaults.standard.set(kvFormat, forKey: "flint.kvFormat") }
     }
     var port: Int {
         didSet { UserDefaults.standard.set(port, forKey: "flint.port") }
@@ -156,6 +159,7 @@ final class FlintController {
         self.appearance = FlintAppearance(rawValue: d.string(forKey: "flint.appearance") ?? "") ?? .dark
         self.visionEnabled = d.object(forKey: "flint.visionEnabled") == nil ? true : d.bool(forKey: "flint.visionEnabled")
         self.speculativeEnabled = d.object(forKey: "flint.speculativeEnabled") == nil ? true : d.bool(forKey: "flint.speculativeEnabled")
+        self.kvFormat = d.string(forKey: "flint.kvFormat") ?? "int8"
         let savedPort = d.integer(forKey: "flint.port")
         self.port = savedPort > 0 ? savedPort : 8000
         self.apiKey = d.string(forKey: "flint.apiKey") ?? "1234"
@@ -431,8 +435,10 @@ final class FlintController {
                         let defaultRepoId = "\(name)/\(sub.lastPathComponent)"
                         switch Self.inspectModelDirectory(sub) {
                         case .complete:
-                            if defaultRepoId == Self.defaultDraftRepo || defaultRepoId.lowercased().contains("dflash") {
+                            if defaultRepoId == Self.defaultDraftRepo {
                                 draft = sub
+                            } else if defaultRepoId.lowercased().contains("dflash") {
+                                if draft == nil { draft = sub }
                             } else if map[defaultRepoId] == nil {
                                 map[defaultRepoId] = LocalModelEntry(id: defaultRepoId, name: sub.lastPathComponent, path: sub.path, imported: false)
                             }
@@ -796,6 +802,9 @@ final class FlintController {
         }
         if !visionEnabled {
             args += ["--language-only"]
+        }
+        if kvFormat == "nvfp4" && selectedModelId.localizedCaseInsensitiveContains("Qwen4-35B-A3B") {
+            args += ["--kv-format", "nvfp4"]
         }
 
         let proc = Process()

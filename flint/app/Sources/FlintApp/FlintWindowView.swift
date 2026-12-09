@@ -77,6 +77,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
     let appearance: String
     let visionEnabled: Bool
     let speculativeEnabled: Bool
+    let kvFormat: String
     let port: Int
     let maxMemory: String
     let apiKey: String
@@ -187,6 +188,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
             appearance: ctrl.appearance.rawValue.lowercased(),
             visionEnabled: ctrl.visionEnabled,
             speculativeEnabled: ctrl.speculativeEnabled,
+            kvFormat: ctrl.kvFormat,
             port: ctrl.port,
             maxMemory: ctrl.maxMemory,
             apiKey: ctrl.apiKey,
@@ -546,6 +548,11 @@ private struct FlintWebView: NSViewRepresentable {
             case "setSpeculative":
                 if let v = body["value"] as? Bool {
                     ctrl.speculativeEnabled = v
+                }
+
+            case "setKvFormat":
+                if let raw = body["value"] as? String, raw == "int8" || raw == "nvfp4" {
+                    ctrl.kvFormat = raw
                 }
 
             case "setPort":

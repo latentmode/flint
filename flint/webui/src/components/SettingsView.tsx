@@ -10,7 +10,12 @@ import {
   ToggleButtonGroup,
   Tooltip,
 } from "@heroui/react";
-import { type AppearanceMode, type FlintState, sendAction } from "../bridge";
+import {
+  type AppearanceMode,
+  type FlintState,
+  type KvFormat,
+  sendAction,
+} from "../bridge";
 
 interface SettingsViewProps {
   state: FlintState;
@@ -155,6 +160,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
                 <Switch.Thumb />
               </Switch.Control>
             </Switch>
+          </div>
+
+          <Separator />
+
+          {/* KV Cache precision (Splash 1.8.0 NVFP4 4-bit KV) */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-foreground text-sm font-medium">
+                KV cache
+              </span>
+              <span className="text-muted text-xs">
+                4-bit NVFP4 holds 71% more context on Qwen4-35B-A3B
+              </span>
+            </div>
+            <ToggleButtonGroup
+              aria-label="KV cache precision"
+              disallowEmptySelection
+              isDetached
+              selectedKeys={new Set([state.kvFormat])}
+              selectionMode="single"
+              size="sm"
+              onSelectionChange={(keys) => {
+                const first = Array.from(keys)[0];
+                if (first === "int8" || first === "nvfp4") {
+                  sendAction({
+                    type: "setKvFormat",
+                    value: first as KvFormat,
+                  });
+                }
+              }}
+            >
+              <ToggleButton id="int8">8-bit</ToggleButton>
+              <ToggleButton id="nvfp4">4-bit</ToggleButton>
+            </ToggleButtonGroup>
           </div>
 
           <Separator />
