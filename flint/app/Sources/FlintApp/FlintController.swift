@@ -116,8 +116,8 @@ final class FlintController {
     var catalogModels: [CatalogModelEntry] = [
         CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min", name: "Qwen4-35B-A3B-Q4X-min", sizeHint: "34.4 GB", downloads: 0),
         CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic", name: "Qwen4-35B-A3B-Q4X-min-heretic", sizeHint: "34.4 GB", downloads: 0),
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "24.2 GB", downloads: 0),
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "24.2 GB", downloads: 0),
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "31.3 GB", downloads: 0),
+        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "31.3 GB", downloads: 0),
     ]
     var isLoadingCatalog: Bool = false
     var modelSizes: [String: String] = [:]
@@ -584,8 +584,8 @@ final class FlintController {
         let fallbackSizes: [String: String] = [
             "latentmode/Qwen4-35B-A3B-Q4X-min": "34.4 GB",
             "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": "34.4 GB",
-            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": "24.2 GB",
-            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": "24.2 GB",
+            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": "31.3 GB",
+            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": "31.3 GB",
         ]
         Task { [weak self] in
             defer {
@@ -953,7 +953,9 @@ final class FlintController {
         ]
         proc.currentDirectoryURL = runtimeRoot
         var env = ProcessInfo.processInfo.environment
-        env["HF_XET_HIGH_PERFORMANCE"] = "1"
+        // No HF_XET_HIGH_PERFORMANCE: its ~100 parallel range requests split the
+        // bandwidth so thin that no file reaches disk for many minutes.
+        env.removeValue(forKey: "HF_XET_HIGH_PERFORMANCE")
         env["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
         env["HF_XET_DISABLE_PROGRESS_BARS"] = "1"
         env["TQDM_DISABLE"] = "1"

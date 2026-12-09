@@ -162,8 +162,8 @@ export const DEFAULT_STATE: FlintState = {
   catalogModels: [
     { id: "latentmode/Qwen4-35B-A3B-Q4X-min", name: "Qwen4-35B-A3B-Q4X-min", sizeHint: "34.4 GB", downloads: 0 },
     { id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic", name: "Qwen4-35B-A3B-Q4X-min-heretic", sizeHint: "34.4 GB", downloads: 0 },
-    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "24.2 GB", downloads: 0 },
-    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "24.2 GB", downloads: 0 },
+    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "31.3 GB", downloads: 0 },
+    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "31.3 GB", downloads: 0 },
   ],
   partialDownloads: [],
   isLoadingCatalog: false,

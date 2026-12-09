@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
 Fast, resilient Hugging Face model downloader for Flint.
-Runs the official Hugging Face CLI (`python -m huggingface_hub.cli.hf download`)
-powered by `hf_xet`, with:
+Runs `huggingface_hub.snapshot_download` (powered by `hf_xet`) in a worker
+subprocess, with:
   - Explicit `.flint-downloading.json` / `.flint-complete.json` state markers
     so interrupted downloads are never misclassified as installed models
   - Automatic retry with backoff on Wi-Fi switches / transient network drops
   - Clean SIGTERM pause that preserves partial files for instant resume
   - Post-download file verification before marking a model complete
-  - Clean JSON-lines progress when invoked with --json for the macOS app
+  - Clean JSON-lines progress when invoked with --json for the macOS app.
+    Progress counts bytes received from the network, as reported by hf_xet:
+    xet holds data in memory until it can write each file in order, so the
+    bytes on disk can sit near zero for minutes while a download is running.
 """
 from __future__ import annotations
 
@@ -25,7 +28,6 @@ import threading
 import time
 
 os.environ.setdefault("HF_HUB_ENABLE_HF_TRANSFER", "0")
-os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
 os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
 
 DOWNLOADING_MARKER = ".flint-downloading.json"
@@ -33,6 +35,8 @@ COMPLETE_MARKER = ".flint-complete.json"
 IGNORE_PATTERNS = ["._*", ".DS_Store", "*.md.bak", ".gitattributes", ".flint-*"]
 WEIGHT_EXTENSIONS = (".safetensors", ".gguf", ".bin", ".npz", ".mlx")
 RETRY_BACKOFF_SECONDS = [2, 3, 4, 5, 6, 8, 10, 10, 12, 15, 15, 15]
+# Prefix of the worker's byte-count lines on stdout, read by the parent.
+WORKER_PROGRESS_PREFIX = "@flint-progress "
 
 _FATAL_ERROR_SUBSTRINGS = (
     "401 client error",
@@ -375,24 +379,26 @@ def download_repo(
             else:
                 print(f"Downloading {repo_id} ({gb:.2f} GiB, {total_files} files) -> {out_dir}", flush=True)
 
-        # Build official Hugging Face CLI download command
+        # The worker runs snapshot_download and reports the bytes hf_xet receives.
         hf_cmd = [
             sys.executable,
             "-B",
-            "-m",
-            "huggingface_hub.cli.hf",
-            "download",
+            "-u",
+            os.path.abspath(__file__),
+            "--worker",
             repo_id,
-            "--local-dir",
+            "--dest",
             str(out_dir),
-            "--max-workers",
+            "--workers",
             str(max_workers),
         ]
-        for pat in IGNORE_PATTERNS:
-            hf_cmd += ["--exclude", pat]
+        if json_mode:
+            hf_cmd.append("--json")
 
         child_env = os.environ.copy()
-        child_env["HF_XET_HIGH_PERFORMANCE"] = "1"
+        # High-performance mode opens ~100 parallel range requests; on a normal
+        # connection each one crawls and no file reaches disk for many minutes.
+        child_env.pop("HF_XET_HIGH_PERFORMANCE", None)
         child_env["PYTHONDONTWRITEBYTECODE"] = "1"
         child_env["PYTHONUNBUFFERED"] = "1"
         if json_mode:
@@ -403,19 +409,27 @@ def download_repo(
         # 2. Run `hf download` with live progress monitoring + automatic retry on network drops
         monitor_paused = threading.Event()
         monitor_stop = threading.Event()
+        # Bytes on disk when the current attempt started, and bytes the worker
+        # has received from the network since then.
+        attempt_base = [already]
+        attempt_net = [0]
+
+        def _progress_bytes() -> int:
+            on_disk = _downloaded_bytes(out_dir)
+            return max(on_disk, min(total_bytes, attempt_base[0] + attempt_net[0]) if total_bytes > 0 else on_disk)
 
         def _monitor() -> None:
             t_prev = time.monotonic()
-            b_prev = _downloaded_bytes(out_dir)
+            b_prev = _progress_bytes()
             ema_speed = 0.0
             while not monitor_stop.wait(0.55):
                 if monitor_paused.is_set() or stop_requested.is_set():
                     t_prev = time.monotonic()
-                    b_prev = _downloaded_bytes(out_dir)
+                    b_prev = _progress_bytes()
                     ema_speed = 0.0
                     continue
                 now = time.monotonic()
-                cur = _downloaded_bytes(out_dir)
+                cur = _progress_bytes()
                 dt = max(now - t_prev, 1e-3)
                 inst = max(0.0, (cur - b_prev) / dt)
                 ema_speed = inst if ema_speed == 0.0 else (0.35 * inst + 0.65 * ema_speed)
@@ -445,6 +459,8 @@ def download_repo(
                     raise KeyboardInterrupt()
 
                 bytes_before = _downloaded_bytes(out_dir)
+                attempt_base[0] = bytes_before
+                attempt_net[0] = 0
                 tail_lines: deque[str] = deque(maxlen=60)
                 monitor_paused.clear()
 
@@ -469,6 +485,12 @@ def download_repo(
 
                 if json_mode and proc.stdout is not None:
                     for raw_line in proc.stdout:
+                        if raw_line.startswith(WORKER_PROGRESS_PREFIX):
+                            try:
+                                attempt_net[0] = int(raw_line[len(WORKER_PROGRESS_PREFIX):].strip())
+                            except ValueError:
+                                pass
+                            continue
                         tail_lines.append(raw_line)
                     proc.stdout.close()
 
@@ -491,7 +513,7 @@ def download_repo(
                     raise RuntimeError(last_error)
 
                 bytes_after = _downloaded_bytes(out_dir)
-                if bytes_after > bytes_before:
+                if bytes_after > bytes_before or attempt_net[0] > 0:
                     # Forward progress happened before network dropped; reset backoff window.
                     retry_attempt = 0
 
@@ -546,13 +568,69 @@ def download_repo(
         signal.signal(signal.SIGINT, prev_sigint)
 
 
+def _run_worker(repo_id: str, dest: Path, max_workers: int, json_mode: bool) -> int:
+    """Download `repo_id` into `dest`, printing the bytes hf_xet has received.
+
+    The parent reads `WORKER_PROGRESS_PREFIX <bytes>` lines from stdout. Without
+    --json, the usual Hugging Face progress bars show instead.
+    """
+    from huggingface_hub import snapshot_download
+
+    tqdm_class = None
+    reporter = None
+    if json_mode:
+        from tqdm import tqdm as _base_tqdm
+
+        received = [0]
+        lock = threading.Lock()
+
+        class _ByteCounter(_base_tqdm):
+            """Silent bar that counts snapshot_download's network-transfer bytes."""
+
+            def __init__(self, *args, **kwargs):
+                self._is_transfer = (kwargs.get("desc") or "") == "Downloading bytes"
+                kwargs["disable"] = True
+                super().__init__(*args, **kwargs)
+
+            def update(self, n=1):
+                if self._is_transfer and n:
+                    with lock:
+                        received[0] += int(n)
+
+        def _report() -> None:
+            last = -1
+            while True:
+                time.sleep(0.5)
+                with lock:
+                    cur = received[0]
+                if cur != last:
+                    print(f"{WORKER_PROGRESS_PREFIX}{cur}", flush=True)
+                    last = cur
+
+        tqdm_class = _ByteCounter
+        reporter = threading.Thread(target=_report, daemon=True)
+        reporter.start()
+
+    snapshot_download(
+        repo_id,
+        local_dir=str(dest),
+        max_workers=max_workers,
+        ignore_patterns=IGNORE_PATTERNS,
+        tqdm_class=tqdm_class,
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Fast Hugging Face CLI downloader for Flint (hf_xet)")
+    parser = argparse.ArgumentParser(description="Fast Hugging Face downloader for Flint (hf_xet)")
     parser.add_argument("repo_id", help="Hugging Face repo ID (owner/repo)")
     parser.add_argument("--dest", type=Path, default=None, help="Destination directory")
     parser.add_argument("--json", action="store_true", help="Emit JSON-lines progress")
     parser.add_argument("--workers", type=int, default=8, help="Concurrent download workers")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.worker:
+        return _run_worker(args.repo_id, args.dest, args.workers, json_mode=args.json)
     try:
         download_repo(args.repo_id, dest=args.dest, json_mode=args.json, max_workers=args.workers)
         return 0
