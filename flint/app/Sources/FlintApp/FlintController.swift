@@ -398,6 +398,7 @@ final class FlintController {
     private func canonicalId(forFlatName name: String) -> String {
         switch name {
         case "Qwen4-35B-A3B-Q4X-min": return Self.featuredModelId
+        case "Qwen4-35B-A3B-Q4X-min-heretic": return "latentmode/Qwen4-35B-A3B-Q4X-min-heretic"
         case "Qwen4-35B-A3B-oQ3e-mtp-coherent": return "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent"
         case "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": return "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic"
         default: return "local/\(name)"

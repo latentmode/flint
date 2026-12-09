@@ -3,6 +3,7 @@
 **Flint** is a single-model, Apple Silicon–specialized Metal 4 LLM inference engine and mixed-precision checkpoint build for **Qwen4-35B-A3B** (with vision, 1M-token SSD-backed context, and DFlash2 speculative decoding), forked from [Splash](https://github.com/incoai/splash) (Apache 2.0).
 
 - **Model Checkpoint on Hugging Face:** [`latentmode/Qwen4-35B-A3B-Q4X-min`](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min) (`34.35 GB`, **95.73% HumanEval**, vision + 1M context)
+- **Q4X-min Heretic variant:** [Model weights](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min-heretic) · [Build recipe, behavior tests and paired Flint benchmarks](flint/checkpoints/q4x-min-heretic/README.md).
 - **Drafter:** [`RadixArk/Qwen4-35B-A3B-Dflash2`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
 
 ---

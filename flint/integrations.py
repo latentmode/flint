@@ -79,6 +79,8 @@ def discover_models(models_dirs: list[Path] | None = None) -> list[dict[str, Any
             # Prefer canonical HF ID if folder matches known curated repo
             if model_id == "local/Qwen4-35B-A3B-Q4X-min":
                 model_id = "latentmode/Qwen4-35B-A3B-Q4X-min"
+            elif model_id == "local/Qwen4-35B-A3B-Q4X-min-heretic":
+                model_id = "latentmode/Qwen4-35B-A3B-Q4X-min-heretic"
             elif model_id == "local/Qwen4-35B-A3B-oQ3e-mtp-coherent":
                 model_id = "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent"
             elif model_id == "local/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic":
