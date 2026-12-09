@@ -52,9 +52,9 @@ inline float hyper_combined(float x, float branch, float weight) { return x + br
 
 // Prefill's rows, and a mix that injects nothing: a threadgroup of
 // kRowThreads threads per row; each thread holds its values of every stream.
-template <uint kNormHidden, bool kCombines>
+template <uint kNormHidden, bool kCombines, bool kBranchRowOffset = true, class BranchPtr = device const bfloat *>
 inline void hyper_norm_loaded_row(device float *streams, device const float *norm, device const float *inject,
-                                  device bfloat *normalized, device float *weights, device const bfloat *branch,
+                                  device bfloat *normalized, device float *weights, BranchPtr branch,
                                   constant HyperConnectionParams &p, uint row, uint tid, uint lane, uint sg,
                                   threadgroup float *scratch) {
   constexpr uint kNormValues = kNormHidden / kRowThreads; // per thread and stream
@@ -67,7 +67,8 @@ inline void hyper_norm_loaded_row(device float *streams, device const float *nor
     for (uint i = 0; i < kNormValues; ++i) xs[s][i] = x[s * kNormHidden + tid + i * kRowThreads];
   if (kCombines) {
     float b[kNormValues], w[kStreams];
-    for (uint i = 0; i < kNormValues; ++i) b[i] = float(branch[ulong(row) * kNormHidden + tid + i * kRowThreads]);
+    const ulong branch_base = kBranchRowOffset ? ulong(row) * kNormHidden : 0ul;
+    for (uint i = 0; i < kNormValues; ++i) b[i] = float(branch[branch_base + tid + i * kRowThreads]);
     for (uint s = 0; s < kStreams; ++s) w[s] = weights[row * kStreams + s];
     for (uint s = 0; s < kStreams; ++s)
       for (uint i = 0; i < kNormValues; ++i) {
@@ -106,9 +107,9 @@ inline void hyper_norm_loaded_row(device float *streams, device const float *nor
 // over every stream's values in order, and writes stream q's normalized
 // values. Combining, each thread stores its values of stream q, which the
 // dots of every quarter read once the threadgroup's stores are in memory.
-template <uint kNormHidden, bool kCombines>
+template <uint kNormHidden, bool kCombines, bool kBranchRowOffset = true, class BranchPtr = device const bfloat *>
 inline void hyper_norm_quarter_row(device float *streams, device const float *norm, device const float *inject,
-                                   device bfloat *normalized, device float *weights, device const bfloat *branch,
+                                   device bfloat *normalized, device float *weights, BranchPtr branch,
                                    constant HyperConnectionParams &p, uint row, uint thread_id, uint lane,
                                    uint simdgroup, threadgroup float *scratch, threadgroup float *scales) {
   constexpr uint kNormValues = kNormHidden / kRowThreads; // per thread and stream
@@ -121,7 +122,8 @@ inline void hyper_norm_quarter_row(device float *streams, device const float *no
   for (uint i = 0; i < kNormValues; ++i) mine[i] = x[q * kNormHidden + tid + i * kRowThreads];
   if (kCombines) {
     float b[kNormValues];
-    for (uint i = 0; i < kNormValues; ++i) b[i] = float(branch[ulong(row) * kNormHidden + tid + i * kRowThreads]);
+    const ulong branch_base = kBranchRowOffset ? ulong(row) * kNormHidden : 0ul;
+    for (uint i = 0; i < kNormValues; ++i) b[i] = float(branch[branch_base + tid + i * kRowThreads]);
     const float w = weights[row * kStreams + q];
     for (uint i = 0; i < kNormValues; ++i) {
       mine[i] = hyper_combined(mine[i], b[i], w);
@@ -210,6 +212,63 @@ inline void hyper_norm_quarter_row(device float *streams, device const float *no
   HYPER_NORM_KERNEL_PAIR(hyper_connection_combine_norm, hidden, true)
 
 HYPER_CONNECTION_NORM_WIDTHS(HYPER_NORM_KERNELS)
+
+inline bfloat hyper_moe_branch_value(device const bfloat *expert_output, device const uint *route_rows,
+                                     device const float *routing_weights, uint routes_per_row, uint hidden,
+                                     uint row, uint c) {
+  float value = 0.0f;
+  const ulong route = ulong(row) * routes_per_row;
+  for (uint slot = 0; slot < routes_per_row; ++slot) {
+    const uint grouped = route_rows[route + slot];
+    if (grouped == ~0u) continue;
+    value += routing_weights[route + slot] * float(expert_output[ulong(grouped) * hidden + c]);
+  }
+  return bfloat(value);
+}
+
+#define HYPER_MOE_NORM_ARGUMENTS                                                                                 \
+  device float *streams [[buffer(0)]], device const float *norm [[buffer(1)]],                                  \
+      device const float *inject [[buffer(2)]], device bfloat *normalized [[buffer(3)]],                        \
+      device float *weights [[buffer(4)]], device const bfloat *expert_output [[buffer(5)]],                    \
+      device const uint *route_rows [[buffer(6)]], device const float *routing_weights [[buffer(7)]]
+
+#define HYPER_MOE_NORM_KERNELS(hidden)                                                                          \
+  kernel void hyper_connection_moe_combine_norm_loaded_##hidden(                                                 \
+      HYPER_MOE_NORM_ARGUMENTS, constant HyperMoeCombineParams &p [[buffer(8)]],                                \
+      uint row [[threadgroup_position_in_grid]], uint tid [[thread_index_in_threadgroup]],                      \
+      uint lane [[thread_index_in_simdgroup]], uint sg [[simdgroup_index_in_threadgroup]]) {                    \
+    threadgroup float scratch[kSimdgroups * kStreams];                                                          \
+    threadgroup bfloat branch_tg[hidden];                                                                       \
+    if (row >= p.hyper.rows) return;                                                                            \
+    for (uint c = tid; c < hidden; c += kRowThreads)                                                            \
+      branch_tg[c] = hyper_moe_branch_value(expert_output, route_rows, routing_weights, p.routes_per_row,       \
+                                            hidden, row, c);                                                    \
+    threadgroup_barrier(mem_flags::mem_threadgroup);                                                            \
+    hyper_norm_loaded_row<hidden, true, false>(streams, norm, inject, normalized, weights,                      \
+                                               (threadgroup const bfloat *)branch_tg, p.hyper, row, tid, lane,  \
+                                               sg, scratch);                                                    \
+  }                                                                                                             \
+  kernel void hyper_connection_moe_combine_norm_quarters_##hidden(                                               \
+      HYPER_MOE_NORM_ARGUMENTS, constant HyperMoeCombineParams &p [[buffer(8)]],                                \
+      uint row [[threadgroup_position_in_grid]], uint thread_id [[thread_index_in_threadgroup]],                \
+      uint lane [[thread_index_in_simdgroup]], uint simdgroup [[simdgroup_index_in_threadgroup]]) {             \
+    threadgroup float scratch[kStreams * kSimdgroups];                                                          \
+    threadgroup float scales[kStreams];                                                                         \
+    threadgroup bfloat branch_tg[hidden];                                                                       \
+    if (row >= p.hyper.rows) return;                                                                            \
+    for (uint c = thread_id; c < hidden; c += HYPER_CONNECTION_NORM_QUARTER_THREADS)                            \
+      branch_tg[c] = hyper_moe_branch_value(expert_output, route_rows, routing_weights, p.routes_per_row,       \
+                                            hidden, row, c);                                                    \
+    threadgroup_barrier(mem_flags::mem_threadgroup);                                                            \
+    hyper_norm_quarter_row<hidden, true, false>(streams, norm, inject, normalized, weights,                     \
+                                                (threadgroup const bfloat *)branch_tg, p.hyper, row, thread_id, \
+                                                lane, simdgroup, scratch, scales);                              \
+  }
+
+HYPER_CONNECTION_NORM_WIDTHS(HYPER_MOE_NORM_KERNELS)
+
+#undef HYPER_MOE_NORM_KERNELS
+#undef HYPER_MOE_NORM_ARGUMENTS
 
 #undef HYPER_NORM_KERNELS
 #undef HYPER_NORM_KERNEL_PAIR

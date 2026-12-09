@@ -44,6 +44,13 @@ struct HyperLoopEntry final {
   metal::MetalBuffer stateGate, mixGate;
 };
 
+struct HyperMoeCombine final {
+  metal::MetalBuffer expertOutput;
+  metal::MetalBuffer routeRows;
+  metal::MetalBuffer routingWeights;
+  uint32_t routesPerRow = 0;
+};
+
 struct HyperConnection final {
   // streams[r] = rows of fp32 [streams][hidden], each a copy of embedding[r].
   static void addInit(metal::CommandGraph &graph, metal::MetalBuffer embedding, metal::MetalBuffer streams,
@@ -56,7 +63,8 @@ struct HyperConnection final {
   // reading the output prepares its own table.
   static void addNorm(metal::CommandGraph &graph, metal::MetalBuffer streams, const NormWeights &norm,
                       metal::MetalBuffer inject, metal::MetalBuffer normalized, metal::MetalBuffer weights,
-                      HyperShape shape, uint32_t rows, metal::MetalBuffer branch = {});
+                      HyperShape shape, uint32_t rows, metal::MetalBuffer branch = {},
+                      const HyperMoeCombine *moeCombine = nullptr);
   // silu(low / streams) in place or, with a table layout, into the table
   // alone, leaving `low` as it was: a mix's low step, where its down
   // projection does not apply it (LinearEpilogue::HyperLow).

@@ -136,6 +136,8 @@ struct ProjectionCalibration final {
   // decode-tile plan of more rows than the column tile holds, and the
   // register and staged tiles none but the int8 decode tiles' (decodeInt8).
   std::optional<MatrixLaw> matrixSplits = std::nullopt;
+  // Apple9 uses the simdgroup-staged matrix tile (gguf_matrix_* with kMatrixStageFC=1 and _m8 for <=8 rows).
+  bool matrixStage = false;
   // Most live rows the column tile (GgufColumn) runs on this family (up to
   // GGUF_COLUMN_LINEAR_MAX_ROWS); Apple9 Pro runs 3-row column tiles where the
   // 8-row register tile pays Table16 prep and loses fused HyperLow.
@@ -443,6 +445,8 @@ inline constexpr ProjectionCalibration kApple9Projection{
     // activations in decode and prefill, end to end unmeasured.
     .decodeInt8FromRows = kNever,
     .prefillInt8 = false,
+    .matrixSplits = kMatrixLaw,
+    .matrixStage = true,
 };
 inline constexpr ProjectionCalibration kApple9ProProjection = [] {
   ProjectionCalibration row = kApple9Projection;
