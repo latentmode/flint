@@ -68,6 +68,7 @@ export interface FlintState {
 
   opencode: IntegrationState;
   pi: IntegrationState;
+  t3code: IntegrationState;
   cliInstalled: boolean;
   toastMessage: string | null;
   logLines: string[];
@@ -88,8 +89,8 @@ export type FlintAction =
   | { type: "clearExtraModelsDir" }
   | { type: "refresh" }
   | { type: "refreshCatalog" }
-  | { type: "configureIntegration"; target: "opencode" | "pi" | "all" }
-  | { type: "launchClient"; client: "opencode" | "pi" }
+  | { type: "configureIntegration"; target: "opencode" | "pi" | "t3code" | "all" }
+  | { type: "launchClient"; client: "opencode" | "pi" | "t3code" }
   | { type: "installCLI" }
   | { type: "copyText"; text: string; label?: string }
   | { type: "clearLogs" }
@@ -155,6 +156,7 @@ export const DEFAULT_STATE: FlintState = {
 
   opencode: { installed: false, configured: false },
   pi: { installed: false, configured: false },
+  t3code: { installed: false, configured: false },
   cliInstalled: false,
   toastMessage: null,
   logLines: [],

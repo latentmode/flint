@@ -121,6 +121,7 @@ final class FlintController {
     // Integrations
     var opencode = IntegrationInfo()
     var pi = IntegrationInfo()
+    var t3code = IntegrationInfo()
     var cliInstalled: Bool = false
     var toastMessage: String? = nil
 
@@ -875,15 +876,19 @@ final class FlintController {
             guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
             let oc = obj["opencode"] as? [String: Any]
             let piObj = obj["pi"] as? [String: Any]
+            let t3Obj = obj["t3code"] as? [String: Any]
             let cliObj = obj["cli"] as? [String: Any]
             let ocInst = oc?["installed"] as? Bool ?? false
             let ocConf = oc?["configured"] as? Bool ?? false
             let piInst = piObj?["installed"] as? Bool ?? false
             let piConf = piObj?["configured"] as? Bool ?? false
+            let t3Inst = t3Obj?["installed"] as? Bool ?? false
+            let t3Conf = t3Obj?["configured"] as? Bool ?? false
             let cliInst = cliObj?["installed"] as? Bool ?? false
             await MainActor.run {
                 self.opencode = IntegrationInfo(installed: ocInst, configured: ocConf)
                 self.pi = IntegrationInfo(installed: piInst, configured: piConf)
+                self.t3code = IntegrationInfo(installed: t3Inst, configured: t3Conf)
                 self.cliInstalled = cliInst
             }
         }
@@ -916,7 +921,13 @@ final class FlintController {
             proc.waitUntilExit()
             refreshIntegrations()
             if proc.terminationStatus == 0 {
-                let label = target == "opencode" ? "OpenCode" : (target == "pi" ? "Pi" : "OpenCode & Pi")
+                let label: String
+                switch target {
+                case "opencode": label = "OpenCode"
+                case "pi": label = "Pi"
+                case "t3code": label = "T3 Code"
+                default: label = "Agents"
+                }
                 showToast("Connected \(label)")
             } else {
                 showToast("Setup failed")
@@ -945,6 +956,27 @@ final class FlintController {
     }
 
     func launchClientInTerminal(_ client: String) {
+        if client == "t3code" {
+            let appDirs = [
+                URL(fileURLWithPath: "/Applications", isDirectory: true),
+                FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true),
+            ]
+            for dir in appDirs {
+                if let entries = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+                    if let app = entries.first(where: {
+                        $0.pathExtension == "app" &&
+                        ($0.lastPathComponent.lowercased().contains("t3 code") || $0.lastPathComponent.lowercased() == "t3code.app")
+                    }) {
+                        NSWorkspace.shared.open(app)
+                        return
+                    }
+                }
+            }
+            if let url = URL(string: "https://t3.codes") {
+                NSWorkspace.shared.open(url)
+            }
+            return
+        }
         let bin = bundledCliPath?.path ?? "flint"
         let cmd = "\"\(bin)\" \(client) --port \(port)"
         let escaped = cmd.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")

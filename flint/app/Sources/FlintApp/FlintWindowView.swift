@@ -89,6 +89,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
 
     let opencode: BridgeIntegrationState
     let pi: BridgeIntegrationState
+    let t3code: BridgeIntegrationState
     let cliInstalled: Bool
     let toastMessage: String?
     let logLines: [String]
@@ -186,6 +187,10 @@ private struct BridgeSnapshot: Encodable, Equatable {
             pi: BridgeIntegrationState(
                 installed: ctrl.pi.installed,
                 configured: ctrl.pi.configured
+            ),
+            t3code: BridgeIntegrationState(
+                installed: ctrl.t3code.installed,
+                configured: ctrl.t3code.configured
             ),
             cliInstalled: ctrl.cliInstalled,
             toastMessage: ctrl.toastMessage,

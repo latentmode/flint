@@ -106,6 +106,33 @@ def pi_models_path() -> Path:
     return Path.home() / ".pi" / "agent" / "models.json"
 
 
+def t3code_config_path() -> Path:
+    home = os.environ.get("T3CODE_HOME", "").strip()
+    base = Path(home).expanduser() if home else (Path.home() / ".t3")
+    return base / "userdata" / "settings.json"
+
+
+def _has_bin(name: str, extra: list[Path] | None = None) -> bool:
+    if shutil.which(name):
+        return True
+    for p in extra or []:
+        if p.is_file() and os.access(p, os.X_OK):
+            return True
+    return False
+
+
+def _t3code_app_installed() -> bool:
+    app_dirs = [Path("/Applications"), Path.home() / "Applications"]
+    for d in app_dirs:
+        if not d.is_dir():
+            continue
+        for entry in d.iterdir():
+            low = entry.name.lower()
+            if entry.suffix == ".app" and ("t3 code" in low or low == "t3code.app"):
+                return True
+    return False
+
+
 def setup_opencode(
     port: int = 8000,
     api_key: str = "1234",
@@ -223,9 +250,84 @@ def setup_pi(
     }
 
 
+def setup_t3code(
+    port: int = 8000,
+    api_key: str = "1234",
+    models: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    path = t3code_config_path()
+    backup = _backup_file(path)
+    cfg = _load_json(path)
+    model_list = models or discover_models()
+    primary_model = model_list[0]["id"] if model_list else DEFAULT_MODELS[0]["id"]
+
+    # 1. Native OpenAI-compatible text generator for T3 Code (titles, commits, review)
+    text_gens = cfg.setdefault("textGenerators", {})
+    if not isinstance(text_gens, dict):
+        text_gens = {}
+        cfg["textGenerators"] = text_gens
+    text_gens["flint"] = {
+        "kind": "openaiCompatible",
+        "label": "Flint (local)",
+        "baseUrl": f"http://127.0.0.1:{port}/v1",
+        "apiKey": api_key,
+        "enabled": True,
+    }
+
+    # 2. Dedicated Flint provider instance (uses Flint's native Anthropic Messages API /v1/messages)
+    instances = cfg.setdefault("providerInstances", {})
+    if not isinstance(instances, dict):
+        instances = {}
+        cfg["providerInstances"] = instances
+
+    custom_models = [
+        {"slug": m["id"], "name": m["name"]}
+        for m in model_list
+    ]
+    existing_flint = instances.get("flint") if isinstance(instances.get("flint"), dict) else {}
+    existing_cfg = existing_flint.get("config") if isinstance(existing_flint.get("config"), dict) else {}
+    flint_cfg = dict(existing_cfg)
+    flint_cfg["customModels"] = custom_models
+
+    instances["flint"] = {
+        **existing_flint,
+        "driver": "claudeAgent",
+        "displayName": "Flint (local)",
+        "enabled": True,
+        "environment": [
+            {"name": "ANTHROPIC_BASE_URL", "value": f"http://127.0.0.1:{port}", "sensitive": False},
+            {"name": "ANTHROPIC_AUTH_TOKEN", "value": api_key, "sensitive": False},
+            {"name": "ANTHROPIC_API_KEY", "value": api_key, "sensitive": False},
+            {"name": "ANTHROPIC_MODEL", "value": primary_model, "sensitive": False},
+        ],
+        "config": flint_cfg,
+    }
+
+    # 3. Also bridge OpenCode and Pi providers inside T3 Code if installed locally
+    if _has_bin("opencode", [Path.home() / ".opencode/bin/opencode", Path("/opt/homebrew/bin/opencode")]):
+        setup_opencode(port=port, api_key=api_key, models=model_list)
+        oc_inst = instances.get("opencode") if isinstance(instances.get("opencode"), dict) else {}
+        instances["opencode"] = {**oc_inst, "driver": "opencode", "enabled": True}
+
+    if _has_bin("pi", [Path.home() / ".local/bin/pi", Path("/opt/homebrew/bin/pi")]):
+        setup_pi(port=port, api_key=api_key, models=model_list)
+        pi_inst = instances.get("pi") if isinstance(instances.get("pi"), dict) else {}
+        instances["pi"] = {**pi_inst, "driver": "pi", "enabled": True}
+
+    _write_json_atomic(path, cfg)
+    return {
+        "client": "t3code",
+        "path": str(path),
+        "backup": str(backup) if backup else None,
+        "models": [m["id"] for m in model_list],
+        "baseUrl": f"http://127.0.0.1:{port}/v1",
+    }
+
+
 def integration_status() -> dict[str, Any]:
     oc_path = opencode_config_path()
     pi_path = pi_models_path()
+    t3_path = t3code_config_path()
 
     oc_configured = False
     try:
@@ -239,10 +341,22 @@ def integration_status() -> dict[str, Any]:
     except Exception:
         pass
 
-    def _has_bin(name: str, extra: list[Path]) -> bool:
-        if shutil.which(name):
-            return True
-        return any(p.is_file() and os.access(p, os.X_OK) for p in extra)
+    t3_configured = False
+    try:
+        t3_cfg = _load_json(t3_path)
+        t3_configured = (
+            "flint" in (t3_cfg.get("providerInstances") or {})
+            or "flint" in (t3_cfg.get("textGenerators") or {})
+        )
+    except Exception:
+        pass
+
+    t3_installed = (
+        _t3code_app_installed()
+        or _has_bin("t3", [Path.home() / ".local/bin/t3", Path("/opt/homebrew/bin/t3")])
+        or _has_bin("t3code", [Path.home() / ".local/bin/t3code", Path("/opt/homebrew/bin/t3code")])
+        or t3_path.parent.exists()
+    )
 
     return {
         "opencode": {
@@ -254,6 +368,11 @@ def integration_status() -> dict[str, Any]:
             "installed": _has_bin("pi", [Path.home() / ".local/bin/pi", Path("/opt/homebrew/bin/pi")]),
             "configured": pi_configured,
             "config_path": str(pi_path),
+        },
+        "t3code": {
+            "installed": t3_installed,
+            "configured": t3_configured,
+            "config_path": str(t3_path),
         },
         "cli": {
             "installed": _has_bin("flint", [Path.home() / ".local/bin/flint", Path("/opt/homebrew/bin/flint"), Path("/usr/local/bin/flint")]),

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Run Qwen4-35B-A3B locally on your Mac at 160+ tok/s.</strong><br />
-  A fast, Apple Silicon–only Metal 4 inference engine and macOS menu bar app — with vision, 1M-token context, speculative decoding, and 1-click setup for OpenCode &amp; Pi.
+  A fast, Apple Silicon–only Metal 4 inference engine and macOS menu bar app — with vision, 1M-token context, speculative decoding, and 1-click setup for OpenCode, Pi &amp; T3 Code.
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ Installs **`Flint.app`** into `/Applications` and adds **`flint`** to your `PATH
 
 1. **Open Flint** from Applications — it lives in your macOS menu bar with live `tok/s` telemetry and a quick model switcher.
 2. **Download a model** in 1 click from the **Models** tab (or paste any Hugging Face URL / import a local folder or `.gguf` file).
-3. **Connect your coding agent** in 1 click from the **Agents** tab (**OpenCode**, **Pi**, or any OpenAI-compatible client at `http://127.0.0.1:8000/v1`).
+3. **Connect your coding agent** in 1 click from the **Agents** tab (**OpenCode**, **Pi**, **T3 Code**, or any OpenAI-compatible client at `http://127.0.0.1:8000/v1`).
 
 ### Or use the CLI
 
@@ -43,7 +43,8 @@ Installs **`Flint.app`** into `/Applications` and adds **`flint`** to your `PATH
 flint catalog                                          # List LatentMode models on Hugging Face
 flint download latentmode/Qwen4-35B-A3B-Q4X-min        # Fast hf-xet download
 flint serve --model latentmode/Qwen4-35B-A3B-Q4X-min   # Start the Metal 4 server (add --language-only to disable vision)
-flint setup all                                        # Wire up OpenCode & Pi configs automatically
+flint setup all                                        # Wire up OpenCode, Pi & T3 Code configs automatically
+flint setup t3code                                     # Configure T3 Code (~/.t3/userdata/settings.json)
 flint opencode                                         # Launch OpenCode connected to Flint
 ```
 

@@ -26,8 +26,8 @@ from flint import integrations as integ
 
 
 def _cmd_setup(argv: list[str]) -> int:
-    p = argparse.ArgumentParser(prog="flint setup", description="Configure OpenCode and/or Pi for Flint")
-    p.add_argument("target", nargs="?", default="all", choices=["all", "opencode", "pi", "status"])
+    p = argparse.ArgumentParser(prog="flint setup", description="Configure OpenCode, Pi, and/or T3 Code for Flint")
+    p.add_argument("target", nargs="?", default="all", choices=["all", "opencode", "pi", "t3code", "status"])
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--api-key", default="1234")
     p.add_argument("--models-dir", type=Path, action="append", default=None)
@@ -50,6 +50,8 @@ def _cmd_setup(argv: list[str]) -> int:
         results.append(integ.setup_opencode(port=args.port, api_key=args.api_key, models=models, set_default=args.set_default))
     if args.target in ("all", "pi"):
         results.append(integ.setup_pi(port=args.port, api_key=args.api_key, models=models))
+    if args.target == "t3code" or (args.target == "all" and integ.integration_status()["t3code"]["installed"]):
+        results.append(integ.setup_t3code(port=args.port, api_key=args.api_key, models=models))
 
     if args.json:
         print(json.dumps({"ok": True, "results": results}))
@@ -140,7 +142,7 @@ Usage:
   flint download <owner/repo>       Fast hf-xet download into ~/.flint/models/
   flint catalog                     List public LatentMode models on Hugging Face
   flint models                      List locally downloaded models
-  flint setup [all|opencode|pi]     Configure OpenCode and/or Pi for Flint
+  flint setup [all|opencode|pi|t3code] Configure OpenCode, Pi, and T3 Code for Flint
   flint opencode [--port PORT]      Launch OpenCode connected to the running server
   flint pi [--port PORT]            Launch Pi connected to the running server
   flint claude|codex|hermes         Launch other coding agents against Flint

@@ -141,6 +141,58 @@ export const AgentsView: React.FC<AgentsViewProps> = ({ state }) => {
 
             <Separator />
 
+            {/* T3 Code */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-foreground text-sm font-medium">
+                    T3 Code
+                  </span>
+                  {state.t3code.configured ? (
+                    <Chip color="success" size="sm" variant="soft">
+                      Connected
+                    </Chip>
+                  ) : state.t3code.installed ? (
+                    <Chip color="accent" size="sm" variant="soft">
+                      Detected
+                    </Chip>
+                  ) : null}
+                </div>
+                <p className="text-muted truncate text-xs">
+                  {state.t3code.configured
+                    ? "~/.t3/userdata/settings.json"
+                    : "Configure Flint provider & text generator for T3 Code"}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {state.t3code.installed && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onPress={() =>
+                      sendAction({ type: "launchClient", client: "t3code" })
+                    }
+                  >
+                    Open
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant={state.t3code.configured ? "tertiary" : "primary"}
+                  onPress={() =>
+                    sendAction({
+                      type: "configureIntegration",
+                      target: "t3code",
+                    })
+                  }
+                >
+                  {state.t3code.configured ? "Sync" : "Connect"}
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
             {/* Flint CLI */}
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
