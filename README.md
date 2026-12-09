@@ -52,35 +52,55 @@
 
 ## Quickstart
 
-### 1. Build from Source (macOS 26.4+, Xcode Command Line Tools)
+### Option A — Homebrew (Recommended — installs `Flint.app` + `flint` CLI)
+```bash
+brew install --cask --no-quarantine latentmode/tap/flint
+```
+*(Installs **`Flint.app`** into `/Applications` and puts the **`flint`** CLI on your `PATH`. `--no-quarantine` is needed because the app is currently ad-hoc signed rather than Apple-notarized.)*
+
+### Option B — Direct `.dmg` Download
+1. Download **`Flint-0.2.0-arm64.dmg`** from [GitHub Releases](https://github.com/latentmode/flint/releases/latest).
+2. Drag **`Flint.app`** to `/Applications` (on first open, if macOS Gatekeeper prompts, run `xattr -dr com.apple.quarantine /Applications/Flint.app` once).
+3. Launch **Flint** — it lives quietly in your **macOS menu bar** with:
+   - **Fast in-UI model downloads** (multi-connection `hf-xet` with live GB & MB/s progress) for `Qwen4-35B-A3B-Q4X-min`, `oQ3e-coherent`, `oQ3e-heretic`, `DFlash2`, or any custom Hugging Face `owner/repo`
+   - **1-click Start / Stop**, Vision toggle, DFlash2 toggle, port & memory cap
+   - **1-click OpenCode, Pi, and `flint` CLI setup**
+
+### Option C — CLI Workflow (OpenCode, Pi, Claude Code, Codex)
+```bash
+# 1. Fast hf-xet download (or skip — `flint serve` auto-downloads on first run)
+flint download latentmode/Qwen4-35B-A3B-Q4X-min
+
+# 2. Serve with vision + 1M context + DFlash2 speculative decoding
+flint serve \
+  --model latentmode/Qwen4-35B-A3B-Q4X-min \
+  --draft-model RadixArk/Qwen4-35B-A3B-Dflash2 \
+  --max-memory 35G
+# Add --language-only to disable vision and save RAM.
+
+# 3. Connect OpenCode or Pi (in a second terminal)
+flint setup all      # Adds Flint provider + models to OpenCode & Pi configs (with automatic backups)
+flint opencode       # Or launch OpenCode directly connected to the running Flint server
+flint pi             # Or launch Pi directly connected to the running Flint server
+```
+
+### Option D — Build from Source (macOS 26.4+, Xcode Command Line Tools)
 ```bash
 git clone https://github.com/latentmode/flint.git
 cd flint
 make -j10
-```
-
-### 2. Serve `Qwen4-35B-A3B-Q4X-min`
-```bash
-# OpenAI-compatible API on http://127.0.0.1:8000 (vision ON, 1M context, DFlash2)
-./flint/run.sh
-
-# Text-only mode (disables vision tower to save memory)
-./flint/run.sh --no-vision
-
-# Custom port, memory cap, or local model path
-./flint/run.sh --port 8001 --max-memory 35G --model-dir /path/to/Qwen4-35B-A3B-Q4X-min
-
-# One-shot CLI query against a running server
-./flint/run.sh --prompt "Write a fast radix sort in C++20."
+./flint/bin/flint --help
 ```
 
 ---
 
 ## Repository Extras (`flint/`)
 
-- [`flint/run.sh`](flint/run.sh) — Convenience CLI & OpenAI API server launcher (`--no-vision`, `--prompt`, etc.).
+- [`flint/app/`](flint/app/) — Native SwiftUI macOS menu bar app (`Flint.app`) with in-UI `hf-xet` downloads and 1-click OpenCode/Pi/CLI setup.
+- [`flint/bin/flint`](flint/bin/flint) & [`flint/cli.py`](flint/cli.py) — Unified `flint` CLI (`serve`, `download`, `models`, `setup`, `opencode`, `pi`, `claude`, `codex`, `app`).
+- [`flint/scripts/build_dmg.sh`](flint/scripts/build_dmg.sh) — Self-contained `Flint.app` + compressed `.dmg` packager.
 - [`flint/tools/build_q4x.py`](flint/tools/build_q4x.py) — Standalone MLX imatrix clip-search builder for `Qwen4-35B-A3B-Q4X-min`.
-- [`flint/dflash_distill/`](flint/dflash_distill/) — Reusable on-policy DFlash2 MLX distillation pipeline (`collect_onpolicy.py`, `extract_hidden.py`, `train_dflash2.py`, `train_dflash2_lora.py`) for domain-specific speculative drafter tuning.
+- [`flint/dflash_distill/`](flint/dflash_distill/) — Reusable on-policy DFlash2 MLX distillation pipeline (`collect_onpolicy.py`, `extract_hidden.py`, `train_dflash2.py`, `train_dflash2_lora.py`).
 
 ---
 

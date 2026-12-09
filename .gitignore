@@ -10,4 +10,5 @@ __pycache__/
 .ruff_cache/
 dist/
 app/.build/
+flint/app/.build/
 install/download-token

@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""
+Unified Flint CLI entrypoint:
+  flint serve ...            Run the local Metal 4 server
+  flint download <owner/repo> Fast hf-xet download into ~/.flint/models/
+  flint models               List locally downloaded models
+  flint setup [opencode|pi|all] Configure OpenCode & Pi automatically
+  flint opencode|pi|claude|codex|hermes  Launch coding agent against running Flint server
+  flint app                  Open Flint.app in the macOS menu bar
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from flint import download as dl
+from flint import integrations as integ
+
+
+def _cmd_setup(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="flint setup", description="Configure OpenCode and/or Pi for Flint")
+    p.add_argument("target", nargs="?", default="all", choices=["all", "opencode", "pi", "status"])
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--api-key", default="1234")
+    p.add_argument("--models-dir", type=Path, action="append", default=None)
+    p.add_argument("--set-default", action="store_true", help="Set Flint as OpenCode's default model")
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args(argv)
+
+    if args.target == "status":
+        st = integ.integration_status()
+        if args.json:
+            print(json.dumps(st))
+        else:
+            for k, v in st.items():
+                print(f"{k:10s}: {v}")
+        return 0
+
+    models = integ.discover_models(args.models_dir)
+    results = []
+    if args.target in ("all", "opencode"):
+        results.append(integ.setup_opencode(port=args.port, api_key=args.api_key, models=models, set_default=args.set_default))
+    if args.target in ("all", "pi"):
+        results.append(integ.setup_pi(port=args.port, api_key=args.api_key, models=models))
+
+    if args.json:
+        print(json.dumps({"ok": True, "results": results}))
+    else:
+        for r in results:
+            print(f"Configured {r['client']} -> {r['path']} ({len(r['models'])} models)")
+            if r.get("backup"):
+                print(f"  backup: {r['backup']}")
+    return 0
+
+
+def _cmd_models(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="flint models", description="List local Flint models")
+    p.add_argument("--models-dir", type=Path, action="append", default=None)
+    p.add_argument("--json", action="store_true")
+    args = p.parse_args(argv)
+
+    dirs = args.models_dir or [dl.default_models_root()]
+    items = []
+    for root in dirs:
+        if not root.is_dir():
+            continue
+        for entry in sorted(root.iterdir()):
+            if not entry.is_dir() or entry.name.startswith(".") or entry.name.startswith("_"):
+                continue
+            if (entry / "config.json").is_file():
+                items.append({"id": f"local/{entry.name}", "path": str(entry)})
+            else:
+                for sub in sorted(entry.iterdir()):
+                    if sub.is_dir() and (sub / "config.json").is_file():
+                        items.append({"id": f"{entry.name}/{sub.name}", "path": str(sub)})
+    if args.json:
+        print(json.dumps(items))
+    else:
+        if not items:
+            print(f"No local models in {dirs[0]}.")
+            print("Run: flint download latentmode/Qwen4-35B-A3B-Q4X-min")
+        for it in items:
+            print(f"  {it['id']}  ({it['path']})")
+    return 0
+
+
+def _cmd_app(_: list[str]) -> int:
+    candidates = [
+        Path("/Applications/Flint.app"),
+        Path.home() / "Applications" / "Flint.app",
+    ]
+    for app in candidates:
+        if app.exists():
+            return subprocess.call(["open", str(app)])
+    print("Flint.app not found in /Applications. Install via: brew install --cask latentmode/tap/flint", file=sys.stderr)
+    return 1
+
+
+def _print_help() -> None:
+    print(
+        """Flint — Apple Silicon (M3–M6) Metal 4 inference engine for Qwen4-35B-A3B
+
+Usage:
+  flint serve [options]             Serve a model (auto-downloads from Hugging Face)
+  flint download <owner/repo>       Fast hf-xet download into ~/.flint/models/
+  flint models                      List locally downloaded models
+  flint setup [all|opencode|pi]     Configure OpenCode and/or Pi for Flint
+  flint opencode [--port PORT]      Launch OpenCode connected to the running server
+  flint pi [--port PORT]            Launch Pi connected to the running server
+  flint claude|codex|hermes         Launch other coding agents against Flint
+  flint app                         Open Flint.app in the macOS status bar
+
+Quick start:
+  flint serve --model latentmode/Qwen4-35B-A3B-Q4X-min \\
+              --draft-model RadixArk/Qwen4-35B-A3B-Dflash2 --max-memory 35G
+  flint setup all
+  flint opencode
+"""
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args or args[0] in ("-h", "--help"):
+        _print_help()
+        return 0
+    cmd, rest = args[0], args[1:]
+    if cmd == "setup":
+        return _cmd_setup(rest)
+    if cmd == "download":
+        return dl.main(rest)
+    if cmd == "models":
+        return _cmd_models(rest)
+    if cmd == "app":
+        return _cmd_app(rest)
+    if cmd == "serve":
+        # If the user passed --model owner/repo without --model-dir, check ~/.flint/models/owner/repo first!
+        if "--model-dir" not in rest and "--model" in rest:
+            idx = rest.index("--model")
+            if idx + 1 < len(rest):
+                repo = rest[idx + 1]
+                if "/" in repo:
+                    try:
+                        local = dl.target_dir_for(repo)
+                        if (local / "config.json").is_file():
+                            rest = [*rest, "--model-dir", str(local)]
+                    except ValueError:
+                        pass
+        if "--draft-model" in rest:
+            idx = rest.index("--draft-model")
+            if idx + 1 < len(rest):
+                drepo = rest[idx + 1]
+                if "/" in drepo and not Path(drepo).exists():
+                    try:
+                        dlocal = dl.target_dir_for(drepo)
+                        if (dlocal / "config.json").is_file():
+                            rest[idx + 1] = str(dlocal)
+                    except ValueError:
+                        pass
+        os.chdir(ROOT)
+        from install import launcher
+        return launcher.main(["serve", *rest])
+    if cmd in ("opencode", "pi", "claude", "codex", "hermes", "--version"):
+        os.chdir(ROOT)
+        from install import launcher
+        return launcher.main([cmd, *rest])
+
+    print(f"flint: unknown command {cmd!r}. Run 'flint --help'.", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
