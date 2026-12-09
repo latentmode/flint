@@ -19,18 +19,32 @@ fi
 echo "==> [1/5] Ensuring Metal 4 engine binaries are built..."
 (cd "$ROOT" && make -j10 build/splash build/splash.metallib build/host-step.metallib)
 
-echo "==> [2/5] Building Flint SwiftUI menu bar app (release)..."
+echo "==> [2/6] Building Flint HeroUI desktop web bundle..."
+if [[ -d "$ROOT/flint/webui" ]]; then
+  if command -v bun >/dev/null 2>&1; then
+    (cd "$ROOT/flint/webui" && { [[ -d node_modules ]] || bun install --frozen-lockfile; } && bun run build)
+  else
+    (cd "$ROOT/flint/webui" && { [[ -d node_modules ]] || npm ci; } && npm run build)
+  fi
+fi
+
+echo "==> [3/6] Building Flint SwiftUI menu bar app (release)..."
 (cd "$ROOT/flint/app" && swift build -c release)
 SWIFT_BIN="$(cd "$ROOT/flint/app" && swift build -c release --show-bin-path)/Flint"
 
 rm -rf "$OUT_DIR/Flint.app" "$OUT_DIR/dmg-stage"
 mkdir -p "$OUT_DIR/Flint.app/Contents/MacOS" \
          "$OUT_DIR/Flint.app/Contents/Resources/bin" \
+         "$OUT_DIR/Flint.app/Contents/Resources/webui" \
          "$OUT_DIR/Flint.app/Contents/Resources/runtime/engine" \
          "$OUT_DIR/Flint.app/Contents/Resources/runtime/flint"
 
-echo "==> [3/5] Generating Flint.icns and assembling Flint.app..."
+echo "==> [4/6] Generating Flint.icns and assembling Flint.app..."
 swift "$ROOT/flint/scripts/make_icon.swift" "$OUT_DIR/Flint.app/Contents/Resources/Flint.icns"
+
+if [[ -d "$ROOT/flint/webui/dist" ]]; then
+  rsync -a "$ROOT/flint/webui/dist/" "$OUT_DIR/Flint.app/Contents/Resources/webui/"
+fi
 
 cp "$SWIFT_BIN" "$OUT_DIR/Flint.app/Contents/MacOS/Flint"
 chmod +x "$OUT_DIR/Flint.app/Contents/MacOS/Flint"
@@ -95,7 +109,7 @@ NOTARY_PROFILE="${FLINT_NOTARY_PROFILE:-}"
 ENTITLEMENTS="$ROOT/flint/scripts/entitlements.plist"
 
 if [[ "$SIGN_ID" != "-" ]]; then
-  echo "==> [4/5] Developer ID signing Flint.app (inside-out, Hardened Runtime)..."
+  echo "==> [5/6] Developer ID signing Flint.app (inside-out, Hardened Runtime)..."
   # Sign all nested shared libraries (.dylib / .so) first
   while IFS= read -r -d '' f; do
     if file -b "$f" | grep -q "Mach-O"; then
@@ -116,13 +130,13 @@ if [[ "$SIGN_ID" != "-" ]]; then
   codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" \
     "$OUT_DIR/Flint.app"
 else
-  echo "==> [4/5] Ad-hoc signing Flint.app..."
+  echo "==> [5/6] Ad-hoc signing Flint.app..."
   codesign --force --deep --sign - "$OUT_DIR/Flint.app"
 fi
 
 codesign --verify --deep --strict "$OUT_DIR/Flint.app"
 
-echo "==> [5/5] Creating compressed DMG..."
+echo "==> [6/6] Creating compressed DMG..."
 DMG_PATH="$OUT_DIR/Flint-${VERSION}-arm64.dmg"
 rm -f "$DMG_PATH"
 mkdir -p "$OUT_DIR/dmg-stage"

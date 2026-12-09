@@ -11,4 +11,6 @@ __pycache__/
 dist/
 app/.build/
 flint/app/.build/
+flint/webui/node_modules/
+flint/webui/dist/
 install/download-token

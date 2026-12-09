@@ -197,6 +197,21 @@ final class FlintController {
         return URL(fileURLWithPath: "/usr/bin/env")
     }
 
+    var webuiRoot: URL? {
+        let fm = FileManager.default
+        if let res = Bundle.main.resourceURL {
+            let bundled = res.appendingPathComponent("webui", isDirectory: true)
+            if fm.fileExists(atPath: bundled.appendingPathComponent("index.html").path) {
+                return bundled
+            }
+        }
+        let dev = runtimeRoot.appendingPathComponent("flint/webui/dist", isDirectory: true)
+        if fm.fileExists(atPath: dev.appendingPathComponent("index.html").path) {
+            return dev
+        }
+        return nil
+    }
+
     var baseURLString: String { "http://127.0.0.1:\(port)/v1" }
 
     var selectedModelDisplayName: String {
@@ -845,9 +860,17 @@ final class FlintController {
     }
 
     func copyBaseURL() {
+        copyText(baseURLString, label: "Copied endpoint")
+    }
+
+    func copyText(_ text: String, label: String? = nil) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(baseURLString, forType: .string)
-        showToast("Copied endpoint")
+        NSPasteboard.general.setString(text, forType: .string)
+        showToast(label ?? "Copied")
+    }
+
+    func clearLogs() {
+        logLines.removeAll()
     }
 
     func revealInFinder(_ path: String) {

@@ -36,12 +36,12 @@ struct FlintApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        // Full native macOS management window
+        // Full native macOS management window (HeroUI v3 via WKWebView)
         Window("Flint", id: "main") {
             FlintWindowView(ctrl: controller)
         }
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 740, height: 500)
+        .defaultSize(width: 820, height: 560)
         .windowResizability(.contentMinSize)
     }
 }
