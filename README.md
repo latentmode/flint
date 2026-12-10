@@ -57,7 +57,8 @@ Flint discovers every public `latentmode` checkpoint on Hugging Face automatical
 | Model | Size | Notes |
 |---|---:|---|
 | [`latentmode/Qwen4-35B-A3B-Q4X-min`](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min) | 34.4 GB | Flagship mixed-precision build (**95.73% HumanEval**, vision, 1M context) |
-| [`latentmode/Qwen4-35B-A3B-Q4X-min-heretic`](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min-heretic) | 34.4 GB | Heretic variant ([recipe & paired evals](flint/checkpoints/q4x-min-heretic/README.md)) |
+| [`latentmode/Qwen4-35B-A3B-Q4X-min-heretic`](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min-heretic) | 34.4 GB | Half-strength Heretic variant ([recipe & paired evals](flint/checkpoints/q4x-min-heretic/README.md)) |
+| [`latentmode/Qwen4-35B-A3B-Q4X-min-heretic-heavy`](https://huggingface.co/latentmode/Qwen4-35B-A3B-Q4X-min-heretic-heavy) | 34.4 GB | Full-strength Heretic variant ([build and benchmarks](https://github.com/latentmode/Qwen4-35B-A3B-Q4X-min-heretic-heavy)) |
 | [`latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent`](https://huggingface.co/latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent) | 24.2 GB | Compact 3-bit checkpoint for tighter memory budgets |
 | [`latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic`](https://huggingface.co/latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic) | 24.2 GB | Compact 3-bit Heretic variant |
 | [`RadixArk/Qwen4-35B-A3B-Dflash2`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2) | ~1.5 GB | DFlash2 speculative drafter (1-click toggle in Models) |
