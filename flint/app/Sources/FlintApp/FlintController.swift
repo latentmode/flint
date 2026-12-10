@@ -159,7 +159,8 @@ final class FlintController {
         self.appearance = FlintAppearance(rawValue: d.string(forKey: "flint.appearance") ?? "") ?? .dark
         self.visionEnabled = d.object(forKey: "flint.visionEnabled") == nil ? true : d.bool(forKey: "flint.visionEnabled")
         self.speculativeEnabled = d.object(forKey: "flint.speculativeEnabled") == nil ? true : d.bool(forKey: "flint.speculativeEnabled")
-        self.kvFormat = d.string(forKey: "flint.kvFormat") ?? "int8"
+        let gb = Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024 * 1024))
+        self.kvFormat = d.string(forKey: "flint.kvFormat") ?? (gb <= 32 ? "nvfp4" : "int8")
         let savedPort = d.integer(forKey: "flint.port")
         self.port = savedPort > 0 ? savedPort : 8000
         self.apiKey = d.string(forKey: "flint.apiKey") ?? "1234"
@@ -168,7 +169,6 @@ final class FlintController {
         if let savedMem = d.string(forKey: "flint.maxMemory"), !savedMem.isEmpty {
             self.maxMemory = savedMem
         } else {
-            let gb = Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024 * 1024))
             let target = max(16, min(gb - 10, Int(Double(gb) * 0.74)))
             self.maxMemory = "\(target)G"
         }
@@ -803,7 +803,7 @@ final class FlintController {
         if !visionEnabled {
             args += ["--language-only"]
         }
-        if kvFormat == "nvfp4" && selectedModelId.localizedCaseInsensitiveContains("Qwen4-35B-A3B") {
+        if kvFormat == "nvfp4" && selectedModelId.localizedCaseInsensitiveContains("Qwen4") {
             args += ["--kv-format", "nvfp4"]
         }
 

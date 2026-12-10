@@ -174,6 +174,22 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "app":
         return _cmd_app(rest)
     if cmd == "serve":
+        # Auto-default --kv-format nvfp4 on <=32 GB Macs for Qwen4 models when not explicitly specified.
+        has_kv = any(a == "--kv-format" or a.startswith("--kv-format=") for a in rest)
+        if not has_kv:
+            model_arg = ""
+            for i, a in enumerate(rest):
+                if a in ("--model", "--model-dir") and i + 1 < len(rest):
+                    model_arg += " " + rest[i + 1]
+                elif a.startswith("--model=") or a.startswith("--model-dir="):
+                    model_arg += " " + a.split("=", 1)[1]
+            if "qwen4" in model_arg.lower():
+                try:
+                    mem_bytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+                    if mem_bytes <= 34 * (1024**3):
+                        rest = [*rest, "--kv-format", "nvfp4"]
+                except (ValueError, OSError, AttributeError):
+                    pass
         # If the user passed --model owner/repo without --model-dir, check ~/.flint/models/owner/repo first!
         if "--model-dir" not in rest and "--model" in rest:
             idx = rest.index("--model")

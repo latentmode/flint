@@ -164,14 +164,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
 
           <Separator />
 
-          {/* KV Cache precision (Splash 1.8.0 NVFP4 4-bit KV) */}
+          {/* KV Cache precision (NVFP4 4-bit KV, auto-default on <=32 GB Macs) */}
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-col gap-0.5">
-              <span className="text-foreground text-sm font-medium">
-                KV cache
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-foreground text-sm font-medium">
+                  KV cache
+                </span>
+                {state.physicalMemoryGB > 0 && state.physicalMemoryGB <= 32 && (
+                  <span className="rounded-full bg-emerald-500/12 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+                    4-bit recommended
+                  </span>
+                )}
+              </div>
               <span className="text-muted text-xs">
-                4-bit NVFP4 holds 71% more context on Qwen4-35B-A3B
+                {state.physicalMemoryGB > 0 && state.physicalMemoryGB <= 32
+                  ? `4-bit NVFP4 frees ~42% KV RAM on ${state.physicalMemoryGB} GB Macs for faster experts`
+                  : "4-bit NVFP4 holds 71% more context and speeds up 128K–256K sessions"}
               </span>
             </div>
             <ToggleButtonGroup
