@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ArrowDownToLine,
   ArrowRotateRight,
+  Copy,
   FolderOpen,
   FolderPlus,
   Pause,
@@ -31,6 +32,23 @@ import {
 interface ModelsViewProps {
   state: FlintState;
 }
+
+const CopyableId: React.FC<{ text: string; label?: string }> = ({
+  text,
+  label = "Copied model ID",
+}) => (
+  <Tooltip delay={250}>
+    <button
+      type="button"
+      onClick={() => sendAction({ type: "copyText", text, label })}
+      className="group text-muted hover:text-foreground inline-flex min-w-0 max-w-full cursor-[var(--cursor-interactive)] items-center gap-1.5 text-left transition-colors"
+    >
+      <span className="font-mono-data selectable truncate text-xs">{text}</span>
+      <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-80" />
+    </button>
+    <Tooltip.Content>Copy {text}</Tooltip.Content>
+  </Tooltip>
+);
 
 const DownloadProgressBlock: React.FC<{ dl: DownloadState }> = ({ dl }) => {
   const pct = Math.max(0, Math.min(100, dl.pct));
@@ -438,10 +456,8 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                               </Chip>
                             )}
                           </div>
-                          <div className="text-muted flex items-center gap-2 text-xs">
-                            <span className="font-mono-data truncate">
-                              {item.id}
-                            </span>
+                          <div className="text-muted flex min-w-0 items-center gap-2 text-xs">
+                            <CopyableId text={item.id} />
                             {sizeLabel && (
                               <>
                                 <span aria-hidden="true">·</span>
@@ -613,9 +629,9 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                             </Chip>
                           )}
                         </div>
-                        <span className="text-muted font-mono-data truncate text-xs">
-                          {model.id}
-                        </span>
+                        <div className="flex min-w-0 items-center">
+                          <CopyableId text={model.id} />
+                        </div>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-1.5">
@@ -662,9 +678,12 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                     </Chip>
                   )}
                 </div>
-                <span className="text-muted font-mono-data truncate text-xs">
-                  {state.defaultDraftRepo}
-                </span>
+                <div className="flex min-w-0 items-center">
+                  <CopyableId
+                    text={state.defaultDraftRepo}
+                    label="Copied drafter ID"
+                  />
+                </div>
                 <span className="text-muted/85 mt-0.5 text-xs leading-snug">
                   {state.draftInstalled
                     ? `Auto-selected for ${state.activeDraftFamily}.`

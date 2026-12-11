@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ArrowDownToLine, Cube, Gear, Play, Stop, Terminal } from "@gravity-ui/icons";
+import { ArrowDownToLine, Copy, Cube, Gear, Play, Stop, Terminal } from "@gravity-ui/icons";
 import { Button, Chip, ProgressBar, Separator, Spinner, Tooltip } from "@heroui/react";
 import { DEFAULT_STATE, type FlintState, sendAction } from "./bridge";
 import { FlintLogo } from "./components/FlintLogo";
@@ -273,11 +273,29 @@ export function App() {
               </div>
             )}
 
-            <div className="text-muted truncate text-xs">
-              {state.installedModels.length > 0 || isActive
-                ? state.selectedModelName
-                : "Download a model to start"}
-            </div>
+            {state.installedModels.length > 0 || isActive ? (
+              <Tooltip delay={250}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    sendAction({
+                      type: "copyText",
+                      text: state.selectedModelId,
+                      label: "Copied model ID",
+                    })
+                  }
+                  className="group text-muted hover:text-foreground inline-flex min-w-0 max-w-full cursor-[var(--cursor-interactive)] items-center gap-1 text-left text-xs transition-colors"
+                >
+                  <span className="truncate">{state.selectedModelName}</span>
+                  <Copy className="size-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-80" />
+                </button>
+                <Tooltip.Content>Copy {state.selectedModelId}</Tooltip.Content>
+              </Tooltip>
+            ) : (
+              <div className="text-muted truncate text-xs">
+                Download a model to start
+              </div>
+            )}
 
             {isStarting && state.startupDetail && (
               <div className="text-accent truncate text-[11px]">
