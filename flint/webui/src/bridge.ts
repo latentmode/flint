@@ -44,6 +44,27 @@ export interface IntegrationState {
   configured: boolean;
 }
 
+export type UpdatePhase =
+  | "idle"
+  | "checking"
+  | "upToDate"
+  | "available"
+  | "downloading"
+  | "installing"
+  | "error";
+
+export interface UpdateState {
+  currentVersion: string;
+  latestVersion: string | null;
+  releaseURL: string | null;
+  assetSizeBytes: number;
+  phase: UpdatePhase;
+  downloadPct: number;
+  downloadedBytes: number;
+  totalBytes: number;
+  errorMessage: string | null;
+}
+
 export interface FlintState {
   featuredModelId: string;
   featuredModelName: string;
@@ -91,6 +112,7 @@ export interface FlintState {
   pi: IntegrationState;
   t3code: IntegrationState;
   cliInstalled: boolean;
+  update: UpdateState;
   toastMessage: string | null;
   logLines: string[];
 }
@@ -124,7 +146,10 @@ export type FlintAction =
   | { type: "setKvFormat"; value: KvFormat }
   | { type: "setPort"; value: number }
   | { type: "setMaxMemory"; value: string }
-  | { type: "setApiKey"; value: string };
+  | { type: "setApiKey"; value: string }
+  | { type: "checkForUpdates" }
+  | { type: "installUpdate" }
+  | { type: "openReleaseNotes" };
 
 declare global {
   interface Window {
@@ -233,6 +258,17 @@ export const DEFAULT_STATE: FlintState = {
   pi: { installed: false, configured: false },
   t3code: { installed: false, configured: false },
   cliInstalled: false,
+  update: {
+    currentVersion: "0.0.0",
+    latestVersion: null,
+    releaseURL: null,
+    assetSizeBytes: 0,
+    phase: "idle",
+    downloadPct: 0,
+    downloadedBytes: 0,
+    totalBytes: 0,
+    errorMessage: null,
+  },
   toastMessage: null,
   logLines: [],
 };

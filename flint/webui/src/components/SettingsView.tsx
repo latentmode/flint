@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, TrashBin } from "@gravity-ui/icons";
+import { ArrowDownToLine, ArrowUpRightFromSquare, Copy, TrashBin } from "@gravity-ui/icons";
 import {
   Button,
+  Chip,
   Input,
+  ProgressBar,
   ScrollShadow,
   Separator,
+  Spinner,
   Switch,
   ToggleButton,
   ToggleButtonGroup,
@@ -14,6 +17,7 @@ import {
   type AppearanceMode,
   type FlintState,
   type KvFormat,
+  formatBytes,
   sendAction,
 } from "../bridge";
 
@@ -312,6 +316,112 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
               </div>
             </>
           )}
+
+          <Separator />
+
+          {/* App Updates (OTA) */}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-foreground text-sm font-medium">
+                    Updates
+                  </span>
+                  <Chip size="sm" variant="soft">
+                    v{state.update.currentVersion}
+                  </Chip>
+                  {state.update.phase === "available" && state.update.latestVersion && (
+                    <Chip color="accent" size="sm" variant="soft">
+                      v{state.update.latestVersion} available
+                    </Chip>
+                  )}
+                  {state.update.phase === "upToDate" && (
+                    <Chip color="success" size="sm" variant="soft">
+                      Up to date
+                    </Chip>
+                  )}
+                </div>
+                <span className="text-muted truncate text-xs">
+                  {state.update.phase === "checking"
+                    ? "Checking GitHub Releases…"
+                    : state.update.phase === "downloading"
+                    ? `Downloading v${state.update.latestVersion} (${formatBytes(state.update.downloadedBytes)} / ${formatBytes(state.update.totalBytes)})`
+                    : state.update.phase === "installing"
+                    ? "Verifying signature and installing update…"
+                    : state.update.phase === "error"
+                    ? state.update.errorMessage || "Update failed"
+                    : state.update.phase === "available" && state.update.latestVersion
+                    ? `Signed & notarized OTA update ready (${formatBytes(state.update.assetSizeBytes)})`
+                    : "Automatic background check via GitHub Releases"}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                {state.update.releaseURL && state.update.phase === "available" && (
+                  <Tooltip delay={200}>
+                    <Button
+                      isIconOnly
+                      aria-label="View release notes"
+                      className="text-muted hover:text-foreground"
+                      size="sm"
+                      variant="ghost"
+                      onPress={() => sendAction({ type: "openReleaseNotes" })}
+                    >
+                      <ArrowUpRightFromSquare className="size-3.5" />
+                    </Button>
+                    <Tooltip.Content>Release notes</Tooltip.Content>
+                  </Tooltip>
+                )}
+
+                {state.update.phase === "available" || (state.update.phase === "error" && state.update.latestVersion) ? (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onPress={() => sendAction({ type: "installUpdate" })}
+                  >
+                    <ArrowDownToLine className="size-3.5" />
+                    Update &amp; restart
+                  </Button>
+                ) : state.update.phase === "downloading" || state.update.phase === "installing" ? (
+                  <Button isDisabled size="sm" variant="tertiary">
+                    <Spinner size="sm" color="current" />
+                    {state.update.phase === "installing"
+                      ? "Installing…"
+                      : `${Math.round(state.update.downloadPct)}%`}
+                  </Button>
+                ) : (
+                  <Button
+                    isDisabled={state.update.phase === "checking"}
+                    size="sm"
+                    variant="tertiary"
+                    onPress={() => sendAction({ type: "checkForUpdates" })}
+                  >
+                    {state.update.phase === "checking" ? (
+                      <>
+                        <Spinner size="sm" color="current" />
+                        Checking…
+                      </>
+                    ) : (
+                      "Check now"
+                    )}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {state.update.phase === "downloading" && (
+              <ProgressBar
+                aria-label="Update download progress"
+                color="accent"
+                size="sm"
+                value={Math.max(0, Math.min(100, state.update.downloadPct))}
+              >
+                <ProgressBar.Track>
+                  <ProgressBar.Fill />
+                </ProgressBar.Track>
+              </ProgressBar>
+            )}
+          </div>
 
           <Separator />
 

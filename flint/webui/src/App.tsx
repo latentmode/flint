@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Cube, Gear, Play, Stop, Terminal } from "@gravity-ui/icons";
+import { ArrowDownToLine, Cube, Gear, Play, Stop, Terminal } from "@gravity-ui/icons";
 import { Button, Chip, ProgressBar, Separator, Spinner, Tooltip } from "@heroui/react";
 import { DEFAULT_STATE, type FlintState, sendAction } from "./bridge";
 import { FlintLogo } from "./components/FlintLogo";
@@ -77,6 +77,13 @@ export function App() {
         activeDownload: next.activeDownload ?? null,
         downloadError: next.downloadError ?? null,
         toastMessage: next.toastMessage ?? null,
+        update: {
+          ...DEFAULT_STATE.update,
+          ...(next.update ?? {}),
+          latestVersion: next.update?.latestVersion ?? null,
+          releaseURL: next.update?.releaseURL ?? null,
+          errorMessage: next.update?.errorMessage ?? null,
+        },
       });
     };
     sendAction({ type: "ready" });
@@ -316,6 +323,55 @@ export function App() {
             )}
           </div>
         </div>
+
+        {/* Compact OTA update card — only appears when a newer release exists */}
+        {(state.update.phase === "available" ||
+          state.update.phase === "downloading" ||
+          state.update.phase === "installing") && (
+          <div className="px-3 pb-1">
+            <div className="bg-surface-secondary flex flex-col gap-1.5 rounded-xl px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-foreground truncate text-xs font-medium">
+                  {state.update.phase === "installing"
+                    ? "Installing…"
+                    : state.update.phase === "downloading"
+                    ? `Updating v${state.update.latestVersion}`
+                    : `v${state.update.latestVersion} available`}
+                </span>
+                {state.update.phase === "available" && (
+                  <Button
+                    size="sm"
+                    variant="tertiary"
+                    onPress={() => sendAction({ type: "installUpdate" })}
+                  >
+                    <ArrowDownToLine className="size-3" />
+                    Update
+                  </Button>
+                )}
+                {state.update.phase === "downloading" && (
+                  <span className="text-muted font-mono-data text-[11px]">
+                    {Math.round(state.update.downloadPct)}%
+                  </span>
+                )}
+                {state.update.phase === "installing" && (
+                  <Spinner size="sm" color="current" />
+                )}
+              </div>
+              {state.update.phase === "downloading" && (
+                <ProgressBar
+                  aria-label="Update download progress"
+                  color="accent"
+                  size="sm"
+                  value={Math.max(0, Math.min(100, state.update.downloadPct))}
+                >
+                  <ProgressBar.Track>
+                    <ProgressBar.Fill />
+                  </ProgressBar.Track>
+                </ProgressBar>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Footer CTA aligned cleanly with 12px sidebar inset */}
         <div className="p-3">

@@ -76,6 +76,33 @@ struct FlintPopoverView: View {
 
             // Vertically stacked native macOS menu rows
             VStack(spacing: 2) {
+                if ctrl.updateState.hasAvailableUpdate, let latest = ctrl.updateState.latestVersion {
+                    let title: String = {
+                        switch ctrl.updateState.phase {
+                        case .downloading: return "Updating… \(Int(ctrl.updateState.downloadPct))%"
+                        case .installing: return "Installing v\(latest)…"
+                        default: return "Update to v\(latest)"
+                        }
+                    }()
+                    PopoverMenuRow(
+                        title: title,
+                        icon: "arrow.down.circle",
+                        trailingHint: ctrl.updateState.phase == .available ? "OTA" : nil,
+                        scheme: effectiveScheme
+                    ) {
+                        if ctrl.updateState.phase == .available {
+                            ctrl.installUpdate()
+                        } else {
+                            openMainWindow()
+                        }
+                    }
+
+                    Divider()
+                        .overlay(FlintTheme.border(effectiveScheme).opacity(0.65))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                }
+
                 PopoverMenuRow(
                     title: "Open Flint",
                     icon: "macwindow",

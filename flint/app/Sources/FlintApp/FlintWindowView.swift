@@ -64,6 +64,18 @@ private struct BridgeIntegrationState: Encodable, Equatable {
     let configured: Bool
 }
 
+private struct BridgeUpdateState: Encodable, Equatable {
+    let currentVersion: String
+    let latestVersion: String?
+    let releaseURL: String?
+    let assetSizeBytes: Int64
+    let phase: String
+    let downloadPct: Double
+    let downloadedBytes: Int64
+    let totalBytes: Int64
+    let errorMessage: String?
+}
+
 private struct BridgeSnapshot: Encodable, Equatable {
     let featuredModelId: String
     let featuredModelName: String
@@ -111,6 +123,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
     let pi: BridgeIntegrationState
     let t3code: BridgeIntegrationState
     let cliInstalled: Bool
+    let update: BridgeUpdateState
     let toastMessage: String?
     let logLines: [String]
 
@@ -236,6 +249,17 @@ private struct BridgeSnapshot: Encodable, Equatable {
                 configured: ctrl.t3code.configured
             ),
             cliInstalled: ctrl.cliInstalled,
+            update: BridgeUpdateState(
+                currentVersion: ctrl.updateState.currentVersion,
+                latestVersion: ctrl.updateState.latestVersion,
+                releaseURL: ctrl.updateState.releaseURL,
+                assetSizeBytes: ctrl.updateState.assetSizeBytes,
+                phase: ctrl.updateState.phase.rawValue,
+                downloadPct: ctrl.updateState.downloadPct,
+                downloadedBytes: ctrl.updateState.downloadedBytes,
+                totalBytes: ctrl.updateState.totalBytes,
+                errorMessage: ctrl.updateState.errorMessage
+            ),
             toastMessage: ctrl.toastMessage,
             logLines: ctrl.logLines
         )
@@ -584,6 +608,15 @@ private struct FlintWebView: NSViewRepresentable {
                 if let v = body["value"] as? String, !v.isEmpty {
                     ctrl.apiKey = v
                 }
+
+            case "checkForUpdates":
+                ctrl.checkForUpdates(userInitiated: true)
+
+            case "installUpdate":
+                ctrl.installUpdate()
+
+            case "openReleaseNotes":
+                ctrl.openReleaseNotes()
 
             default:
                 break

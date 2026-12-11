@@ -252,6 +252,10 @@ final class FlintController {
     // Logs
     var logLines: [String] = []
 
+    // OTA Updates
+    var updateState: UpdateState = UpdateState(currentVersion: "0.0.0")
+    private var updateCheckTimerTask: Task<Void, Never>?
+
     private var serverProcess: Process?
     private var downloadProcess: Process?
     private var downloadBuffer: String = ""
@@ -291,6 +295,11 @@ final class FlintController {
         refreshCatalog()
         refreshIntegrations()
         probeExistingServer()
+
+        self.updateState = UpdateState(
+            currentVersion: FlintUpdater.resolveCurrentVersion(runtimeRoot: self.runtimeRoot)
+        )
+        schedulePeriodicUpdateChecks()
     }
 
     // MARK: - Paths
@@ -1892,6 +1901,152 @@ final class FlintController {
             await MainActor.run {
                 if self?.toastMessage == msg { self?.toastMessage = nil }
             }
+        }
+    }
+
+    // MARK: - OTA App Updates
+
+    private func schedulePeriodicUpdateChecks() {
+        updateCheckTimerTask?.cancel()
+        updateCheckTimerTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            while !Task.isCancelled {
+                self?.checkForUpdates(userInitiated: false)
+                try? await Task.sleep(for: .seconds(6 * 60 * 60))
+            }
+        }
+    }
+
+    func checkForUpdates(userInitiated: Bool) {
+        guard updateState.phase != .checking,
+              updateState.phase != .downloading,
+              updateState.phase != .installing else { return }
+        if userInitiated {
+            updateState.phase = .checking
+            updateState.errorMessage = nil
+        }
+        let current = updateState.currentVersion
+        Task { [weak self] in
+            do {
+                let info = try await FlintUpdater.fetchLatestRelease()
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    if FlintUpdater.isVersion(info.version, newerThan: current) {
+                        self.updateState.latestVersion = info.version
+                        self.updateState.releaseNotes = info.notes
+                        self.updateState.releaseURL = info.htmlURL
+                        self.updateState.downloadURL = info.dmgURL
+                        self.updateState.expectedSha256 = info.sha256
+                        self.updateState.assetSizeBytes = info.dmgSize
+                        self.updateState.phase = .available
+                        self.updateState.errorMessage = nil
+                        if userInitiated {
+                            self.showToast("Flint v\(info.version) is available")
+                        }
+                    } else {
+                        self.updateState.latestVersion = info.version
+                        self.updateState.releaseURL = info.htmlURL
+                        self.updateState.phase = .upToDate
+                        self.updateState.errorMessage = nil
+                        if userInitiated {
+                            self.showToast("Flint v\(current) is up to date")
+                        }
+                    }
+                }
+            } catch {
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    if userInitiated {
+                        self.updateState.phase = .error
+                        self.updateState.errorMessage = error.localizedDescription
+                        self.showToast("Update check failed")
+                    }
+                }
+            }
+        }
+    }
+
+    func installUpdate() {
+        guard updateState.phase == .available || updateState.phase == .error,
+              let urlStr = updateState.downloadURL,
+              let url = URL(string: urlStr),
+              let latest = updateState.latestVersion else { return }
+
+        let expectedSha = updateState.expectedSha256
+        let expectedSize = updateState.assetSizeBytes
+        updateState.phase = .downloading
+        updateState.downloadPct = 0
+        updateState.downloadedBytes = 0
+        updateState.totalBytes = expectedSize
+        updateState.errorMessage = nil
+
+        let cacheDir = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Caches/dev.latentmode.flint/updates", isDirectory: true)
+        let dmgDest = cacheDir.appendingPathComponent("Flint-\(latest)-arm64.dmg")
+
+        Task { [weak self] in
+            do {
+                let delegate = UpdateDownloadDelegate(destinationURL: dmgDest) { [weak self] written, total in
+                    let denom = total > 0 ? total : expectedSize
+                    let pct = denom > 0 ? min(99.5, (100.0 * Double(written)) / Double(denom)) : 0.0
+                    Task { @MainActor [weak self] in
+                        guard let self, self.updateState.phase == .downloading else { return }
+                        self.updateState.downloadedBytes = written
+                        self.updateState.totalBytes = denom
+                        self.updateState.downloadPct = pct
+                    }
+                }
+                let downloadedDMG = try await delegate.download(from: url)
+
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    self.updateState.downloadPct = 100.0
+                    self.updateState.phase = .installing
+                }
+
+                let staged = try await Task.detached(priority: .userInitiated) {
+                    try FlintUpdater.stageUpdate(from: downloadedDMG, expectedSha256: expectedSha)
+                }.value
+
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    if let staged {
+                        self.stopServer()
+                        self.pauseDownload()
+                        do {
+                            try FlintUpdater.launchSwapAndRelaunch(
+                                appTarget: staged.appTarget,
+                                stagedNew: staged.stagedNew,
+                                dmgURL: downloadedDMG
+                            )
+                            NSApplication.shared.terminate(nil)
+                        } catch {
+                            self.updateState.phase = .error
+                            self.updateState.errorMessage = error.localizedDescription
+                        }
+                    } else {
+                        // Not running from a writable .app bundle: open verified DMG in Finder
+                        self.updateState.phase = .available
+                        NSWorkspace.shared.open(downloadedDMG)
+                        self.showToast("Opened Flint v\(latest) DMG — drag to Applications")
+                    }
+                }
+            } catch {
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    self.updateState.phase = .error
+                    self.updateState.errorMessage = error.localizedDescription
+                    self.showToast("Update failed")
+                }
+            }
+        }
+    }
+
+    func openReleaseNotes() {
+        if let raw = updateState.releaseURL, let url = URL(string: raw) {
+            NSWorkspace.shared.open(url)
+        } else if let url = URL(string: "https://github.com/\(FlintUpdater.repoSlug)/releases") {
+            NSWorkspace.shared.open(url)
         }
     }
 }
