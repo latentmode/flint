@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Cube, Gear, Play, Stop, Terminal } from "@gravity-ui/icons";
-import { Button, Chip, Separator, Spinner, Tooltip } from "@heroui/react";
+import { Button, Chip, ProgressBar, Separator, Spinner, Tooltip } from "@heroui/react";
 import { DEFAULT_STATE, type FlintState, sendAction } from "./bridge";
 import { FlintLogo } from "./components/FlintLogo";
 import { ModelsView } from "./components/ModelsView";
@@ -110,6 +110,11 @@ export function App() {
   const isRunning = state.serverStatus === "running";
   const isStarting = state.serverStatus === "starting";
   const isActive = isRunning || isStarting;
+  const isDownloadingActiveDraft =
+    !isActive &&
+    Boolean(state.activeDownload) &&
+    (state.activeDownload?.repoId === state.defaultDraftRepo ||
+      Boolean(state.activeDownload?.repoId.toLowerCase().includes("dflash")));
   const displayTps = state.isGenerating
     ? state.liveTps
     : state.sessionTps > 0
@@ -265,6 +270,35 @@ export function App() {
                 : "Download a model to start"}
             </div>
 
+            {isStarting && state.startupDetail && (
+              <div className="text-accent truncate text-[11px]">
+                {state.startupDetail}
+              </div>
+            )}
+
+            {isDownloadingActiveDraft && state.activeDownload && (
+              <div className="mt-1 flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-accent truncate">
+                    {state.activeDownload.retrying ? "Retrying drafter…" : "Fetching drafter…"}
+                  </span>
+                  <span className="text-muted font-mono-data shrink-0">
+                    {Math.round(Math.max(0, Math.min(100, state.activeDownload.pct)))}%
+                  </span>
+                </div>
+                <ProgressBar
+                  aria-label="Drafter download progress"
+                  color={state.activeDownload.retrying ? "warning" : "accent"}
+                  size="sm"
+                  value={Math.max(0, Math.min(100, state.activeDownload.pct))}
+                >
+                  <ProgressBar.Track>
+                    <ProgressBar.Fill />
+                  </ProgressBar.Track>
+                </ProgressBar>
+              </div>
+            )}
+
             {state.serverError && state.serverStatus === "error" && (
               <p className="text-danger line-clamp-2 text-xs leading-snug">
                 {state.serverError}
@@ -277,19 +311,28 @@ export function App() {
         <div className="p-3">
           <Button
             fullWidth
-            isDisabled={!isActive && state.installedModels.length === 0}
+            isDisabled={
+              (!isActive && state.installedModels.length === 0) ||
+              isDownloadingActiveDraft
+            }
             size="sm"
             variant={isActive ? "tertiary" : "primary"}
             onPress={() => sendAction({ type: "toggleServer" })}
           >
-            {isStarting ? (
+            {isStarting || isDownloadingActiveDraft ? (
               <Spinner size="sm" color="current" />
             ) : isActive ? (
               <Stop className="size-3.5" />
             ) : (
               <Play className="size-3.5" />
             )}
-            {isStarting ? "Starting" : isActive ? "Stop server" : "Start server"}
+            {isDownloadingActiveDraft
+              ? "Fetching drafter…"
+              : isStarting
+              ? "Starting"
+              : isActive
+              ? "Stop server"
+              : "Start server"}
           </Button>
         </div>
       </aside>

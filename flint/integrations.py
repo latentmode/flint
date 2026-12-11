@@ -89,12 +89,15 @@ def discover_models(models_dirs: list[Path] | None = None) -> list[dict[str, Any
                 model_id = "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic"
             if model_id not in found:
                 short = model_id.split("/")[-1]
+                if model_id == "brainnxdomain/Hemmingway-1.5-Unlocked-Core":
+                    short = "Hemmingway-1.5-Unlocked"
+                has_gguf_only = not (mdir / "config.json").is_file()
                 found[model_id] = {
                     "id": model_id,
                     "name": f"{short} (Flint)",
-                    "context": 1048576,
+                    "context": 262144 if "hemmingway" in low or "hemingway" in low else 1048576,
                     "output": 32768,
-                    "vision": True,
+                    "vision": not has_gguf_only,
                     "reasoning": True,
                 }
     return list(found.values())

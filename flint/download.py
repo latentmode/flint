@@ -57,15 +57,27 @@ _FATAL_ERROR_SUBSTRINGS = (
 )
 
 
+def split_repo_spec(spec: str) -> tuple[str, str | None]:
+    """Split 'owner/repo' or 'owner/repo:file_or_pattern' into (repo_id, file_filter)."""
+    raw = spec.strip()
+    if ":" in raw:
+        repo_part, file_part = raw.split(":", 1)
+        repo_id = repo_part.strip()
+        file_filter = file_part.strip() or None
+        return repo_id, file_filter
+    return raw, None
+
+
 def default_models_root() -> Path:
     return Path(os.environ.get("FLINT_MODELS_DIR", str(Path.home() / ".flint" / "models"))).expanduser()
 
 
-def target_dir_for(repo_id: str, root: Path | None = None) -> Path:
+def target_dir_for(repo_spec: str, root: Path | None = None) -> Path:
     base = root or default_models_root()
+    repo_id, _ = split_repo_spec(repo_spec)
     parts = repo_id.strip().split("/")
     if len(parts) != 2 or not all(parts):
-        raise ValueError(f"Expected Hugging Face repo ID 'owner/repo', got: {repo_id!r}")
+        raise ValueError(f"Expected Hugging Face repo ID 'owner/repo', got: {repo_spec!r}")
     return base / parts[0] / parts[1]
 
 
@@ -88,9 +100,21 @@ def is_complete_model_dir(model_dir: Path) -> bool:
         return False
     if (model_dir / COMPLETE_MARKER).is_file():
         return True
-    if not (model_dir / "config.json").is_file():
-        return False
     if _has_incomplete_cache_files(model_dir):
+        return False
+
+    has_config = (model_dir / "config.json").is_file()
+    if not has_config:
+        # Single-file or split GGUF model directory (no config.json required)
+        for fn in os.listdir(model_dir):
+            if fn.startswith("."):
+                continue
+            if fn.lower().endswith(".gguf"):
+                try:
+                    if (model_dir / fn).is_file() and (model_dir / fn).stat().st_size > 0:
+                        return True
+                except OSError:
+                    pass
         return False
 
     index_path = model_dir / "model.safetensors.index.json"
@@ -188,10 +212,23 @@ def _summarize_error(lines: list[str], fallback: str) -> str:
     return fallback
 
 
+def _cleanup_orphan_incomplete_files(out_dir: Path) -> None:
+    dl_cache = out_dir / ".cache" / "huggingface" / "download"
+    if not dl_cache.is_dir():
+        return
+    for root_dir, _, files in os.walk(dl_cache):
+        for fn in files:
+            if fn.endswith(".incomplete"):
+                try:
+                    os.unlink(os.path.join(root_dir, fn))
+                except OSError:
+                    pass
+
+
 def _verify_expected_files(out_dir: Path, expected: dict[str, int]) -> tuple[bool, str]:
-    if _has_incomplete_cache_files(out_dir):
-        return False, "Incomplete transfer files still present"
     if not expected:
+        if _has_incomplete_cache_files(out_dir):
+            return False, "Incomplete transfer files still present"
         if is_complete_model_dir(out_dir):
             return True, ""
         return False, "Model files are incomplete"
@@ -214,34 +251,68 @@ def _verify_expected_files(out_dir: Path, expected: dict[str, int]) -> tuple[boo
         return False, f"Missing {len(missing)} file(s), e.g. {missing[0]}"
     if truncated:
         return False, f"Truncated {len(truncated)} file(s), e.g. {truncated[0]}"
+    # All expected files are verified complete on disk; sweep any orphaned .incomplete
+    # files left behind by earlier interrupted/paused transfers.
+    _cleanup_orphan_incomplete_files(out_dir)
     return True, ""
 
 
-def _write_downloading_marker(out_dir: Path, repo_id: str, total_bytes: int) -> None:
+def _write_downloading_marker(
+    out_dir: Path, repo_id: str, total_bytes: int, file_filter: str | None = None
+) -> None:
     marker_path = out_dir / DOWNLOADING_MARKER
     started_at = int(time.time())
     existing_total = 0
+    existing_filter = None
     if marker_path.is_file():
         try:
             old = json.loads(marker_path.read_text(encoding="utf-8"))
             if isinstance(old, dict):
                 started_at = int(old.get("started_at") or started_at)
                 existing_total = int(old.get("total_bytes") or 0)
+                existing_filter = old.get("file_filter")
         except Exception:
             pass
-    _write_json_atomic(
-        marker_path,
-        {
-            "repo": repo_id,
-            "total_bytes": max(total_bytes, existing_total),
-            "started_at": started_at,
-            "updated_at": int(time.time()),
-        },
-    )
+    payload: dict = {
+        "repo": repo_id,
+        "total_bytes": max(total_bytes, existing_total),
+        "started_at": started_at,
+        "updated_at": int(time.time()),
+    }
+    effective_filter = file_filter or existing_filter
+    if effective_filter:
+        payload["file_filter"] = effective_filter
+    _write_json_atomic(marker_path, payload)
+
+
+def _read_saved_file_filter(out_dir: Path) -> str | None:
+    marker_path = out_dir / DOWNLOADING_MARKER
+    if not marker_path.is_file():
+        return None
+    try:
+        old = json.loads(marker_path.read_text(encoding="utf-8"))
+        if isinstance(old, dict) and isinstance(old.get("file_filter"), str) and old["file_filter"].strip():
+            return old["file_filter"].strip()
+    except Exception:
+        pass
+    return None
+
+
+def _matches_file_filter(rel_path: str, file_filter: str) -> bool:
+    base = os.path.basename(rel_path)
+    if rel_path == file_filter or base == file_filter:
+        return True
+    if fnmatch.fnmatch(rel_path, file_filter) or fnmatch.fnmatch(base, file_filter):
+        return True
+    low_f = file_filter.lower()
+    low_b = base.lower()
+    if not low_f.endswith(".gguf") and low_b.endswith(".gguf") and low_f in low_b:
+        return True
+    return False
 
 
 def download_repo(
-    repo_id: str,
+    repo_spec: str,
     dest: Path | None = None,
     json_mode: bool = False,
     max_workers: int = 8,
@@ -253,7 +324,10 @@ def download_repo(
 
     from huggingface_hub import HfApi
 
+    repo_id, file_filter = split_repo_spec(repo_spec)
     out_dir = dest or target_dir_for(repo_id)
+    if not file_filter:
+        file_filter = _read_saved_file_filter(out_dir)
 
     stop_requested = threading.Event()
     active_proc_lock = threading.Lock()
@@ -338,7 +412,12 @@ def download_repo(
             rfn = getattr(s, "rfilename", None)
             if not rfn or _should_ignore(rfn):
                 continue
+            if file_filter and not _matches_file_filter(rfn, file_filter):
+                continue
             expected_files[rfn] = int(getattr(s, "size", 0) or 0)
+
+        if file_filter and not expected_files:
+            raise ValueError(f"No file matching {file_filter!r} found in {repo_id}")
 
         total_bytes = sum(expected_files.values())
         total_files = len(expected_files)
@@ -351,7 +430,7 @@ def download_repo(
                 complete_marker.unlink()
             except OSError:
                 pass
-        _write_downloading_marker(out_dir, repo_id, total_bytes=total_bytes)
+        _write_downloading_marker(out_dir, repo_id, total_bytes=total_bytes, file_filter=file_filter)
 
         already = _downloaded_bytes(out_dir)
         start_pct = min(99.9, (100.0 * already / total_bytes)) if total_bytes > 0 else 0.0
@@ -392,6 +471,9 @@ def download_repo(
             "--workers",
             str(max_workers),
         ]
+        if file_filter:
+            for rel in sorted(expected_files):
+                hf_cmd.extend(["--allow-pattern", rel])
         if json_mode:
             hf_cmd.append("--json")
 
@@ -568,7 +650,13 @@ def download_repo(
         signal.signal(signal.SIGINT, prev_sigint)
 
 
-def _run_worker(repo_id: str, dest: Path, max_workers: int, json_mode: bool) -> int:
+def _run_worker(
+    repo_id: str,
+    dest: Path,
+    max_workers: int,
+    json_mode: bool,
+    allow_patterns: list[str] | None = None,
+) -> int:
     """Download `repo_id` into `dest`, printing the bytes hf_xet has received.
 
     The parent reads `WORKER_PROGRESS_PREFIX <bytes>` lines from stdout. Without
@@ -611,36 +699,46 @@ def _run_worker(repo_id: str, dest: Path, max_workers: int, json_mode: bool) -> 
         reporter = threading.Thread(target=_report, daemon=True)
         reporter.start()
 
-    snapshot_download(
-        repo_id,
-        local_dir=str(dest),
-        max_workers=max_workers,
-        ignore_patterns=IGNORE_PATTERNS,
-        tqdm_class=tqdm_class,
-    )
+    kwargs: dict = {
+        "local_dir": str(dest),
+        "max_workers": max_workers,
+        "ignore_patterns": IGNORE_PATTERNS,
+        "tqdm_class": tqdm_class,
+    }
+    if allow_patterns:
+        kwargs["allow_patterns"] = allow_patterns
+    snapshot_download(repo_id, **kwargs)
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Fast Hugging Face downloader for Flint (hf_xet)")
-    parser.add_argument("repo_id", help="Hugging Face repo ID (owner/repo)")
+    parser.add_argument("repo_id", help="Hugging Face repo ID (owner/repo or owner/repo:file.gguf)")
     parser.add_argument("--dest", type=Path, default=None, help="Destination directory")
     parser.add_argument("--json", action="store_true", help="Emit JSON-lines progress")
     parser.add_argument("--workers", type=int, default=8, help="Concurrent download workers")
+    parser.add_argument("--allow-pattern", action="append", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.worker:
-        return _run_worker(args.repo_id, args.dest, args.workers, json_mode=args.json)
+        return _run_worker(
+            args.repo_id,
+            args.dest,
+            args.workers,
+            json_mode=args.json,
+            allow_patterns=args.allow_pattern,
+        )
+    repo_clean, _ = split_repo_spec(args.repo_id)
     try:
         download_repo(args.repo_id, dest=args.dest, json_mode=args.json, max_workers=args.workers)
         return 0
     except KeyboardInterrupt:
-        _emit(args.json, {"event": "paused", "repo": args.repo_id})
+        _emit(args.json, {"event": "paused", "repo": repo_clean})
         return 130
     except Exception as exc:
         raw_msg = str(exc).strip()
         first_line = next((l.strip() for l in raw_msg.splitlines() if l.strip()), raw_msg)
-        _emit(args.json, {"event": "error", "repo": args.repo_id, "message": first_line[:240]})
+        _emit(args.json, {"event": "error", "repo": repo_clean, "message": first_line[:240]})
         if not args.json:
             print(f"flint download error: {exc}", file=sys.stderr)
         return 1

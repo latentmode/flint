@@ -157,6 +157,68 @@ Quick start:
     )
 
 
+def _draft_repo_for_model(model_ref: str, model_dir: Path | None) -> str | None:
+    """Infer the matching DFlash2 drafter repository for a model family."""
+    hint = f"{model_ref} {model_dir or ''}".lower()
+    if "hemmingway" in hint or "hemingway" in hint:
+        return "latentmode/Hemmingway-1.5-Unlocked-DFlash2"
+    if model_dir is not None and model_dir.is_dir():
+        cfg_path = model_dir / "config.json"
+        if cfg_path.is_file():
+            try:
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                text = cfg.get("text_config") if isinstance(cfg.get("text_config"), dict) else cfg
+                mt = str(text.get("model_type") or cfg.get("model_type") or "").lower()
+                if "qwen4" in mt:
+                    return "incoai/Qwen4-35B-A3B-DFlash2"
+                if "inkling2" in mt:
+                    return "incoai/Inkling-2-Mini-DFlash2"
+                if "qwen3_5" in mt or "qwen3_6" in mt or "qwen3_8" in mt:
+                    num_experts = int(text.get("num_experts") or text.get("num_local_experts") or 0)
+                    if num_experts <= 0:
+                        return "incoai/Qwen3.8-27B-DFlash2"
+                    hidden = int(text.get("hidden_size") or 0)
+                    if hidden >= 3072:
+                        return "incoai/Ornith-1.5-122B-DFlash2"
+                    return "incoai/Qwen3.6-35B-A3B-DFlash2"
+            except Exception:
+                pass
+    if "qwen4" in hint:
+        return "incoai/Qwen4-35B-A3B-DFlash2"
+    if any(k in hint for k in ("qwen3.8-27b", "qwen3_8-27b", "qwen3.6-27b")):
+        return "incoai/Qwen3.8-27B-DFlash2"
+    if "qwen3.6-35b" in hint:
+        return "incoai/Qwen3.6-35B-A3B-DFlash2"
+    if "flash-next" in hint:
+        return "incoai/Qwen3.8-Flash-Next-DFlash2"
+    if "ornith" in hint or "122b" in hint:
+        return "incoai/Ornith-1.5-122B-DFlash2"
+    if "inkling-2-mini" in hint or "inkling2-mini" in hint:
+        return "incoai/Inkling-2-Mini-DFlash2"
+    return None
+
+
+def _local_draft_path(draft_repo: str, allow_family_fallback: bool = False) -> Path | None:
+    try:
+        cand = dl.target_dir_for(draft_repo)
+        if dl.is_complete_model_dir(cand):
+            return cand
+    except ValueError:
+        pass
+    if draft_repo == "incoai/Qwen4-35B-A3B-DFlash2":
+        for legacy in (
+            Path.home() / ".omlx" / "dflash" / "RadixArk--Qwen4-35B-A3B-Dflash2",
+            dl.default_models_root() / "RadixArk" / "Qwen4-35B-A3B-Dflash2",
+        ):
+            if dl.is_complete_model_dir(legacy):
+                return legacy
+    if allow_family_fallback and draft_repo == "latentmode/Hemmingway-1.5-Unlocked-DFlash2":
+        fallback = dl.default_models_root() / "incoai" / "Qwen3.8-27B-DFlash2"
+        if dl.is_complete_model_dir(fallback):
+            return fallback
+    return None
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if not args or args[0] in ("-h", "--help"):
@@ -191,28 +253,43 @@ def main(argv: list[str] | None = None) -> int:
                 except (ValueError, OSError, AttributeError):
                     pass
         # If the user passed --model owner/repo without --model-dir, check ~/.flint/models/owner/repo first!
-        if "--model-dir" not in rest and "--model" in rest:
-            idx = rest.index("--model")
-            if idx + 1 < len(rest):
-                repo = rest[idx + 1]
-                if "/" in repo:
-                    try:
-                        local = dl.target_dir_for(repo)
-                        if (local / "config.json").is_file():
-                            rest = [*rest, "--model-dir", str(local)]
-                    except ValueError:
-                        pass
+        resolved_model_dir: Path | None = None
+        model_ref_arg = ""
+        for i, a in enumerate(rest):
+            if a == "--model" and i + 1 < len(rest):
+                model_ref_arg = rest[i + 1]
+            elif a.startswith("--model="):
+                model_ref_arg = a.split("=", 1)[1]
+            elif a == "--model-dir" and i + 1 < len(rest):
+                resolved_model_dir = Path(rest[i + 1]).expanduser()
+            elif a.startswith("--model-dir="):
+                resolved_model_dir = Path(a.split("=", 1)[1]).expanduser()
+
+        if resolved_model_dir is None and model_ref_arg and "/" in model_ref_arg:
+            try:
+                local = dl.target_dir_for(model_ref_arg)
+                if dl.is_complete_model_dir(local):
+                    rest = [*rest, "--model-dir", str(local)]
+                    resolved_model_dir = local
+            except ValueError:
+                pass
         if "--draft-model" in rest:
             idx = rest.index("--draft-model")
             if idx + 1 < len(rest):
                 drepo = rest[idx + 1]
                 if "/" in drepo and not Path(drepo).exists():
-                    try:
-                        dlocal = dl.target_dir_for(drepo)
-                        if (dlocal / "config.json").is_file():
-                            rest[idx + 1] = str(dlocal)
-                    except ValueError:
-                        pass
+                    dlocal = _local_draft_path(drepo)
+                    if dlocal is not None:
+                        rest[idx + 1] = str(dlocal)
+        elif not any(a.startswith("--draft-model=") for a in rest):
+            auto_repo = _draft_repo_for_model(model_ref_arg, resolved_model_dir)
+            if auto_repo:
+                is_offline = "--offline" in rest
+                dlocal = _local_draft_path(auto_repo, allow_family_fallback=is_offline)
+                if dlocal is not None:
+                    rest = [*rest, "--draft-model", str(dlocal)]
+                elif not is_offline:
+                    rest = [*rest, "--draft-model", auto_repo]
         os.chdir(ROOT)
         from install import launcher
         return launcher.main(["serve", *rest])

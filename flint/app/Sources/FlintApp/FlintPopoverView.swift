@@ -216,7 +216,7 @@ struct FlintPopoverView: View {
     private var subtitleText: String {
         switch ctrl.serverState {
         case .stopped: return "Server offline"
-        case .starting: return "Loading model…"
+        case .starting: return ctrl.startupDetail.isEmpty ? "Loading model…" : ctrl.startupDetail
         case .error(let msg): return msg
         case .running:
             if ctrl.isGenerating { return "Generating" }

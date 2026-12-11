@@ -140,26 +140,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ state }) => {
 
           <Separator />
 
-          {/* Speculative decoding */}
+          {/* Speculative drafter (auto-picked per model family) */}
           <div className="flex items-center justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
+            <div className="flex min-w-0 flex-col gap-0.5">
               <span className="text-foreground text-sm font-medium">
-                Speculative decoding
+                Speculative drafter
               </span>
-              <span className="text-muted text-xs">
-                Accelerate generation with DFlash2 when installed
+              <span className="text-muted font-mono-data truncate text-xs">
+                {state.defaultDraftRepo}
               </span>
             </div>
-            <Switch
-              aria-label="Enable speculative decoding"
-              isSelected={state.speculativeEnabled}
-              size="sm"
-              onChange={(v) => sendAction({ type: "setSpeculative", value: v })}
-            >
-              <Switch.Control>
-                <Switch.Thumb />
-              </Switch.Control>
-            </Switch>
+            <span className="text-muted shrink-0 text-xs">
+              Auto · {state.activeDraftFamily}
+            </span>
           </div>
 
           <Separator />

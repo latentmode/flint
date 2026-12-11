@@ -34,7 +34,9 @@ private struct BridgeModelEntry: Encodable, Equatable {
 private struct BridgeCatalogModel: Encodable, Equatable {
     let id: String
     let name: String
+    let description: String
     let sizeHint: String
+    let downloadSpec: String
     let downloads: Int
 }
 
@@ -65,12 +67,16 @@ private struct BridgeIntegrationState: Encodable, Equatable {
 private struct BridgeSnapshot: Encodable, Equatable {
     let featuredModelId: String
     let featuredModelName: String
+    let featuredModelDescription: String
     let featuredModelSizeHint: String
     let defaultDraftRepo: String
+    let activeDraftSizeHint: String
+    let activeDraftFamily: String
     let physicalMemoryGB: Int
 
     let serverStatus: String
     let serverError: String?
+    let startupDetail: String
     let selectedModelId: String
     let selectedModelName: String
 
@@ -147,7 +153,9 @@ private struct BridgeSnapshot: Encodable, Equatable {
             BridgeCatalogModel(
                 id: c.id,
                 name: c.name,
+                description: c.description,
                 sizeHint: c.sizeHint,
+                downloadSpec: c.downloadSpec,
                 downloads: c.downloads
             )
         }
@@ -175,14 +183,19 @@ private struct BridgeSnapshot: Encodable, Equatable {
             )
         }
 
+        let activeDraft = ctrl.activeDraftSpec
         return BridgeSnapshot(
             featuredModelId: FlintController.featuredModelId,
             featuredModelName: FlintController.featuredModelName,
+            featuredModelDescription: FlintController.featuredModelDescription,
             featuredModelSizeHint: FlintController.featuredModelSizeHint,
-            defaultDraftRepo: FlintController.defaultDraftRepo,
+            defaultDraftRepo: activeDraft.repo,
+            activeDraftSizeHint: activeDraft.sizeHint,
+            activeDraftFamily: activeDraft.familyLabel,
             physicalMemoryGB: Int(ProcessInfo.processInfo.physicalMemory / (1024 * 1024 * 1024)),
             serverStatus: status,
             serverError: err,
+            startupDetail: ctrl.startupDetail,
             selectedModelId: ctrl.selectedModelId,
             selectedModelName: ctrl.selectedModelDisplayName,
             appearance: ctrl.appearance.rawValue.lowercased(),
@@ -205,7 +218,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
             catalogModels: catalog,
             partialDownloads: partials,
             isLoadingCatalog: ctrl.isLoadingCatalog,
-            draftInstalled: ctrl.draftLocalPath != nil,
+            draftInstalled: ctrl.activeDraftLocalPath != nil,
             activeDownload: dl,
             downloadError: ctrl.downloadError,
             opencode: BridgeIntegrationState(

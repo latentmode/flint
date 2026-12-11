@@ -12,12 +12,10 @@ import {
 import {
   Button,
   Chip,
-  Description,
   Input,
   ProgressBar,
   ScrollShadow,
   Separator,
-  Switch,
   Tooltip,
 } from "@heroui/react";
 import {
@@ -149,42 +147,50 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
 
   const installedById = new Map(state.installedModels.map((m) => [m.id, m]));
   const partialById = new Map(state.partialDownloads.map((p) => [p.id, p]));
-  const catalogIds = new Set(state.catalogModels.map((c) => c.id));
-  catalogIds.add(state.featuredModelId);
 
-  const featuredInstalled = installedById.get(state.featuredModelId);
-  const featuredPartial = partialById.get(state.featuredModelId);
-  const featuredDownloading =
-    state.activeDownload?.repoId === state.featuredModelId
-      ? state.activeDownload
-      : null;
+  // Unified Pre-built catalog (guarantees featured default is present even before refresh)
+  const prebuiltCatalog = state.catalogModels.some(
+    (c) => c.id === state.featuredModelId
+  )
+    ? state.catalogModels
+    : [
+        {
+          id: state.featuredModelId,
+          name: state.featuredModelName,
+          description: state.featuredModelDescription,
+          sizeHint: state.featuredModelSizeHint,
+          downloadSpec: state.featuredModelId,
+          downloads: 0,
+        },
+        ...state.catalogModels,
+      ];
+  const catalogIds = new Set(prebuiltCatalog.map((c) => c.id));
 
-  // All remaining LatentMode Hugging Face checkpoints (fetched live from HF)
-  const latentCatalogRest = state.catalogModels.filter(
-    (c) => c.id !== state.featuredModelId
-  );
-
-  // Additional non-LatentMode local/HF models (never duplicate featured or catalog)
+  // Additional non-catalog local/HF models (never duplicate pre-built entries)
   const otherModels = state.installedModels.filter((m) => !catalogIds.has(m.id));
 
-  // Partial downloads for custom HF repos (not in LatentMode catalog and not drafter)
+  const isDraftRepo = (id: string) => id.toLowerCase().includes("dflash");
+
+  // Partial downloads for custom HF repos (not in Pre-built catalog and not drafter)
   const customPartials = state.partialDownloads.filter(
     (p) =>
       !catalogIds.has(p.id) &&
-      p.id !== state.defaultDraftRepo &&
+      !isDraftRepo(p.id) &&
       state.activeDownload?.repoId !== p.id
   );
 
   const draftPartial = partialById.get(state.defaultDraftRepo);
   const draftDownloading =
-    state.activeDownload?.repoId === state.defaultDraftRepo
+    state.activeDownload &&
+    (state.activeDownload.repoId === state.defaultDraftRepo ||
+      isDraftRepo(state.activeDownload.repoId))
       ? state.activeDownload
       : null;
 
   const customDownloading =
     state.activeDownload &&
     !catalogIds.has(state.activeDownload.repoId) &&
-    state.activeDownload.repoId !== state.defaultDraftRepo
+    !isDraftRepo(state.activeDownload.repoId)
       ? state.activeDownload
       : null;
 
@@ -351,182 +357,144 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
             </div>
           )}
 
-          {/* Curated Default Model */}
-          <div className="bg-surface-secondary flex flex-col gap-2 rounded-2xl px-4 py-3.5">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <div className="flex items-center gap-2">
-                  <span className="text-foreground truncate text-sm font-medium">
-                    {state.featuredModelName}
-                  </span>
-                  {!featuredDownloading && featuredPartial && !featuredInstalled && (
-                    <Chip color="warning" size="sm" variant="soft">
-                      {featuredPartial.totalBytes > 0 ? "Paused" : "Incomplete"}
-                    </Chip>
-                  )}
-                  {isFirstRun &&
-                    !featuredPartial &&
-                    recommendedId === state.featuredModelId && (
-                      <Chip color="accent" size="sm" variant="soft">
-                        Recommended
-                      </Chip>
-                    )}
-                </div>
-                <Description className="text-muted flex items-center gap-2 text-xs">
-                  <span className="font-mono-data truncate">
-                    {state.featuredModelId}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-data shrink-0">
-                    {featuredInstalled?.size || state.featuredModelSizeHint}
-                  </span>
-                </Description>
+          {/* Active drafter download banner — visible without scrolling when auto-fetching a drafter */}
+          {draftDownloading && (
+            <div className="bg-surface-secondary flex flex-col gap-1.5 rounded-2xl px-4 py-3">
+              <div className="flex items-center gap-2">
+                <span className="text-foreground text-[13px] font-medium">
+                  Downloading speculative drafter
+                </span>
+                <Chip color="accent" size="sm" variant="soft">
+                  {state.activeDraftFamily}
+                </Chip>
               </div>
-
-              <div className="flex shrink-0 items-center gap-1.5">
-                {featuredDownloading ? null : featuredInstalled ? (
-                  renderInstalledActions(featuredInstalled)
-                ) : featuredPartial ? (
-                  renderPartialActions(featuredPartial, true)
-                ) : (
-                  <Button
-                    isDisabled={anyDownloading}
-                    size="sm"
-                    variant={recommendedId === state.featuredModelId ? "primary" : "tertiary"}
-                    onPress={() =>
-                      sendAction({
-                        type: "downloadModel",
-                        input: state.featuredModelId,
-                      })
-                    }
-                  >
-                    <ArrowDownToLine className="size-3.5" />
-                    Download
-                  </Button>
-                )}
-              </div>
+              <span className="text-muted font-mono-data truncate text-xs">
+                {draftDownloading.repoId}
+              </span>
+              <DownloadProgressBlock dl={draftDownloading} />
             </div>
+          )}
 
-            {featuredDownloading && (
-              <DownloadProgressBlock dl={featuredDownloading} />
-            )}
-            {!featuredDownloading && !featuredInstalled && featuredPartial && (
-              <PartialProgressBlock partial={featuredPartial} />
-            )}
-          </div>
+          {/* Unified Pre-built Catalog */}
+          {prebuiltCatalog.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-foreground text-[13px] font-medium">
+                  Pre-built
+                </span>
+                <Tooltip delay={200}>
+                  <Button
+                    isIconOnly
+                    aria-label="Refresh Pre-built catalog"
+                    className="text-muted hover:text-foreground"
+                    isDisabled={state.isLoadingCatalog}
+                    size="sm"
+                    variant="ghost"
+                    onPress={() => sendAction({ type: "refreshCatalog" })}
+                  >
+                    <ArrowRotateRight className="size-3.5" />
+                  </Button>
+                  <Tooltip.Content>Refresh from Hugging Face</Tooltip.Content>
+                </Tooltip>
+              </div>
 
-          {/* Live LatentMode Hugging Face Catalog */}
-          {latentCatalogRest.length > 0 && (
-            <>
-              <Separator />
               <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-foreground text-[13px] font-medium">
-                    LatentMode
-                  </span>
-                  <Tooltip delay={200}>
-                    <Button
-                      isIconOnly
-                      aria-label="Refresh LatentMode catalog"
-                      className="text-muted hover:text-foreground"
-                      isDisabled={state.isLoadingCatalog}
-                      size="sm"
-                      variant="ghost"
-                      onPress={() => sendAction({ type: "refreshCatalog" })}
+                {prebuiltCatalog.map((item) => {
+                  const installed = installedById.get(item.id);
+                  const partial = partialById.get(item.id);
+                  const downloading =
+                    state.activeDownload?.repoId === item.id
+                      ? state.activeDownload
+                      : null;
+                  const sizeLabel = installed?.size || item.sizeHint;
+                  const isRecommended = recommendedId === item.id;
+                  const isActiveRow = installed?.id === state.selectedModelId;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`flex flex-col gap-1.5 rounded-2xl px-4 py-3 ${
+                        isActiveRow
+                          ? "bg-surface-secondary"
+                          : "bg-surface-secondary/60"
+                      }`}
                     >
-                      <ArrowRotateRight className="size-3.5" />
-                    </Button>
-                    <Tooltip.Content>Refresh from Hugging Face</Tooltip.Content>
-                  </Tooltip>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  {latentCatalogRest.map((item) => {
-                    const installed = installedById.get(item.id);
-                    const partial = partialById.get(item.id);
-                    const downloading =
-                      state.activeDownload?.repoId === item.id
-                        ? state.activeDownload
-                        : null;
-                    const sizeLabel = installed?.size || item.sizeHint;
-
-                    return (
-                      <div
-                        key={item.id}
-                        className="bg-surface-secondary/60 flex flex-col gap-1 rounded-2xl px-3.5 py-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <div className="flex items-center gap-2">
-                              <span className="text-foreground truncate text-[13px] font-medium">
-                                {item.name}
-                              </span>
-                              {!downloading && partial && !installed && (
-                                <Chip color="warning" size="sm" variant="soft">
-                                  {partial.totalBytes > 0 ? "Paused" : "Incomplete"}
-                                </Chip>
-                              )}
-                              {isFirstRun &&
-                                !partial &&
-                                recommendedId === item.id && (
-                                  <Chip color="accent" size="sm" variant="soft">
-                                    Best for {state.physicalMemoryGB} GB
-                                  </Chip>
-                                )}
-                            </div>
-                            <div className="text-muted flex items-center gap-2 text-xs">
-                              <span className="font-mono-data truncate">
-                                {item.id}
-                              </span>
-                              {sizeLabel && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="font-mono-data shrink-0">
-                                    {sizeLabel}
-                                  </span>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex shrink-0 items-center gap-1.5">
-                            {downloading ? null : installed ? (
-                              renderInstalledActions(installed)
-                            ) : partial ? (
-                              renderPartialActions(partial, true)
-                            ) : (
-                              <Button
-                                isDisabled={anyDownloading}
-                                size="sm"
-                                variant={
-                                  isFirstRun && recommendedId === item.id
-                                    ? "primary"
-                                    : "tertiary"
-                                }
-                                onPress={() =>
-                                  sendAction({
-                                    type: "downloadModel",
-                                    input: item.id,
-                                  })
-                                }
-                              >
-                                <ArrowDownToLine className="size-3.5" />
-                                Download
-                              </Button>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <div className="flex items-center gap-2">
+                            <span className="text-foreground truncate text-[13.5px] font-medium">
+                              {item.name}
+                            </span>
+                            {!downloading && partial && !installed && (
+                              <Chip color="warning" size="sm" variant="soft">
+                                {partial.totalBytes > 0 ? "Paused" : "Incomplete"}
+                              </Chip>
+                            )}
+                            {isFirstRun && !partial && isRecommended && (
+                              <Chip color="accent" size="sm" variant="soft">
+                                {preferCompact
+                                  ? `Best for ${state.physicalMemoryGB} GB`
+                                  : "Recommended"}
+                              </Chip>
                             )}
                           </div>
+                          <div className="text-muted flex items-center gap-2 text-xs">
+                            <span className="font-mono-data truncate">
+                              {item.id}
+                            </span>
+                            {sizeLabel && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono-data shrink-0">
+                                  {sizeLabel}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                          {item.description && (
+                            <p className="text-muted/85 mt-0.5 text-xs leading-snug">
+                              {item.description}
+                            </p>
+                          )}
                         </div>
 
-                        {downloading && <DownloadProgressBlock dl={downloading} />}
-                        {!downloading && !installed && partial && (
-                          <PartialProgressBlock partial={partial} />
-                        )}
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {downloading ? null : installed ? (
+                            renderInstalledActions(installed)
+                          ) : partial ? (
+                            renderPartialActions(partial, true)
+                          ) : (
+                            <Button
+                              isDisabled={anyDownloading}
+                              size="sm"
+                              variant={
+                                isFirstRun && isRecommended
+                                  ? "primary"
+                                  : "tertiary"
+                              }
+                              onPress={() =>
+                                sendAction({
+                                  type: "downloadModel",
+                                  input: item.downloadSpec || item.id,
+                                })
+                              }
+                            >
+                              <ArrowDownToLine className="size-3.5" />
+                              Download
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
+
+                      {downloading && <DownloadProgressBlock dl={downloading} />}
+                      {!downloading && !installed && partial && (
+                        <PartialProgressBlock partial={partial} />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            </>
+            </div>
           )}
 
           <Separator />
@@ -668,13 +636,16 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
           <Separator />
 
           {/* Speculative Drafter */}
-          <div className="flex flex-col gap-2">
+          <div className="bg-surface-secondary/60 flex flex-col gap-2 rounded-2xl px-4 py-3">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-2">
                   <span className="text-foreground text-[13px] font-medium">
                     Speculative drafter
                   </span>
+                  <Chip size="sm" variant="soft">
+                    Auto
+                  </Chip>
                   {state.draftInstalled && (
                     <Chip color="success" size="sm" variant="soft">
                       Ready
@@ -694,13 +665,11 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                 <span className="text-muted font-mono-data truncate text-xs">
                   {state.defaultDraftRepo}
                 </span>
-                {!state.draftInstalled && (
-                  <span className="text-muted text-xs">
-                    Qwen4-35B-A3B models need this 790 MB drafter to start. It
-                    downloads automatically after a model, or when you start
-                    the server.
-                  </span>
-                )}
+                <span className="text-muted/85 mt-0.5 text-xs leading-snug">
+                  {state.draftInstalled
+                    ? `Auto-selected for ${state.activeDraftFamily}.`
+                    : `Auto-selected for ${state.activeDraftFamily} (${state.activeDraftSizeHint}). Downloads automatically when you start.`}
+                </span>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -719,23 +688,11 @@ export const ModelsView: React.FC<ModelsViewProps> = ({ state }) => {
                         })
                       }
                     >
+                      <ArrowDownToLine className="size-3.5" />
                       Download
                     </Button>
                   )
                 )}
-
-                <Switch
-                  aria-label="Enable speculative decoding"
-                  isSelected={state.speculativeEnabled}
-                  size="sm"
-                  onChange={(v) =>
-                    sendAction({ type: "setSpeculative", value: v })
-                  }
-                >
-                  <Switch.Control>
-                    <Switch.Thumb />
-                  </Switch.Control>
-                </Switch>
               </div>
             </div>
 

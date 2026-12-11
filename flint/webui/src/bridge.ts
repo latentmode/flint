@@ -14,7 +14,9 @@ export interface LocalModelEntry {
 export interface CatalogModelEntry {
   id: string;
   name: string;
+  description: string;
   sizeHint: string;
+  downloadSpec: string;
   downloads: number;
 }
 
@@ -45,12 +47,16 @@ export interface IntegrationState {
 export interface FlintState {
   featuredModelId: string;
   featuredModelName: string;
+  featuredModelDescription: string;
   featuredModelSizeHint: string;
   defaultDraftRepo: string;
+  activeDraftSizeHint: string;
+  activeDraftFamily: string;
   physicalMemoryGB: number;
 
   serverStatus: ServerStatus;
   serverError: string | null;
+  startupDetail: string;
   selectedModelId: string;
   selectedModelName: string;
 
@@ -135,12 +141,17 @@ declare global {
 export const DEFAULT_STATE: FlintState = {
   featuredModelId: "latentmode/Qwen4-35B-A3B-Q4X-min",
   featuredModelName: "Qwen4-35B-A3B-Q4X-min",
+  featuredModelDescription:
+    "Fast 4-bit coding & general workhorse with vision — best on 36 GB+ Macs.",
   featuredModelSizeHint: "34.4 GB",
   defaultDraftRepo: "incoai/Qwen4-35B-A3B-DFlash2",
+  activeDraftSizeHint: "790 MB",
+  activeDraftFamily: "Qwen4-35B-A3B",
   physicalMemoryGB: 48,
 
   serverStatus: "stopped",
   serverError: null,
+  startupDetail: "",
   selectedModelId: "latentmode/Qwen4-35B-A3B-Q4X-min",
   selectedModelName: "Qwen4-35B-A3B-Q4X-min",
 
@@ -164,10 +175,51 @@ export const DEFAULT_STATE: FlintState = {
 
   installedModels: [],
   catalogModels: [
-    { id: "latentmode/Qwen4-35B-A3B-Q4X-min", name: "Qwen4-35B-A3B-Q4X-min", sizeHint: "34.4 GB", downloads: 0 },
-    { id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic", name: "Qwen4-35B-A3B-Q4X-min-heretic", sizeHint: "34.4 GB", downloads: 0 },
-    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "31.3 GB", downloads: 0 },
-    { id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "31.3 GB", downloads: 0 },
+    {
+      id: "latentmode/Qwen4-35B-A3B-Q4X-min",
+      name: "Qwen4-35B-A3B-Q4X-min",
+      description:
+        "Fast 4-bit coding & general workhorse with vision — best on 36 GB+ Macs.",
+      sizeHint: "34.4 GB",
+      downloadSpec: "latentmode/Qwen4-35B-A3B-Q4X-min",
+      downloads: 0,
+    },
+    {
+      id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+      name: "Qwen4-35B-A3B-Q4X-min-heretic",
+      description:
+        "Uncensored 4-bit Qwen 4 — full coding & vision smarts with refusals removed.",
+      sizeHint: "34.4 GB",
+      downloadSpec: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+      downloads: 0,
+    },
+    {
+      id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent",
+      name: "Qwen4-35B-A3B-oQ3e-mtp-coherent",
+      description:
+        "Compact 3-bit Qwen 4 tuned for 24–32 GB Macs with coherent long context.",
+      sizeHint: "31.3 GB",
+      downloadSpec: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent",
+      downloads: 0,
+    },
+    {
+      id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+      name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+      description: "Uncensored compact 3-bit Qwen 4 for 24–32 GB Macs.",
+      sizeHint: "31.3 GB",
+      downloadSpec: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+      downloads: 0,
+    },
+    {
+      id: "brainnxdomain/Hemmingway-1.5-Unlocked-Core",
+      name: "Hemmingway-1.5-Unlocked",
+      description:
+        "Uncensored 27B literary writer — #1 local prose on EQ-Bench, near-zero AI slop.",
+      sizeHint: "16.8 GB",
+      downloadSpec:
+        "brainnxdomain/Hemmingway-1.5-Unlocked-Core:Hemmingway-1.5-Unlocked-Core-MTP-Q4_K_M.gguf",
+      downloads: 0,
+    },
   ],
   partialDownloads: [],
   isLoadingCatalog: false,

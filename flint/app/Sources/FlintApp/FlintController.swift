@@ -11,10 +11,18 @@ struct LocalModelEntry: Identifiable, Hashable, Codable {
 }
 
 struct CatalogModelEntry: Identifiable, Hashable, Encodable {
-    let id: String            // e.g. "latentmode/Qwen4-35B-A3B-Q4X-min-heretic"
-    let name: String          // e.g. "Qwen4-35B-A3B-Q4X-min-heretic"
-    let sizeHint: String      // e.g. "34.4 GB" or ""
+    let id: String            // e.g. "brainnxdomain/Hemmingway-1.5-Unlocked-Core"
+    let name: String          // e.g. "Hemmingway-1.5-Unlocked"
+    let description: String   // concise 1-liner shown in UI
+    let sizeHint: String      // e.g. "16.8 GB" or ""
+    let downloadSpec: String  // "owner/repo" or "owner/repo:file.gguf"
     let downloads: Int
+}
+
+struct DraftSpec: Equatable {
+    let repo: String          // e.g. "incoai/Qwen3.8-27B-DFlash2"
+    let sizeHint: String      // e.g. "3.9 GB"
+    let familyLabel: String   // e.g. "Qwen3.8-27B / Hemmingway"
 }
 
 struct DownloadProgress: Equatable {
@@ -70,8 +78,70 @@ final class FlintController {
     // Single curated LatentMode model featured in the UI
     static let featuredModelId = "latentmode/Qwen4-35B-A3B-Q4X-min"
     static let featuredModelName = "Qwen4-35B-A3B-Q4X-min"
+    static let featuredModelDescription = "Fast 4-bit coding & general workhorse with vision — best on 36 GB+ Macs."
     static let featuredModelSizeHint = "34.4 GB"
     static let defaultDraftRepo = "incoai/Qwen4-35B-A3B-DFlash2"
+
+    static let hemmingwayModelId = "brainnxdomain/Hemmingway-1.5-Unlocked-Core"
+    static let hemmingwayDownloadSpec = "brainnxdomain/Hemmingway-1.5-Unlocked-Core:Hemmingway-1.5-Unlocked-Core-MTP-Q4_K_M.gguf"
+
+    static let curatedNonLatentCatalog: [CatalogModelEntry] = [
+        CatalogModelEntry(
+            id: hemmingwayModelId,
+            name: "Hemmingway-1.5-Unlocked",
+            description: "Uncensored 27B literary writer — #1 local prose on EQ-Bench, near-zero AI slop.",
+            sizeHint: "16.8 GB",
+            downloadSpec: hemmingwayDownloadSpec,
+            downloads: 0
+        ),
+    ]
+
+    static let knownDraftRepos: Set<String> = [
+        "latentmode/Hemmingway-1.5-Unlocked-DFlash2",
+        "incoai/Qwen4-35B-A3B-DFlash2",
+        "RadixArk/Qwen4-35B-A3B-Dflash2",
+        "incoai/Qwen3.8-27B-DFlash2",
+        "incoai/Qwen3.6-35B-A3B-DFlash2",
+        "incoai/Ornith-1.5-122B-DFlash2",
+        "incoai/Qwen3.8-Flash-Next-DFlash2",
+        "incoai/Inkling-2-Mini-DFlash2",
+        "incoai/Flint-DFlash2",
+    ]
+
+    static func isDraftRepo(_ id: String) -> Bool {
+        let lower = id.lowercased()
+        if lower.contains("dflash") { return true }
+        return knownDraftRepos.contains { $0.lowercased() == lower }
+    }
+
+    static func descriptionForModel(_ id: String) -> String {
+        switch id {
+        case "latentmode/Qwen4-35B-A3B-Q4X-min":
+            return featuredModelDescription
+        case "latentmode/Qwen4-35B-A3B-Q4X-min-heretic":
+            return "Uncensored 4-bit Qwen 4 — full coding & vision smarts with refusals removed."
+        case "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-heavy":
+            return "Heavily decensored 4-bit Qwen 4 — near-zero refusals with vision intact."
+        case "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent":
+            return "Compact 3-bit Qwen 4 tuned for 24–32 GB Macs with coherent long context."
+        case "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic":
+            return "Uncensored compact 3-bit Qwen 4 for 24–32 GB Macs."
+        case hemmingwayModelId:
+            return "Uncensored 27B literary writer — #1 local prose on EQ-Bench, near-zero AI slop."
+        default:
+            let low = id.lowercased()
+            if low.contains("heretic") && low.contains("qwen4") {
+                return "Uncensored Qwen 4 checkpoint tuned for Apple Silicon."
+            }
+            if low.contains("qwen4") {
+                return "Qwen 4 35B-A3B MoE checkpoint optimized for Apple Silicon."
+            }
+            if low.contains("hemmingway") || low.contains("hemingway") {
+                return "27B creative writing & literature specialist built on Qwen 3.8."
+            }
+            return ""
+        }
+    }
 
     // Server & preferences
     var serverState: ServerState = .stopped
@@ -113,20 +183,57 @@ final class FlintController {
     var isGenerating: Bool = false
     var tpsHistory: [Double] = []
     var totalOutputTokens: Int = 0
+    var startupDetail: String = ""
 
     // Models
     var installedModels: [LocalModelEntry] = []
     var catalogModels: [CatalogModelEntry] = [
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min", name: "Qwen4-35B-A3B-Q4X-min", sizeHint: "34.4 GB", downloads: 0),
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic", name: "Qwen4-35B-A3B-Q4X-min-heretic", sizeHint: "34.4 GB", downloads: 0),
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent", sizeHint: "31.3 GB", downloads: 0),
-        CatalogModelEntry(id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic", sizeHint: "31.3 GB", downloads: 0),
+        CatalogModelEntry(
+            id: "latentmode/Qwen4-35B-A3B-Q4X-min",
+            name: "Qwen4-35B-A3B-Q4X-min",
+            description: "Fast 4-bit coding & general workhorse with vision — best on 36 GB+ Macs.",
+            sizeHint: "34.4 GB",
+            downloadSpec: "latentmode/Qwen4-35B-A3B-Q4X-min",
+            downloads: 0
+        ),
+        CatalogModelEntry(
+            id: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+            name: "Qwen4-35B-A3B-Q4X-min-heretic",
+            description: "Uncensored 4-bit Qwen 4 — full coding & vision smarts with refusals removed.",
+            sizeHint: "34.4 GB",
+            downloadSpec: "latentmode/Qwen4-35B-A3B-Q4X-min-heretic",
+            downloads: 0
+        ),
+        CatalogModelEntry(
+            id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent",
+            name: "Qwen4-35B-A3B-oQ3e-mtp-coherent",
+            description: "Compact 3-bit Qwen 4 tuned for 24–32 GB Macs with coherent long context.",
+            sizeHint: "31.3 GB",
+            downloadSpec: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent",
+            downloads: 0
+        ),
+        CatalogModelEntry(
+            id: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+            name: "Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+            description: "Uncensored compact 3-bit Qwen 4 for 24–32 GB Macs.",
+            sizeHint: "31.3 GB",
+            downloadSpec: "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic",
+            downloads: 0
+        ),
+        CatalogModelEntry(
+            id: "brainnxdomain/Hemmingway-1.5-Unlocked-Core",
+            name: "Hemmingway-1.5-Unlocked",
+            description: "Uncensored 27B literary writer — #1 local prose on EQ-Bench, near-zero AI slop.",
+            sizeHint: "16.8 GB",
+            downloadSpec: "brainnxdomain/Hemmingway-1.5-Unlocked-Core:Hemmingway-1.5-Unlocked-Core-MTP-Q4_K_M.gguf",
+            downloads: 0
+        ),
     ]
     var isLoadingCatalog: Bool = false
     var modelSizes: [String: String] = [:]
-    var draftLocalPath: URL? = nil
-    /// Start the server as soon as the speculative drafter finishes downloading.
-    private var startAfterDraftDownload = false
+    var installedDraftPaths: [String: URL] = [:]
+    /// Start the server as soon as this speculative drafter finishes downloading.
+    private var pendingStartDraftRepo: String? = nil
     private var importedModels: [LocalModelEntry] = []
 
     // Downloads
@@ -275,11 +382,31 @@ final class FlintController {
                 break
             }
         }
+        // Preserve optional ':file_or_pattern' suffix for single-file GGUF downloads
+        var fileSuffix: String? = nil
+        if let colon = s.firstIndex(of: ":") {
+            let after = String(s[s.index(after: colon)...]).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !after.isEmpty {
+                fileSuffix = after
+            }
+            s = String(s[..<colon])
+        }
         let parts = s.split(separator: "/").map(String.init)
         guard parts.count >= 2, !parts[0].isEmpty, !parts[1].isEmpty else { return nil }
         // Strip query string or fragment if pasted from browser
         let repo = parts[1].split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? parts[1]
-        return "\(parts[0])/\(repo)"
+        let base = "\(parts[0])/\(repo)"
+        if let suffix = fileSuffix {
+            return "\(base):\(suffix)"
+        }
+        return base
+    }
+
+    static func repoIdFromSpec(_ spec: String) -> String {
+        if let colon = spec.firstIndex(of: ":") {
+            return String(spec[..<colon])
+        }
+        return spec
     }
 
     private enum ModelDirStatus {
@@ -329,15 +456,25 @@ final class FlintController {
 
         let hasConfig = fm.fileExists(atPath: dir.appendingPathComponent("config.json").path)
         let hasIncomplete = hasIncompleteCacheFiles(in: dir)
-        if !hasConfig {
-            if hasIncomplete {
-                return .partial(repoId: nil, totalBytes: 0)
-            }
-            return .notModel
-        }
-
         if hasIncomplete {
             return .partial(repoId: nil, totalBytes: 0)
+        }
+        if let entries = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey], options: [.skipsHiddenFiles]) {
+            if entries.contains(where: { $0.pathExtension.lowercased() == "aria2" }) {
+                return .partial(repoId: nil, totalBytes: 0)
+            }
+            if !hasConfig {
+                // Accept single-file or split GGUF model folders without config.json
+                for f in entries where f.pathExtension.lowercased() == "gguf" {
+                    let size = (try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                    if size > 0 {
+                        return .complete
+                    }
+                }
+                return .notModel
+            }
+        } else if !hasConfig {
+            return .notModel
         }
 
         // If a sharded safetensors index exists, verify every referenced shard is present and non-empty.
@@ -373,16 +510,60 @@ final class FlintController {
         return .partial(repoId: nil, totalBytes: 0)
     }
 
+    private static func registerDraft(_ id: String, url: URL, into drafts: inout [String: URL]) {
+        let lower = id.lowercased()
+        // Canonicalize known drafter names so auto-lookup finds them reliably
+        if (lower.contains("hemmingway") || lower.contains("hemingway")) && lower.contains("dflash") {
+            drafts["latentmode/Hemmingway-1.5-Unlocked-DFlash2"] = url
+            return
+        }
+        if lower == "incoai/qwen4-35b-a3b-dflash2" {
+            drafts["incoai/Qwen4-35B-A3B-DFlash2"] = url
+            return
+        }
+        if lower.contains("qwen4") && lower.contains("dflash") {
+            if drafts["incoai/Qwen4-35B-A3B-DFlash2"] == nil {
+                drafts["incoai/Qwen4-35B-A3B-DFlash2"] = url
+            }
+            return
+        }
+        if lower.contains("qwen3.8-27b") && lower.contains("dflash") {
+            drafts["incoai/Qwen3.8-27B-DFlash2"] = url
+            return
+        }
+        if lower.contains("qwen3.6-35b") && lower.contains("dflash") {
+            drafts["incoai/Qwen3.6-35B-A3B-DFlash2"] = url
+            return
+        }
+        if lower.contains("ornith") && lower.contains("dflash") {
+            drafts["incoai/Ornith-1.5-122B-DFlash2"] = url
+            return
+        }
+        if lower.contains("flash-next") && lower.contains("dflash") {
+            drafts["incoai/Qwen3.8-Flash-Next-DFlash2"] = url
+            return
+        }
+        if lower.contains("inkling-2-mini") && lower.contains("dflash") {
+            drafts["incoai/Inkling-2-Mini-DFlash2"] = url
+            return
+        }
+        if lower.contains("flint-dflash") {
+            drafts["incoai/Flint-DFlash2"] = url
+            return
+        }
+        drafts[id] = url
+    }
+
     func refreshLocalModels() {
         let fm = FileManager.default
         var map: [String: LocalModelEntry] = [:]
         var partialRaw: [String: (name: String, path: String, totalBytes: Int64)] = [:]
-        var draft: URL? = nil
+        var drafts: [String: URL] = [:]
         let modelsRootPath = modelsRoot.path
 
         let omlxDraft = fm.homeDirectoryForCurrentUser.appendingPathComponent(".omlx/dflash/RadixArk--Qwen4-35B-A3B-Dflash2")
         if case .complete = Self.inspectModelDirectory(omlxDraft) {
-            draft = omlxDraft
+            Self.registerDraft("RadixArk/Qwen4-35B-A3B-Dflash2", url: omlxDraft, into: &drafts)
         }
 
         // 1. Scan ~/.flint/models + optional extraModelsDir
@@ -414,15 +595,17 @@ final class FlintController {
                 switch Self.inspectModelDirectory(entry) {
                 case .complete:
                     let id = canonicalId(forFlatName: name)
-                    if id.lowercased().contains("dflash") {
-                        if draft == nil { draft = entry }
+                    if Self.isDraftRepo(id) || name.lowercased().contains("dflash") {
+                        Self.registerDraft(id, url: entry, into: &drafts)
                     } else if map[id] == nil {
-                        map[id] = LocalModelEntry(id: id, name: name, path: entry.path, imported: false)
+                        let displayName = catalogModels.first(where: { $0.id == id })?.name ?? name
+                        map[id] = LocalModelEntry(id: id, name: displayName, path: entry.path, imported: false)
                     }
                 case .partial(let repo, let totalBytes):
                     if entry.path.hasPrefix(modelsRootPath) {
                         let id = repo ?? canonicalId(forFlatName: name)
-                        let displayName = id.split(separator: "/").last.map(String.init) ?? name
+                        let displayName = catalogModels.first(where: { $0.id == id })?.name
+                            ?? (id.split(separator: "/").last.map(String.init) ?? name)
                         partialRaw[id] = (name: displayName, path: entry.path, totalBytes: totalBytes)
                     }
                 case .notModel:
@@ -435,17 +618,17 @@ final class FlintController {
                         let defaultRepoId = "\(name)/\(sub.lastPathComponent)"
                         switch Self.inspectModelDirectory(sub) {
                         case .complete:
-                            if defaultRepoId == Self.defaultDraftRepo {
-                                draft = sub
-                            } else if defaultRepoId.lowercased().contains("dflash") {
-                                if draft == nil { draft = sub }
+                            if Self.isDraftRepo(defaultRepoId) {
+                                Self.registerDraft(defaultRepoId, url: sub, into: &drafts)
                             } else if map[defaultRepoId] == nil {
-                                map[defaultRepoId] = LocalModelEntry(id: defaultRepoId, name: sub.lastPathComponent, path: sub.path, imported: false)
+                                let displayName = catalogModels.first(where: { $0.id == defaultRepoId })?.name ?? sub.lastPathComponent
+                                map[defaultRepoId] = LocalModelEntry(id: defaultRepoId, name: displayName, path: sub.path, imported: false)
                             }
                         case .partial(let repo, let totalBytes):
                             if sub.path.hasPrefix(modelsRootPath) {
                                 let id = repo ?? defaultRepoId
-                                let displayName = id.split(separator: "/").last.map(String.init) ?? sub.lastPathComponent
+                                let displayName = catalogModels.first(where: { $0.id == id })?.name
+                                    ?? (id.split(separator: "/").last.map(String.init) ?? sub.lastPathComponent)
                                 partialRaw[id] = (name: displayName, path: sub.path, totalBytes: totalBytes)
                             }
                         case .notModel:
@@ -470,7 +653,11 @@ final class FlintController {
             return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
         }
         installedModels = sorted
-        draftLocalPath = draft
+        installedDraftPaths = drafts
+        // Keep selectedModelId pointed at a real installed model so Active state & Start server always stay in sync
+        if !serverState.isActive, !sorted.isEmpty, !sorted.contains(where: { $0.id == selectedModelId }) {
+            selectedModelId = sorted[0].id
+        }
 
         // Preserve known byte counts immediately for partial downloads to prevent UI flicker
         let prevBytes = Dictionary(uniqueKeysWithValues: partialDownloads.map { ($0.id, $0.downloadedBytes) })
@@ -537,7 +724,7 @@ final class FlintController {
         guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { return }
 
         if isDir.boolValue {
-            if fm.fileExists(atPath: url.appendingPathComponent("config.json").path) {
+            if case .complete = Self.inspectModelDirectory(url) {
                 let name = url.lastPathComponent
                 let id = canonicalId(forFlatName: name)
                 let entry = LocalModelEntry(id: id, name: name, path: url.path, imported: true)
@@ -589,57 +776,72 @@ final class FlintController {
     func refreshCatalog() {
         guard !isLoadingCatalog else { return }
         isLoadingCatalog = true
-        let fallbackSizes: [String: String] = [
-            "latentmode/Qwen4-35B-A3B-Q4X-min": "34.4 GB",
-            "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": "34.4 GB",
-            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": "31.3 GB",
-            "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": "31.3 GB",
-        ]
-        Task { [weak self] in
-            defer {
-                Task { @MainActor [weak self] in
-                    self?.isLoadingCatalog = false
+            let fallbackSizes: [String: String] = [
+                "latentmode/Qwen4-35B-A3B-Q4X-min": "34.4 GB",
+                "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": "34.4 GB",
+                "latentmode/Qwen4-35B-A3B-Q4X-min-heretic-heavy": "34.4 GB",
+                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": "31.3 GB",
+                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": "31.3 GB",
+            ]
+            Task { [weak self] in
+                defer {
+                    Task { @MainActor [weak self] in
+                        self?.isLoadingCatalog = false
+                    }
+                }
+                guard let url = URL(string: "https://huggingface.co/api/models?author=latentmode&sort=lastModified&direction=-1") else {
+                    return
+                }
+                var req = URLRequest(url: url)
+                req.timeoutInterval = 8
+                guard let (data, resp) = try? await URLSession.shared.data(for: req),
+                      let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                      let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+                    return
+                }
+                var parsed: [CatalogModelEntry] = []
+                for item in arr {
+                    guard let id = item["id"] as? String, !id.isEmpty else { continue }
+                    if (item["private"] as? Bool) == true { continue }
+                    if Self.isDraftRepo(id) { continue }
+                    let name = id.split(separator: "/").last.map(String.init) ?? id
+                    let downloads = (item["downloads"] as? NSNumber)?.intValue ?? 0
+                    let sizeHint = fallbackSizes[id] ?? ""
+                    parsed.append(
+                        CatalogModelEntry(
+                            id: id,
+                            name: name,
+                            description: Self.descriptionForModel(id),
+                            sizeHint: sizeHint,
+                            downloadSpec: id,
+                            downloads: downloads
+                        )
+                    )
+                }
+                guard !parsed.isEmpty else { return }
+                for curated in Self.curatedNonLatentCatalog where !parsed.contains(where: { $0.id == curated.id }) {
+                    parsed.append(curated)
+                }
+                let priority: [String: Int] = [
+                    "latentmode/Qwen4-35B-A3B-Q4X-min": 0,
+                    "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": 1,
+                    "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": 2,
+                    "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": 3,
+                    "brainnxdomain/Hemmingway-1.5-Unlocked-Core": 4,
+                ]
+                parsed.sort { a, b in
+                    let pa = priority[a.id] ?? 100
+                    let pb = priority[b.id] ?? 100
+                    if pa != pb { return pa < pb }
+                    return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
+                }
+                let finalList = parsed
+                await MainActor.run { [weak self] in
+                    guard let self else { return }
+                    self.catalogModels = finalList
+                    self.refreshLocalModels()
                 }
             }
-            guard let url = URL(string: "https://huggingface.co/api/models?author=latentmode&sort=lastModified&direction=-1") else {
-                return
-            }
-            var req = URLRequest(url: url)
-            req.timeoutInterval = 8
-            guard let (data, resp) = try? await URLSession.shared.data(for: req),
-                  let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                  let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
-                return
-            }
-            var parsed: [CatalogModelEntry] = []
-            for item in arr {
-                guard let id = item["id"] as? String, !id.isEmpty else { continue }
-                if (item["private"] as? Bool) == true { continue }
-                let name = id.split(separator: "/").last.map(String.init) ?? id
-                let downloads = (item["downloads"] as? NSNumber)?.intValue ?? 0
-                let sizeHint = fallbackSizes[id] ?? ""
-                parsed.append(CatalogModelEntry(id: id, name: name, sizeHint: sizeHint, downloads: downloads))
-            }
-            guard !parsed.isEmpty else { return }
-            let priority: [String: Int] = [
-                "latentmode/Qwen4-35B-A3B-Q4X-min": 0,
-                "latentmode/Qwen4-35B-A3B-Q4X-min-heretic": 1,
-                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent": 2,
-                "latentmode/Qwen4-35B-A3B-oQ3e-mtp-coherent-heretic": 3,
-            ]
-            parsed.sort { a, b in
-                let pa = priority[a.id] ?? 100
-                let pb = priority[b.id] ?? 100
-                if pa != pb { return pa < pb }
-                return a.name.localizedCaseInsensitiveCompare(b.name) == .orderedAscending
-            }
-            let finalList = parsed
-            await MainActor.run { [weak self] in
-                guard let self else { return }
-                self.catalogModels = finalList
-                self.refreshLocalModels()
-            }
-        }
     }
 
     private func canonicalId(forFlatName name: String) -> String {
@@ -737,26 +939,104 @@ final class FlintController {
         }
     }
 
-    /// Qwen4-35B-A3B models load with the RadixArk DFlash2 drafter, and a
-    /// local model starts offline, so the drafter must be on disk first.
-    private func needsDefaultDraft(_ modelId: String) -> Bool {
-        draftLocalPath == nil
-            && modelEntry(for: modelId) != nil
-            && modelId.localizedCaseInsensitiveContains("Qwen4-35B-A3B")
+    /// Auto-select the matching DFlash2 drafter for a model's architecture family.
+    func requiredDraft(for modelId: String) -> DraftSpec? {
+        // 0. Dedicated distilled drafters for specific models take priority over generic family drafters
+        let hint = (modelId + " " + (modelEntry(for: modelId)?.path ?? "")).lowercased()
+        if hint.contains("hemmingway") || hint.contains("hemingway") {
+            return DraftSpec(
+                repo: "latentmode/Hemmingway-1.5-Unlocked-DFlash2",
+                sizeHint: "3.9 GB",
+                familyLabel: "Hemmingway-1.5"
+            )
+        }
+
+        // 1. Inspect config.json on disk when available (exact family detection)
+        if let entry = modelEntry(for: modelId) {
+            let cfgURL = URL(fileURLWithPath: entry.path).appendingPathComponent("config.json")
+            if let data = try? Data(contentsOf: cfgURL),
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                let text = (obj["text_config"] as? [String: Any]) ?? obj
+                let mt = ((text["model_type"] as? String) ?? (obj["model_type"] as? String) ?? "").lowercased()
+                if mt.contains("qwen4") {
+                    return DraftSpec(repo: "incoai/Qwen4-35B-A3B-DFlash2", sizeHint: "790 MB", familyLabel: "Qwen4-35B-A3B")
+                }
+                if mt.contains("inkling2") {
+                    return DraftSpec(repo: "incoai/Inkling-2-Mini-DFlash2", sizeHint: "1.0 GB", familyLabel: "Inkling-2-Mini")
+                }
+                if mt.contains("qwen3_5") || mt.contains("qwen3_6") || mt.contains("qwen3_8") {
+                    let experts = (text["num_experts"] as? NSNumber)?.intValue
+                        ?? (text["num_local_experts"] as? NSNumber)?.intValue ?? 0
+                    if experts <= 0 {
+                        return DraftSpec(repo: "incoai/Qwen3.8-27B-DFlash2", sizeHint: "3.9 GB", familyLabel: "Qwen3.8-27B")
+                    }
+                    let hidden = (text["hidden_size"] as? NSNumber)?.intValue ?? 0
+                    if hidden >= 3072 {
+                        return DraftSpec(repo: "incoai/Ornith-1.5-122B-DFlash2", sizeHint: "2.0 GB", familyLabel: "Qwen3.5-122B")
+                    }
+                    return DraftSpec(repo: "incoai/Qwen3.6-35B-A3B-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.6-35B-A3B")
+                }
+            }
+        }
+
+        // 2. Fallback to repo/filename heuristics (covers GGUF models & pre-download UI state)
+        if hint.contains("qwen4") {
+            return DraftSpec(repo: "incoai/Qwen4-35B-A3B-DFlash2", sizeHint: "790 MB", familyLabel: "Qwen4-35B-A3B")
+        }
+        if hint.contains("qwen3.8-27b") || hint.contains("qwen3_8-27b") || hint.contains("qwen3.6-27b") {
+            return DraftSpec(repo: "incoai/Qwen3.8-27B-DFlash2", sizeHint: "3.9 GB", familyLabel: "Qwen3.8-27B")
+        }
+        if hint.contains("qwen3.6-35b") {
+            return DraftSpec(repo: "incoai/Qwen3.6-35B-A3B-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.6-35B-A3B")
+        }
+        if hint.contains("flash-next") {
+            return DraftSpec(repo: "incoai/Qwen3.8-Flash-Next-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.8-Flash-Next")
+        }
+        if hint.contains("ornith") || hint.contains("122b") {
+            return DraftSpec(repo: "incoai/Ornith-1.5-122B-DFlash2", sizeHint: "2.0 GB", familyLabel: "Qwen3.5-122B")
+        }
+        if hint.contains("inkling-2-mini") || hint.contains("inkling2-mini") {
+            return DraftSpec(repo: "incoai/Inkling-2-Mini-DFlash2", sizeHint: "1.0 GB", familyLabel: "Inkling-2-Mini")
+        }
+        return nil
     }
 
-    /// Fetch the drafter, then start the server once it lands.
-    private func downloadDraftThenStart() {
-        if activeDownload?.repoId == Self.defaultDraftRepo {
-            startAfterDraftDownload = true
-            showToast("Server starts once the speculative drafter finishes downloading")
+    var activeDraftSpec: DraftSpec {
+        requiredDraft(for: selectedModelId)
+            ?? DraftSpec(repo: Self.defaultDraftRepo, sizeHint: "790 MB", familyLabel: "Qwen4-35B-A3B")
+    }
+
+    func localDraftPath(for draftRepo: String) -> URL? {
+        installedDraftPaths[draftRepo]
+    }
+
+    var activeDraftLocalPath: URL? {
+        guard let spec = requiredDraft(for: selectedModelId) else { return nil }
+        return localDraftPath(for: spec.repo)
+    }
+
+    /// Every supported Splash/Flint model family loads offline with its matching DFlash2 drafter.
+    private func missingDraft(for modelId: String) -> DraftSpec? {
+        guard modelEntry(for: modelId) != nil,
+              let spec = requiredDraft(for: modelId),
+              localDraftPath(for: spec.repo) == nil else {
+            return nil
+        }
+        return spec
+    }
+
+    /// Fetch the model's matching drafter, then start the server once it lands.
+    private func downloadDraftThenStart(_ spec: DraftSpec) {
+        if activeDownload?.repoId == spec.repo {
+            pendingStartDraftRepo = spec.repo
+            showToast("Server starts once \(spec.familyLabel) drafter finishes downloading")
         } else if activeDownload == nil {
-            startAfterDraftDownload = true
-            downloadModel(Self.defaultDraftRepo)
-            showToast("Downloading the speculative drafter (790 MB) — server starts when it's done")
+            pendingStartDraftRepo = spec.repo
+            downloadModel(spec.repo)
+            showToast("Downloading \(spec.familyLabel) drafter (\(spec.sizeHint)) — server starts when it's done")
         } else {
             serverState = .error(
-                "This model needs the speculative drafter (\(Self.defaultDraftRepo)). "
+                "This model needs the speculative drafter (\(spec.repo)). "
                     + "Finish or pause the current download, then start again."
             )
         }
@@ -764,8 +1044,8 @@ final class FlintController {
 
     func startServer() {
         guard !serverState.isActive else { return }
-        if needsDefaultDraft(selectedModelId) {
-            downloadDraftThenStart()
+        if let needed = missingDraft(for: selectedModelId) {
+            downloadDraftThenStart(needed)
             return
         }
         logLines.removeAll()
@@ -776,6 +1056,7 @@ final class FlintController {
         tpsHistory.removeAll()
         prevDecodeTokens = 0
         prevDecodeWallMs = 0
+        startupDetail = "Loading weights…"
         serverState = .starting
 
         var args: [String] = [
@@ -788,16 +1069,17 @@ final class FlintController {
             "--no-webui",
         ]
 
+        let matchedDraft = requiredDraft(for: selectedModelId)
         if let entry = modelEntry(for: selectedModelId) {
             args += ["--model-dir", entry.path, "--offline"]
-            if speculativeEnabled, let dpath = draftLocalPath {
+            if let spec = matchedDraft, let dpath = localDraftPath(for: spec.repo) {
                 args += ["--draft-model", dpath.path]
             }
-        } else if speculativeEnabled {
-            if let dpath = draftLocalPath {
+        } else if let spec = matchedDraft {
+            if let dpath = localDraftPath(for: spec.repo) {
                 args += ["--draft-model", dpath.path]
             } else {
-                args += ["--draft-model", Self.defaultDraftRepo]
+                args += ["--draft-model", spec.repo]
             }
         }
         if !visionEnabled {
@@ -830,7 +1112,18 @@ final class FlintController {
                 for line in lines {
                     self.appendLog(line)
                     if line.contains("Ready ·") {
+                        self.startupDetail = ""
                         self.serverState = .running
+                    } else if case .starting = self.serverState {
+                        if let range = line.range(of: "Warming up · ") {
+                            self.startupDetail = String(line[range.lowerBound...]).trimmingCharacters(in: .whitespaces)
+                        } else if line.contains("Setting up the Neural Engine") {
+                            self.startupDetail = "Calibrating Neural Engine…"
+                        } else if line.contains("Weights loaded") {
+                            self.startupDetail = "Weights loaded — warming up…"
+                        } else if line.contains("Loading ·") {
+                            self.startupDetail = "Loading weights…"
+                        }
                     }
                 }
             }
@@ -866,6 +1159,7 @@ final class FlintController {
         pollTask?.cancel()
         pollTask = nil
         serverState = .stopped
+        startupDetail = ""
         isGenerating = false
         liveTps = 0
         guard let proc = serverProcess else { return }
@@ -960,11 +1254,22 @@ final class FlintController {
     // MARK: - Fast Model Downloads (Hugging Face CLI / hf_xet)
 
     func downloadModel(_ rawInput: String) {
-        guard let repoId = Self.parseHuggingFaceInput(rawInput) else {
+        guard let parsed = Self.parseHuggingFaceInput(rawInput) else {
             downloadError = "Enter a Hugging Face URL or owner/repo"
             return
         }
         guard activeDownload == nil else { return }
+        // If caller passed a curated catalog ID without a ':file' selector, use its curated downloadSpec
+        let repoId = Self.repoIdFromSpec(parsed)
+        let downloadSpec: String
+        if parsed.contains(":") {
+            downloadSpec = parsed
+        } else if let cat = catalogModels.first(where: { $0.id == repoId }) {
+            downloadSpec = cat.downloadSpec
+        } else {
+            downloadSpec = parsed
+        }
+
         downloadError = nil
         pausingDownload = false
         discardingRepoId = nil
@@ -989,7 +1294,7 @@ final class FlintController {
         proc.executableURL = pythonExecutable
         proc.arguments = [
             "-u", runtimeRoot.appendingPathComponent("flint/download.py").path,
-            repoId, "--json", "--workers", "8",
+            downloadSpec, "--json", "--workers", "8",
         ]
         proc.currentDirectoryURL = runtimeRoot
         var env = ProcessInfo.processInfo.environment
@@ -1042,9 +1347,10 @@ final class FlintController {
                 self.discardingRepoId = nil
                 self.activeDownload = nil
 
-                let startAfterDraft = self.startAfterDraftDownload && completedRepo == Self.defaultDraftRepo
-                if completedRepo == Self.defaultDraftRepo {
-                    self.startAfterDraftDownload = false
+                let isDraft = Self.isDraftRepo(completedRepo)
+                let startAfterDraft = (self.pendingStartDraftRepo == completedRepo)
+                if startAfterDraft {
+                    self.pendingStartDraftRepo = nil
                 }
 
                 if wasDiscard {
@@ -1059,13 +1365,14 @@ final class FlintController {
                 if wasPause {
                     self.showToast("Download paused — resume anytime")
                 } else if p.terminationStatus == 0 {
-                    let shortName = completedRepo.split(separator: "/").last.map(String.init) ?? completedRepo
-                    if completedRepo != Self.defaultDraftRepo {
+                    let shortName = self.catalogModels.first(where: { $0.id == completedRepo })?.name
+                        ?? (completedRepo.split(separator: "/").last.map(String.init) ?? completedRepo)
+                    if !isDraft {
                         self.selectedModelId = completedRepo
-                        if self.needsDefaultDraft(completedRepo) {
-                            // The model can't start without its drafter: fetch it now.
-                            self.downloadModel(Self.defaultDraftRepo)
-                            self.showToast("Downloaded \(shortName) — now fetching the speculative drafter (790 MB)")
+                        if let needed = self.missingDraft(for: completedRepo) {
+                            // The model needs its family's DFlash2 drafter: fetch it automatically.
+                            self.downloadModel(needed.repo)
+                            self.showToast("Downloaded \(shortName) — now fetching \(needed.familyLabel) drafter (\(needed.sizeHint))")
                         } else {
                             self.showToast("Downloaded \(shortName) — ready to start")
                         }
