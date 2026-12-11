@@ -75,6 +75,7 @@ export interface FlintState {
   sessionTps: number;
   prefillTps: number;
   isGenerating: boolean;
+  isPrefilling: boolean;
   tpsHistory: number[];
   totalOutputTokens: number;
 
@@ -170,6 +171,7 @@ export const DEFAULT_STATE: FlintState = {
   sessionTps: 0,
   prefillTps: 0,
   isGenerating: false,
+  isPrefilling: false,
   tpsHistory: [],
   totalOutputTokens: 0,
 

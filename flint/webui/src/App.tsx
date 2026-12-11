@@ -123,7 +123,7 @@ export function App() {
 
   const statusDotClass =
     state.serverStatus === "running"
-      ? state.isGenerating
+      ? state.isGenerating || state.isPrefilling
         ? "bg-accent"
         : "bg-success"
       : state.serverStatus === "starting"
@@ -134,7 +134,9 @@ export function App() {
 
   const statusText =
     state.serverStatus === "running"
-      ? state.isGenerating
+      ? state.isPrefilling
+        ? "Prefilling"
+        : state.isGenerating
         ? "Generating"
         : "Running"
       : state.serverStatus === "starting"
@@ -273,6 +275,14 @@ export function App() {
             {isStarting && state.startupDetail && (
               <div className="text-accent truncate text-[11px]">
                 {state.startupDetail}
+              </div>
+            )}
+
+            {isRunning && state.isPrefilling && (
+              <div className="text-accent truncate text-[11px]">
+                {state.prefillTps > 1
+                  ? `Prefilling · ${Math.round(state.prefillTps)} tok/s`
+                  : "Reading prompt…"}
               </div>
             )}
 

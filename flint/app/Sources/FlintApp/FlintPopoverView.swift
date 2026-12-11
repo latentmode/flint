@@ -117,7 +117,7 @@ struct FlintPopoverView: View {
 
     private var statusDotColor: Color {
         switch ctrl.serverState {
-        case .running: return ctrl.isGenerating ? FlintTheme.accent : FlintTheme.ready
+        case .running: return (ctrl.isGenerating || ctrl.isPrefilling) ? FlintTheme.accent : FlintTheme.ready
         case .starting: return FlintTheme.accent
         case .error: return FlintTheme.danger
         case .stopped: return Color.secondary.opacity(0.5)
@@ -219,6 +219,9 @@ struct FlintPopoverView: View {
         case .starting: return ctrl.startupDetail.isEmpty ? "Loading model…" : ctrl.startupDetail
         case .error(let msg): return msg
         case .running:
+            if ctrl.isPrefilling {
+                return ctrl.prefillTps > 1 ? "Prefilling · \(Int(ctrl.prefillTps)) tok/s" : "Prefilling prompt…"
+            }
             if ctrl.isGenerating { return "Generating" }
             if ctrl.totalOutputTokens > 0 { return "\(ctrl.totalOutputTokens) tokens generated" }
             return "Ready for requests"

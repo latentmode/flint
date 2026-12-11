@@ -181,6 +181,7 @@ final class FlintController {
     var sessionTps: Double = 0.0
     var prefillTps: Double = 0.0
     var isGenerating: Bool = false
+    var isPrefilling: Bool = false
     var tpsHistory: [Double] = []
     var totalOutputTokens: Int = 0
     var startupDetail: String = ""
@@ -259,6 +260,7 @@ final class FlintController {
     private var pollTask: Task<Void, Never>?
     private var prevDecodeTokens: Double = 0
     private var prevDecodeWallMs: Double = 0
+    private var prevPrefillRows: Double = 0
 
     init() {
         let d = UserDefaults.standard
@@ -939,6 +941,140 @@ final class FlintController {
         }
     }
 
+    private static func readGGUFHeader(atPath path: String) -> (arch: String, embeddingLength: Int, expertCount: Int)? {
+        let fm = FileManager.default
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: path, isDirectory: &isDir) else { return nil }
+        let ggufURL: URL
+        if isDir.boolValue {
+            let dirURL = URL(fileURLWithPath: path, isDirectory: true)
+            guard let entries = try? fm.contentsOfDirectory(
+                at: dirURL,
+                includingPropertiesForKeys: [.fileSizeKey],
+                options: [.skipsHiddenFiles]
+            ) else { return nil }
+            // Pick the largest non-auxiliary .gguf (skip mmproj & imatrix files)
+            let candidates = entries.filter { u in
+                let name = u.lastPathComponent.lowercased()
+                return u.pathExtension.lowercased() == "gguf"
+                    && !name.contains("mmproj")
+                    && !name.contains("imatrix")
+            }.sorted { a, b in
+                let sa = (try? a.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                let sb = (try? b.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                return sa > sb
+            }
+            guard let first = candidates.first else { return nil }
+            ggufURL = first
+        } else {
+            let u = URL(fileURLWithPath: path)
+            guard u.pathExtension.lowercased() == "gguf" else { return nil }
+            ggufURL = u
+        }
+
+        guard let fh = try? FileHandle(forReadingFrom: ggufURL) else { return nil }
+        defer { try? fh.close() }
+        guard let data = try? fh.read(upToCount: 262_144), data.count >= 24 else { return nil }
+
+        // Magic "GGUF"
+        if data[0] != 0x47 || data[1] != 0x47 || data[2] != 0x55 || data[3] != 0x46 {
+            return nil
+        }
+
+        var pos = 4
+        func readU32() -> UInt32? {
+            guard pos + 4 <= data.count else { return nil }
+            var v: UInt32 = 0
+            _ = withUnsafeMutableBytes(of: &v) { data.copyBytes(to: $0, from: pos..<(pos + 4)) }
+            pos += 4
+            return UInt32(littleEndian: v)
+        }
+        func readU64() -> UInt64? {
+            guard pos + 8 <= data.count else { return nil }
+            var v: UInt64 = 0
+            _ = withUnsafeMutableBytes(of: &v) { data.copyBytes(to: $0, from: pos..<(pos + 8)) }
+            pos += 8
+            return UInt64(littleEndian: v)
+        }
+        func readStr() -> String? {
+            guard let len64 = readU64(), len64 <= 65_536 else { return nil }
+            let len = Int(len64)
+            guard pos + len <= data.count else { return nil }
+            let s = String(decoding: data[pos..<(pos + len)], as: UTF8.self)
+            pos += len
+            return s
+        }
+        func scalarSize(_ t: UInt32) -> Int? {
+            switch t {
+            case 0, 1, 7: return 1
+            case 2, 3: return 2
+            case 4, 5, 6: return 4
+            case 10, 11, 12: return 8
+            default: return nil
+            }
+        }
+        func skipValue(_ t: UInt32) -> Bool {
+            if let sz = scalarSize(t) {
+                guard pos + sz <= data.count else { return false }
+                pos += sz
+                return true
+            }
+            if t == 8 {
+                guard let len64 = readU64(), len64 <= UInt64(data.count - pos) else { return false }
+                pos += Int(len64)
+                return true
+            }
+            if t == 9 {
+                guard let elemType = readU32(), let count = readU64(), count <= 2048 else { return false }
+                if let sz = scalarSize(elemType) {
+                    let total = Int(count) * sz
+                    guard pos + total <= data.count else { return false }
+                    pos += total
+                    return true
+                }
+                for _ in 0..<Int(count) {
+                    if !skipValue(elemType) { return false }
+                }
+                return true
+            }
+            return false
+        }
+
+        guard let _ = readU32(), let _ = readU64(), let kvCount = readU64() else { return nil }
+
+        var arch: String = ""
+        var embeddingLength = 0
+        var expertCount = 0
+
+        for _ in 0..<min(Int(kvCount), 256) {
+            guard let key = readStr(), let vtype = readU32() else { break }
+            if key == "general.architecture", vtype == 8 {
+                if let s = readStr() { arch = s.lowercased() } else { break }
+            } else if key.hasSuffix(".embedding_length") {
+                if vtype == 4 || vtype == 5, let v = readU32() {
+                    embeddingLength = Int(v)
+                } else if vtype == 10 || vtype == 11, let v = readU64() {
+                    embeddingLength = Int(v)
+                } else if !skipValue(vtype) {
+                    break
+                }
+            } else if key.hasSuffix(".expert_count") {
+                if vtype == 4 || vtype == 5, let v = readU32() {
+                    expertCount = Int(v)
+                } else if vtype == 10 || vtype == 11, let v = readU64() {
+                    expertCount = Int(v)
+                } else if !skipValue(vtype) {
+                    break
+                }
+            } else {
+                if !skipValue(vtype) { break }
+            }
+        }
+
+        guard !arch.isEmpty else { return nil }
+        return (arch: arch, embeddingLength: embeddingLength, expertCount: expertCount)
+    }
+
     /// Auto-select the matching DFlash2 drafter for a model's architecture family.
     func requiredDraft(for modelId: String) -> DraftSpec? {
         // 0. Dedicated distilled drafters for specific models take priority over generic family drafters
@@ -951,18 +1087,25 @@ final class FlintController {
             )
         }
 
-        // 1. Inspect config.json on disk when available (exact family detection)
+        // 1. Inspect config.json or GGUF header metadata on disk when available (exact family detection)
         if let entry = modelEntry(for: modelId) {
             let cfgURL = URL(fileURLWithPath: entry.path).appendingPathComponent("config.json")
             if let data = try? Data(contentsOf: cfgURL),
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                 let text = (obj["text_config"] as? [String: Any]) ?? obj
                 let mt = ((text["model_type"] as? String) ?? (obj["model_type"] as? String) ?? "").lowercased()
+                let hidden = (text["hidden_size"] as? NSNumber)?.intValue ?? 0
                 if mt.contains("qwen4") {
+                    if hidden >= 3072 {
+                        return DraftSpec(repo: "incoai/Qwen3.8-Flash-Next-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.8-Flash-Next")
+                    }
                     return DraftSpec(repo: "incoai/Qwen4-35B-A3B-DFlash2", sizeHint: "790 MB", familyLabel: "Qwen4-35B-A3B")
                 }
                 if mt.contains("inkling2") {
                     return DraftSpec(repo: "incoai/Inkling-2-Mini-DFlash2", sizeHint: "1.0 GB", familyLabel: "Inkling-2-Mini")
+                }
+                if mt == "flint" {
+                    return DraftSpec(repo: "incoai/Flint-DFlash2", sizeHint: "1.0 GB", familyLabel: "Flint")
                 }
                 if mt.contains("qwen3_5") || mt.contains("qwen3_6") || mt.contains("qwen3_8") {
                     let experts = (text["num_experts"] as? NSNumber)?.intValue
@@ -970,11 +1113,33 @@ final class FlintController {
                     if experts <= 0 {
                         return DraftSpec(repo: "incoai/Qwen3.8-27B-DFlash2", sizeHint: "3.9 GB", familyLabel: "Qwen3.8-27B")
                     }
-                    let hidden = (text["hidden_size"] as? NSNumber)?.intValue ?? 0
                     if hidden >= 3072 {
                         return DraftSpec(repo: "incoai/Ornith-1.5-122B-DFlash2", sizeHint: "2.0 GB", familyLabel: "Qwen3.5-122B")
                     }
                     return DraftSpec(repo: "incoai/Qwen3.6-35B-A3B-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.6-35B-A3B")
+                }
+            }
+
+            if let gguf = Self.readGGUFHeader(atPath: entry.path) {
+                switch gguf.arch {
+                case "qwen35":
+                    return DraftSpec(repo: "incoai/Qwen3.8-27B-DFlash2", sizeHint: "3.9 GB", familyLabel: "Qwen3.8-27B")
+                case "qwen35moe":
+                    if gguf.embeddingLength >= 3072 {
+                        return DraftSpec(repo: "incoai/Ornith-1.5-122B-DFlash2", sizeHint: "2.0 GB", familyLabel: "Qwen3.5-122B")
+                    }
+                    return DraftSpec(repo: "incoai/Qwen3.6-35B-A3B-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.6-35B-A3B")
+                case "qwen4exp":
+                    if gguf.embeddingLength >= 3072 {
+                        return DraftSpec(repo: "incoai/Qwen3.8-Flash-Next-DFlash2", sizeHint: "1.0 GB", familyLabel: "Qwen3.8-Flash-Next")
+                    }
+                    return DraftSpec(repo: "incoai/Qwen4-35B-A3B-DFlash2", sizeHint: "790 MB", familyLabel: "Qwen4-35B-A3B")
+                case "inkling2", "inkling2_loop":
+                    return DraftSpec(repo: "incoai/Inkling-2-Mini-DFlash2", sizeHint: "1.0 GB", familyLabel: "Inkling-2-Mini")
+                case "flint":
+                    return DraftSpec(repo: "incoai/Flint-DFlash2", sizeHint: "1.0 GB", familyLabel: "Flint")
+                default:
+                    break
                 }
             }
         }
@@ -1053,9 +1218,11 @@ final class FlintController {
         sessionTps = 0
         prefillTps = 0
         isGenerating = false
+        isPrefilling = false
         tpsHistory.removeAll()
         prevDecodeTokens = 0
         prevDecodeWallMs = 0
+        prevPrefillRows = 0
         startupDetail = "Loading weights…"
         serverState = .starting
 
@@ -1136,6 +1303,7 @@ final class FlintController {
                 self.pollTask?.cancel()
                 self.serverProcess = nil
                 self.isGenerating = false
+                self.isPrefilling = false
                 if case .stopped = self.serverState { return }
                 if p.terminationStatus == 0 || p.terminationReason == .uncaughtSignal {
                     self.serverState = .stopped
@@ -1161,6 +1329,7 @@ final class FlintController {
         serverState = .stopped
         startupDetail = ""
         isGenerating = false
+        isPrefilling = false
         liveTps = 0
         guard let proc = serverProcess else { return }
         serverProcess = nil
@@ -1185,10 +1354,14 @@ final class FlintController {
                    let http = resp as? HTTPURLResponse, http.statusCode == 200,
                    let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
                     let metrics = obj["metrics"] as? [String: Any]
+                    let scheduler = obj["scheduler"] as? [String: Any]
                     let decToks = (metrics?["decode_output_tokens"] as? NSNumber)?.doubleValue ?? 0
                     let decWall = (metrics?["decode_wall_ms"] as? NSNumber)?.doubleValue ?? 0
                     let avgTps = (metrics?["decode_tokens_per_second"] as? NSNumber)?.doubleValue ?? 0
                     let preTps = (metrics?["prefill_tokens_per_second"] as? NSNumber)?.doubleValue ?? 0
+                    let schedPrefilling = (scheduler?["prefilling"] as? NSNumber)?.intValue ?? 0
+                    let schedDecoding = (scheduler?["decoding"] as? NSNumber)?.intValue ?? 0
+                    let prefillRows = (scheduler?["prefill_rows"] as? NSNumber)?.doubleValue ?? 0
                     await MainActor.run { [weak self] in
                         guard let self else { return }
                         if case .starting = self.serverState {
@@ -1200,19 +1373,26 @@ final class FlintController {
 
                         let dTok = decToks - self.prevDecodeTokens
                         let dMs = decWall - self.prevDecodeWallMs
+                        let dPrefill = prefillRows - self.prevPrefillRows
                         self.prevDecodeTokens = decToks
                         self.prevDecodeWallMs = decWall
+                        self.prevPrefillRows = prefillRows
 
                         if dTok > 0 && dMs > 0 {
                             let inst = (dTok * 1000.0) / dMs
                             self.isGenerating = true
+                            self.isPrefilling = false
                             self.liveTps = inst
                             self.tpsHistory.append(inst)
                             if self.tpsHistory.count > 24 {
                                 self.tpsHistory.removeFirst(self.tpsHistory.count - 24)
                             }
-                        } else {
+                        } else if schedPrefilling > 0 || dPrefill > 0 {
+                            self.isPrefilling = true
                             self.isGenerating = false
+                        } else {
+                            self.isPrefilling = false
+                            self.isGenerating = schedDecoding > 0
                             if avgTps > 0 && self.liveTps == 0 {
                                 self.liveTps = avgTps
                             }

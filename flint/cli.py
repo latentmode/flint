@@ -157,32 +157,184 @@ Quick start:
     )
 
 
+def _read_gguf_header(model_path: Path) -> tuple[str, int, int] | None:
+    """Read (general.architecture, embedding_length, expert_count) from a GGUF file or folder."""
+    import struct
+
+    if model_path.is_dir():
+        cands = [
+            f for f in model_path.iterdir()
+            if f.is_file()
+            and f.suffix.lower() == ".gguf"
+            and "mmproj" not in f.name.lower()
+            and "imatrix" not in f.name.lower()
+        ]
+        if not cands:
+            return None
+        gguf_file = max(cands, key=lambda f: f.stat().st_size)
+    elif model_path.is_file() and model_path.suffix.lower() == ".gguf":
+        gguf_file = model_path
+    else:
+        return None
+
+    try:
+        data = gguf_file.open("rb").read(262_144)
+    except OSError:
+        return None
+    if len(data) < 24 or data[:4] != b"GGUF":
+        return None
+
+    pos = 4
+    scalar_sizes = {0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8}
+
+    def read_u32() -> int | None:
+        nonlocal pos
+        if pos + 4 > len(data):
+            return None
+        val = struct.unpack_from("<I", data, pos)[0]
+        pos += 4
+        return val
+
+    def read_u64() -> int | None:
+        nonlocal pos
+        if pos + 8 > len(data):
+            return None
+        val = struct.unpack_from("<Q", data, pos)[0]
+        pos += 8
+        return val
+
+    def read_str() -> str | None:
+        nonlocal pos
+        n = read_u64()
+        if n is None or n > 65_536 or pos + n > len(data):
+            return None
+        s = data[pos : pos + n].decode("utf-8", errors="replace")
+        pos += n
+        return s
+
+    def skip_val(t: int) -> bool:
+        nonlocal pos
+        if t in scalar_sizes:
+            sz = scalar_sizes[t]
+            if pos + sz > len(data):
+                return False
+            pos += sz
+            return True
+        if t == 8:
+            n = read_u64()
+            if n is None or pos + n > len(data):
+                return False
+            pos += n
+            return True
+        if t == 9:
+            et = read_u32()
+            cnt = read_u64()
+            if et is None or cnt is None or cnt > 2048:
+                return False
+            if et in scalar_sizes:
+                tot = cnt * scalar_sizes[et]
+                if pos + tot > len(data):
+                    return False
+                pos += tot
+                return True
+            for _ in range(cnt):
+                if not skip_val(et):
+                    return False
+            return True
+        return False
+
+    if read_u32() is None or read_u64() is None:
+        return None
+    n_kv = read_u64()
+    if n_kv is None:
+        return None
+
+    arch = ""
+    emb = 0
+    experts = 0
+    for _ in range(min(n_kv, 256)):
+        key = read_str()
+        vtype = read_u32()
+        if key is None or vtype is None:
+            break
+        if key == "general.architecture" and vtype == 8:
+            val = read_str()
+            if val is None:
+                break
+            arch = val.lower()
+        elif key.endswith(".embedding_length"):
+            if vtype in (4, 5):
+                v = read_u32()
+                if v is None:
+                    break
+                emb = v
+            elif vtype in (10, 11):
+                v = read_u64()
+                if v is None:
+                    break
+                emb = v
+            elif not skip_val(vtype):
+                break
+        elif key.endswith(".expert_count"):
+            if vtype in (4, 5):
+                v = read_u32()
+                if v is None:
+                    break
+                experts = v
+            elif vtype in (10, 11):
+                v = read_u64()
+                if v is None:
+                    break
+                experts = v
+            elif not skip_val(vtype):
+                break
+        else:
+            if not skip_val(vtype):
+                break
+    return (arch, emb, experts) if arch else None
+
+
 def _draft_repo_for_model(model_ref: str, model_dir: Path | None) -> str | None:
     """Infer the matching DFlash2 drafter repository for a model family."""
     hint = f"{model_ref} {model_dir or ''}".lower()
     if "hemmingway" in hint or "hemingway" in hint:
         return "latentmode/Hemmingway-1.5-Unlocked-DFlash2"
-    if model_dir is not None and model_dir.is_dir():
-        cfg_path = model_dir / "config.json"
-        if cfg_path.is_file():
+    if model_dir is not None and model_dir.exists():
+        cfg_path = model_dir / "config.json" if model_dir.is_dir() else None
+        if cfg_path is not None and cfg_path.is_file():
             try:
                 cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
                 text = cfg.get("text_config") if isinstance(cfg.get("text_config"), dict) else cfg
                 mt = str(text.get("model_type") or cfg.get("model_type") or "").lower()
+                hidden = int(text.get("hidden_size") or 0)
                 if "qwen4" in mt:
-                    return "incoai/Qwen4-35B-A3B-DFlash2"
+                    return "incoai/Qwen3.8-Flash-Next-DFlash2" if hidden >= 3072 else "incoai/Qwen4-35B-A3B-DFlash2"
                 if "inkling2" in mt:
                     return "incoai/Inkling-2-Mini-DFlash2"
+                if mt == "flint":
+                    return "incoai/Flint-DFlash2"
                 if "qwen3_5" in mt or "qwen3_6" in mt or "qwen3_8" in mt:
                     num_experts = int(text.get("num_experts") or text.get("num_local_experts") or 0)
                     if num_experts <= 0:
                         return "incoai/Qwen3.8-27B-DFlash2"
-                    hidden = int(text.get("hidden_size") or 0)
                     if hidden >= 3072:
                         return "incoai/Ornith-1.5-122B-DFlash2"
                     return "incoai/Qwen3.6-35B-A3B-DFlash2"
             except Exception:
                 pass
+        gguf = _read_gguf_header(model_dir)
+        if gguf is not None:
+            arch, emb, _ = gguf
+            if arch == "qwen35":
+                return "incoai/Qwen3.8-27B-DFlash2"
+            if arch == "qwen35moe":
+                return "incoai/Ornith-1.5-122B-DFlash2" if emb >= 3072 else "incoai/Qwen3.6-35B-A3B-DFlash2"
+            if arch == "qwen4exp":
+                return "incoai/Qwen3.8-Flash-Next-DFlash2" if emb >= 3072 else "incoai/Qwen4-35B-A3B-DFlash2"
+            if arch in ("inkling2", "inkling2_loop"):
+                return "incoai/Inkling-2-Mini-DFlash2"
+            if arch == "flint":
+                return "incoai/Flint-DFlash2"
     if "qwen4" in hint:
         return "incoai/Qwen4-35B-A3B-DFlash2"
     if any(k in hint for k in ("qwen3.8-27b", "qwen3_8-27b", "qwen3.6-27b")):

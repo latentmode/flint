@@ -95,6 +95,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
     let sessionTps: Double
     let prefillTps: Double
     let isGenerating: Bool
+    let isPrefilling: Bool
     let tpsHistory: [Double]
     let totalOutputTokens: Int
 
@@ -212,6 +213,7 @@ private struct BridgeSnapshot: Encodable, Equatable {
             sessionTps: ctrl.sessionTps,
             prefillTps: ctrl.prefillTps,
             isGenerating: ctrl.isGenerating,
+            isPrefilling: ctrl.isPrefilling,
             tpsHistory: ctrl.tpsHistory,
             totalOutputTokens: ctrl.totalOutputTokens,
             installedModels: models,
