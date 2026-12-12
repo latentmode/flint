@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="coal" x2="0" y2="1">
+    <stop stop-color="#282727"/><stop offset="1" stop-color="#0a0909"/>
+  </linearGradient>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#coal)"/>
+  <g transform="translate(13 13) scale(1.1875)">
+    <path fill="#fffaf2" d="M0 0H32V13H28V4H4V28H13V32H0Z"/>
+    <path fill="#ffad38" fill-rule="evenodd" d="M15 23L19 16L26 15L33 20L30 31L20 33ZM7 14L8 10L15 16ZM13 7L17 7L16 12Z"/>
+    <path fill="#ffda79" fill-rule="evenodd" d="M15 23L19 16L26 15L23 21Z"/>
+    <path fill="#ed751c" fill-rule="evenodd" d="M23 21L33 20L30 31L20 33Z"/>
+  </g>
+</svg>

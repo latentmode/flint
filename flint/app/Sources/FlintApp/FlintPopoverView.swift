@@ -20,7 +20,7 @@ struct FlintPopoverView: View {
         VStack(spacing: 0) {
             // Header: Flint mark + wordmark + Start/Stop pill
             HStack(spacing: 8) {
-                FlintLogoMark(size: 16, raysLit: ctrl.serverState.isActive)
+                FlintLogoMark(size: 20, active: ctrl.serverState.isActive)
                 Text("Flint")
                     .font(.system(size: 13.5, weight: .semibold))
                     .foregroundStyle(.primary)

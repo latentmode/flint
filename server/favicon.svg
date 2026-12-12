@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="162 172 700 700">
-  <!-- Splash's mark, as app/AppIcon.icon/Assets/mark.svg draws it: the icon's aqua, deepened on a light ground. -->
-  <style>
-    .line { fill: none; stroke: #0E9A96; stroke-width: 76; stroke-linecap: round }
-    .drop { fill: #0E9A96 }
-    @media (prefers-color-scheme: dark) { .line { stroke: #58E6E0 } .drop { fill: #58E6E0 } }
-  </style>
-  <path class="line" d="M200 717.2C270 699.2 340 699.2 398 717.2C444 733.2 560 733.2 606 717.2C670 699.2 744 699.2 824 717.2M502 711.2C500 593.2 534 471.2 604 399.2M516 711.2C544 633.2 606 567.2 700 547.2M490 711.2C466 653.2 424 621.2 364 609.2"/>
-  <circle class="drop" cx="684.3" cy="312.8" r="36"/>
-  <circle class="drop" cx="805.2" cy="522.6" r="30"/>
-  <circle class="drop" cx="267.2" cy="588.4" r="25"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <linearGradient id="coal" x2="0" y2="1">
+    <stop stop-color="#282727"/><stop offset="1" stop-color="#0a0909"/>
+  </linearGradient>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#coal)"/>
+  <g transform="translate(13 13) scale(1.1875)">
+    <path fill="#fffaf2" d="M0 0H32V13H28V4H4V28H13V32H0Z"/>
+    <path fill="#ffad38" fill-rule="evenodd" d="M15 23L19 16L26 15L33 20L30 31L20 33ZM7 14L8 10L15 16ZM13 7L17 7L16 12Z"/>
+    <path fill="#ffda79" fill-rule="evenodd" d="M15 23L19 16L26 15L23 21Z"/>
+    <path fill="#ed751c" fill-rule="evenodd" d="M23 21L33 20L30 31L20 33Z"/>
+  </g>
 </svg>
