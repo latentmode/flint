@@ -1,11 +1,7 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
-/* ==========================================================================
- * Flint Desktop — Exact HeroUI v3 / HeroUI Pro default tokens & surface system
- * Zero custom palette hacks: inherits @heroui/styles OKLCH colors, shadows,
- * border radii, button spacing, and dark/light surfaces faithfully.
- * ========================================================================== */
+@import "./buttons.css";
 
 :root {
   --sidebar-edge-outline: rgb(0 0 0 / 0.08);
